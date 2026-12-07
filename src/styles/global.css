@@ -45,14 +45,14 @@
   --font-mono: var(--font-sans);
   --font-serif: var(--font-display);
 
-  /* Thang chữ tỉ lệ 1.25 (major third), cỡ chữ nội dung 17px */
+  /* Thang chữ tỉ lệ ~1.25, cỡ chữ nội dung 16px */
   --fs-sm: 0.875rem;
-  --fs-base: 1.0625rem;
-  --fs-lg: 1.1875rem;
-  --fs-xl: clamp(1.25rem, 1.1rem + .4vw, 1.5rem);
-  --fs-2xl: clamp(1.85rem, 1.35rem + 1.6vw, 2.6rem);
-  --fs-3xl: clamp(2.3rem, 1.5rem + 2.8vw, 3.5rem);
-  --fs-4xl: clamp(2.6rem, 1.4rem + 4vw, 4.6rem);
+  --fs-base: 1rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: clamp(1.08rem, 1rem + .25vw, 1.2rem);
+  --fs-2xl: clamp(1.6rem, 1.25rem + 1.1vw, 2.1rem);
+  --fs-3xl: clamp(1.9rem, 1.35rem + 1.8vw, 2.6rem);
+  --fs-4xl: clamp(2.1rem, 1.3rem + 2.6vw, 3.3rem);
 
   /* Bo góc nhỏ: ảnh 6px, nút/ô nhập 4px */
   --radius-s: 4px;
@@ -61,10 +61,10 @@
 
   --container: 1280px;
   --gutter: clamp(1.1rem, 4vw, 2.5rem);
-  --section: clamp(3.75rem, 7.5vw, 6.5rem);
+  --section: clamp(2.75rem, 5vw, 4rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --header-h: 76px;
+  --header-h: 68px;
 }
 
 /* Khối nền tối (son đen): đảo màu chữ, viền, điểm nhấn và nút */
@@ -124,10 +124,10 @@ p { margin: 0; text-wrap: pretty; }
 .brand-bg, .section--dark { background: var(--lacquer); }
 .section--dark .lead { color: var(--ink-soft); }
 
-.section-head { display: grid; gap: 1rem; max-width: 46rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+.section-head { display: grid; gap: .7rem; max-width: 46rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .section-head--split { max-width: none; grid-template-columns: 1fr; align-items: end; }
-@media (min-width: 900px) { .section-head--split { grid-template-columns: 1fr 1fr; gap: 4rem; } }
-.lead { font-size: var(--fs-lg); color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
+@media (min-width: 900px) { .section-head--split { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+.lead { font-size: 1rem; color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
 
 /* Nhãn nhỏ phía trên tiêu đề: chữ thường, màu nhấn (chỉ dùng khi thật cần) */
 .eyebrow { font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
@@ -145,9 +145,9 @@ p { margin: 0; text-wrap: pretty; }
 .btn {
   --b-bg: var(--ink); --b-fg: var(--paper);
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
-  min-height: 48px; padding: .75rem 1.4rem; border-radius: var(--radius-s); border: 0;
+  min-height: 44px; padding: .65rem 1.2rem; border-radius: var(--radius-s); border: 0;
   background: var(--b-bg); color: var(--b-fg);
-  font-weight: 600; font-size: .97rem; line-height: 1.2; text-decoration: none; cursor: pointer;
+  font-weight: 600; font-size: .92rem; line-height: 1.2; text-decoration: none; cursor: pointer;
   transition: background-color .2s, color .2s, box-shadow .2s;
 }
 .btn--primary { --b-bg: var(--btn-bg); --b-fg: var(--btn-fg); }

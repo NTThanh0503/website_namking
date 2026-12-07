@@ -29,13 +29,13 @@ const t = { vi: { crumbs: 'Đường dẫn', home: 'Trang chủ' }, en: { crumbs
   </div>
 </section>
 <style>
-  .page-hero { padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(2.5rem, 5vw, 4.25rem); background: var(--ivory); }
-  .inner { display: grid; gap: 2rem; align-items: center; }
-  @media (min-width: 960px) { .has-photo .inner { grid-template-columns: 1.1fr .9fr; gap: 4rem; } }
-  h1 { font-size: var(--fs-3xl); max-width: 18ch; color: var(--ink); }
-  .lead { margin-top: 1.25rem; }
-  .ph { aspect-ratio: 4 / 3; border-radius: var(--radius-m); overflow: hidden; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1.5rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .page-hero { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 3.5vw, 2.75rem); background: var(--ivory); }
+  .inner { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 960px) { .has-photo .inner { grid-template-columns: 1.15fr .85fr; gap: 3rem; } }
+  h1 { font-size: var(--fs-3xl); max-width: 22ch; color: var(--ink); }
+  .lead { margin-top: .9rem; }
+  .ph { aspect-ratio: 16 / 10; max-height: 340px; width: 100%; border-radius: var(--radius-m); overflow: hidden; }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: .82rem; color: var(--ink-soft); }
   .crumbs li + li::before { content: '/'; margin-right: .5rem; opacity: .5; }
   .crumbs a { text-decoration: none; }
   .crumbs a:hover { color: var(--maroon); text-decoration: underline; }

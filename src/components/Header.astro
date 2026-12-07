@@ -16,7 +16,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
 const t = {
   vi: {
-    main: 'Điều hướng chính', hotline: 'Hotline', hours: company.hours, mobile: 'Điều hướng di động', cta: 'Nhận tư vấn', ctaMobile: 'Nhận tư vấn miễn phí', menu: 'Mở menu',
+    main: 'Điều hướng chính', mobile: 'Điều hướng di động', cta: 'Nhận tư vấn', ctaMobile: 'Nhận tư vấn miễn phí', menu: 'Mở menu',
     search: 'Tìm kiếm', sub: (l: string) => `Mở mục ${l}`,
     about: [
       { label: 'Chúng tôi là ai', desc: `${company.brand} làm gì`, hash: 'cau-chuyen' },
@@ -29,7 +29,7 @@ const t = {
     allNews: 'Xem tất cả bài viết',
   },
   en: {
-    main: 'Main navigation', hotline: 'Hotline', hours: company.hours, mobile: 'Mobile navigation', cta: 'Get advice', ctaMobile: 'Get free advice', menu: 'Open menu',
+    main: 'Main navigation', mobile: 'Mobile navigation', cta: 'Get advice', ctaMobile: 'Get free advice', menu: 'Open menu',
     search: 'Search', sub: (l: string) => `Open ${l} submenu`,
     about: [
       { label: 'Who we are', desc: `What ${company.brand} does`, hash: 'cau-chuyen' },
@@ -62,15 +62,6 @@ const subs: Record<string, SubItem[]> = {
 };
 ---
 <header class="site-header" data-header transition:persist={`header-${lang}`}>
-  <div class="util">
-    <div class="container util-inner">
-      <ul class="util-list">
-        <li><Icon name="phone" size={15} /> <a href={company.phoneHref}>{company.phone}</a></li>
-        <li><Icon name="mail" size={15} /> <a href={`mailto:${company.email}`}>{company.email}</a></li>
-        <li><Icon name="clock" size={15} /> {t.hours}</li>
-      </ul>
-    </div>
-  </div>
   <div class="container bar">
     <Logo />
     <nav class="nav" aria-label={t.main}>
@@ -154,22 +145,8 @@ const subs: Record<string, SubItem[]> = {
 </header>
 
 <style>
-  .site-header { position: sticky; top: calc(-1 * var(--util-h, 38px)); z-index: 50; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
+  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
   .site-header.is-scrolled { box-shadow: 0 10px 30px -26px rgba(43, 10, 13, .6); }
-
-  /* ---------- Thanh thông tin trên cùng ---------- */
-  .util { height: 38px; background: var(--ivory); font-size: .82rem; color: var(--ink-soft); }
-  .util-inner { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 1.5rem; }
-  .util-list { display: flex; align-items: center; gap: 1.4rem; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
-  .util-list li { display: inline-flex; align-items: center; gap: .4rem; }
-  .util-list :global(svg) { color: var(--maroon); }
-  .util-list a { text-decoration: none; }
-  .util-list a:hover { color: var(--maroon); text-decoration: underline; }
-  @media (max-width: 1080px) { .util-list li:nth-child(3) { display: none; } }
-  @media (max-width: 640px) {
-    .site-header { top: 0; }
-    .util { display: none; }
-  }
 
   /* Giữ chiều cao cố định để trang không bị giật khi cuộn */
   .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
@@ -253,7 +230,6 @@ const subs: Record<string, SubItem[]> = {
 </style>
 
 <style is:global>
-  .site-header.menu-open { background: #fff; box-shadow: none; top: 0; }
-  .site-header.menu-open .util { display: none; }
+  .site-header.menu-open { background: #fff; box-shadow: none; }
   html.menu-locked, html.search-open { overflow: hidden; }
 </style>

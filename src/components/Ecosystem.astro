@@ -11,7 +11,7 @@ const more = { vi: 'Tìm hiểu', en: 'Learn more' }[lang];
   {ecosystem.map((e) => (
     <li>
       <a href={localizePath(e.href, lang)}>
-        <span class="eco-icon"><Icon name={e.icon} size={22} /></span>
+        <span class="eco-icon"><Icon name={e.icon} size={18} /></span>
         <strong>{e.name}</strong>
         <span class="eco-text">{e.text}</span>
         <span class="eco-status">{e.status}</span>
@@ -26,14 +26,14 @@ const more = { vi: 'Tìm hiểu', en: 'Learn more' }[lang];
   /* Danh sách dạng bảng: mỗi sản phẩm một hàng */
   .eco { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
   .eco li { border-bottom: 1px solid var(--line); }
-  .eco a { display: grid; grid-template-columns: 44px 1fr; gap: .4rem 1rem; align-items: center; padding: 1.25rem 0; text-decoration: none; transition: background-color .2s; }
-  .eco-icon { grid-row: span 3; align-self: start; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-s); color: var(--maroon); background: var(--ivory); }
-  .eco strong { font-family: var(--font-display); font-stretch: 88%; font-size: 1.2rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .eco-text { color: var(--ink-soft); font-size: .96rem; }
-  .eco-status { justify-self: start; font-size: .82rem; font-weight: 600; color: var(--maroon); }
+  .eco a { display: grid; grid-template-columns: 36px 1fr; gap: .25rem 1rem; align-items: center; padding: .85rem 0; text-decoration: none; transition: background-color .2s; }
+  .eco-icon { grid-row: span 3; align-self: start; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-s); color: var(--maroon); background: var(--ivory); }
+  .eco strong { font-family: var(--font-display); font-stretch: 88%; font-size: 1.02rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .eco-text { color: var(--ink-soft); font-size: .9rem; }
+  .eco-status { justify-self: start; font-size: .78rem; font-weight: 600; color: var(--maroon); }
   .eco-go { display: none; }
   @media (min-width: 900px) {
-    .eco a { grid-template-columns: 44px minmax(0, 3.2fr) minmax(0, 5fr) minmax(0, 1.6fr) 32px; gap: 2rem; padding: 1.5rem .75rem; }
+    .eco a { grid-template-columns: 36px minmax(0, 3.2fr) minmax(0, 5fr) minmax(0, 1.6fr) 24px; gap: 1.5rem; padding: .9rem .75rem; }
     .eco-icon { grid-row: auto; align-self: center; }
     .eco-status { justify-self: start; }
     .eco-go { display: grid; place-items: center; color: var(--maroon); transition: transform .25s var(--ease-out); }

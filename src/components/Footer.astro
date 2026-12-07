@@ -52,21 +52,21 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { position: relative; background: var(--lacquer); border-top: 3px solid var(--gold); color: var(--ink-soft); padding-top: clamp(3rem, 6vw, 4.5rem); }
+  .footer { position: relative; background: var(--lacquer); border-top: 3px solid var(--gold); color: var(--ink-soft); padding-top: clamp(2.25rem, 4.5vw, 3.25rem); }
   .grid { display: grid; gap: 2.25rem; grid-template-columns: 1fr; }
   @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1024px) { .grid { grid-template-columns: 1.6fr 1.1fr .8fr 1.4fr; gap: 3rem; } }
-  .brand p { margin-top: 1.1rem; max-width: 27rem; font-size: .92rem; line-height: 1.6; }
+  .brand p { margin-top: .9rem; max-width: 27rem; font-size: .88rem; line-height: 1.6; }
   .socials { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 1.4rem 0 0; }
   .socials a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-s); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .2s, color .2s; }
   .socials a:hover { background: #fff; color: var(--maroon); }
   .f-title { font-family: var(--font-display); font-stretch: 88%; font-size: 1rem; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-bottom: 1rem; }
-  .f-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; font-size: .92rem; line-height: 1.5; }
+  .f-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; font-size: .88rem; line-height: 1.5; }
   .f-list a { text-decoration: none; transition: color .2s; }
   .f-list a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .f-contact li { display: grid; grid-template-columns: 16px 1fr; gap: .65rem; align-items: start; }
   .f-contact :global(svg) { margin-top: .22rem; color: var(--gold-light); }
-  .bottom { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-block: 1rem; border-top: 1px solid var(--line); font-size: .84rem; }
+  .bottom { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); padding-block: .8rem; border-top: 1px solid var(--line); font-size: .84rem; }
   .to-top { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; cursor: pointer; color: var(--ink); font-weight: 600; font-size: .86rem; min-height: 40px; }
   .to-top:hover { color: var(--gold-light); }
 </style>

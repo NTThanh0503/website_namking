@@ -10,7 +10,7 @@ const { services } = getData(getLang(Astro.url));
 const svc = services.find((s) => s.slug === p.category)!;
 ---
 <article class:list={['card', `tone-${svc.tone}`]}>
-  <ArtTile image={p.image} alt={p.title} icon={svc.icon} ratio="3 / 2" />
+  <ArtTile image={p.image} alt={p.title} icon={svc.icon} ratio="16 / 10" />
   <div class="meta"><span class="chip">{svc.name}</span><span class="loc"><Icon name="pin" size={15} /> {p.location}, {p.year}</span></div>
   <h3>{p.title}</h3>
   <p class="client">{p.client}</p>
@@ -20,11 +20,11 @@ const svc = services.find((s) => s.slug === p.category)!;
 <style>
   .card { display: flex; flex-direction: column; height: 100%; }
   .card:hover :global(.photo) { transform: scale(1.03); }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1.1rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .9rem; font-size: .82rem; color: var(--ink-soft); }
   .loc { display: inline-flex; align-items: center; gap: .3rem; }
-  h3 { margin-top: .7rem; font-size: 1.25rem; }
+  h3 { margin-top: .5rem; font-size: 1.08rem; }
   .client { margin-top: .2rem; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
-  .card > p:not(.client):not(.result) { margin-top: .6rem; color: var(--ink-soft); font-size: .96rem; }
-  .result { margin-top: auto; padding-top: 1rem; font-size: .92rem; font-weight: 600; color: var(--tone); }
+  .card > p:not(.client):not(.result) { margin-top: .4rem; color: var(--ink-soft); font-size: .9rem; }
+  .result { margin-top: auto; padding-top: .8rem; font-size: .86rem; font-weight: 600; color: var(--tone); }
   .result::before { content: ''; display: block; width: 2.5rem; height: 2px; margin-bottom: .8rem; background: var(--gold); }
 </style>
