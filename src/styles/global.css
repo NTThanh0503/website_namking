@@ -85,9 +85,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { interpolate-size: allow-keywords; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); background: var(--paper); }
-/* Ẩn thanh cuộn bên phải (vẫn cuộn bình thường; thanh tiến trình trên cùng thay thế) */
-html { scrollbar-width: none; }
-html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+/* Thanh cuộn bên phải: mảnh, màu thương hiệu */
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--maroon) 55%, transparent) var(--ivory); }
+html::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track { background: var(--ivory); }
+html::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--maroon) 55%, transparent); border-radius: 10px; border: 2px solid var(--ivory); }
+html::-webkit-scrollbar-thumb:hover { background: var(--maroon); }
 body {
   margin: 0;
   font-family: var(--font-sans);
