@@ -5,6 +5,7 @@
 //  hệ sinh thái sản phẩm Nam Kinh Digital 2027–2029".
 //  Dự án hiện là MÔ HÌNH TRIỂN KHAI MẪU (minh họa), chưa phải dự án đã bàn giao.
 // =============================================================
+import { photos } from './photos';
 
 // Địa điểm văn phòng cho nút "Chỉ đường" (ghi giống địa chỉ Google Maps hiển thị để ghim chính xác)
 const mapQuery = '158 P. Chùa Láng, Láng, Hà Nội';
@@ -198,17 +199,17 @@ export type Project = {
   year: number;
   summary: string;
   result: string; // mục tiêu của mô hình (chưa phải kết quả đã đạt)
-  image?: string; // ảnh ở public/images/du-an/... – chép ảnh thật đè lên cùng tên; xóa dòng image để quay về hình minh họa
+  image?: string; // ảnh: khai báo trong src/data/photos.ts hoặc đường dẫn '/images/du-an/...'
 };
 
 // MÔ HÌNH TRIỂN KHAI MẪU – thay bằng dự án thật khi có điểm mẫu đầu tiên
 export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'diem-den-so', year: 2027, summary: 'Tour 360° toàn khu di tích, bản đồ số và thuyết minh đa ngôn ngữ qua mã QR tại từng hạng mục.', result: 'Mục tiêu: du khách khám phá từ xa và tại chỗ bằng ngôn ngữ của mình', image: '/images/du-an/tour-360-pho-co.jpg' },
-  { slug: 'lang-nghe-dat-lich', title: 'Đặt lịch trải nghiệm làng nghề', client: 'Mô hình mẫu – Xưởng gốm làng nghề', location: 'Bát Tràng', category: 'ket-noi-du-lich', year: 2027, summary: 'Trang đặt trải nghiệm làm gốm theo khung giờ và sức chứa, chủ xưởng nhận và xác nhận đơn trên điện thoại.', result: 'Mục tiêu: nhận đặt lịch và bán trải nghiệm trực tuyến mỗi ngày', image: '/images/du-an/ha-giang-trai-nghiem.jpg' },
-  { slug: 'bao-tang-3d', title: 'Bảo tàng số và hiện vật 3D', client: 'Mô hình mẫu – Bảo tàng', location: 'Huế', category: 'trai-nghiem-so', year: 2027, summary: 'Số hóa hiện vật thành mô hình 3D, kết hợp trợ lý AI thuyết minh tương tác cho khách tham quan.', result: 'Mục tiêu: không gian trưng bày mở cửa trực tuyến cho du khách khắp nơi', image: '/images/du-an/bao-tang-so.jpg' },
-  { slug: 'homestay-360-dat-phong', title: 'Homestay 360° kết nối đặt phòng', client: 'Mô hình mẫu – Homestay', location: 'Đà Lạt', category: 'ket-noi-du-lich', year: 2027, summary: 'Giới thiệu không gian bằng ảnh 360°, tích hợp với phần mềm đặt phòng đang dùng và bán chéo trải nghiệm địa phương.', result: 'Mục tiêu: tăng đặt chỗ trực tiếp và bán chéo dịch vụ', image: '/images/du-an/website-homestay-da-lat.jpg' },
-  { slug: 'khu-sinh-thai-kham-pha', title: 'Hành trình khám phá khu sinh thái', client: 'Mô hình mẫu – Khu du lịch sinh thái', location: 'Ninh Bình', category: 'trai-nghiem-so', year: 2028, summary: 'Trò chơi khám phá qua QR/NFC và bản đồ hành trình thông minh dẫn du khách qua từng điểm trải nghiệm.', result: 'Mục tiêu: du khách tương tác nhiều hơn và ở lại lâu hơn', image: '/images/du-an/resort-bien-phu-quoc.jpg' },
-  { slug: 'ban-do-so-dia-phuong', title: 'Bản đồ số du lịch địa phương', client: 'Mô hình mẫu – Cơ quan quản lý du lịch', location: 'Cấp tỉnh', category: 'diem-den-so', year: 2028, summary: 'Hệ thống thông tin và bản đồ số các điểm đến trên địa bàn, kèm báo cáo tương tác phục vụ công tác quản lý.', result: 'Mục tiêu: quảng bá điểm đến và hỗ trợ quản lý bằng dữ liệu', image: '/images/du-an/can-ho-dich-vu-q1.jpg' },
+  { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'diem-den-so', year: 2027, summary: 'Tour 360° toàn khu di tích, bản đồ số và thuyết minh đa ngôn ngữ qua mã QR tại từng hạng mục.', result: 'Mục tiêu: du khách khám phá từ xa và tại chỗ bằng ngôn ngữ của mình', image: photos.projHeritage.src },
+  { slug: 'lang-nghe-dat-lich', title: 'Đặt lịch trải nghiệm làng nghề', client: 'Mô hình mẫu – Xưởng gốm làng nghề', location: 'Bát Tràng', category: 'ket-noi-du-lich', year: 2027, summary: 'Trang đặt trải nghiệm làm gốm theo khung giờ và sức chứa, chủ xưởng nhận và xác nhận đơn trên điện thoại.', result: 'Mục tiêu: nhận đặt lịch và bán trải nghiệm trực tuyến mỗi ngày', image: photos.projCraft.src },
+  { slug: 'bao-tang-3d', title: 'Bảo tàng số và hiện vật 3D', client: 'Mô hình mẫu – Bảo tàng', location: 'Huế', category: 'trai-nghiem-so', year: 2027, summary: 'Số hóa hiện vật thành mô hình 3D, kết hợp trợ lý AI thuyết minh tương tác cho khách tham quan.', result: 'Mục tiêu: không gian trưng bày mở cửa trực tuyến cho du khách khắp nơi', image: photos.projMuseum.src },
+  { slug: 'homestay-360-dat-phong', title: 'Homestay 360° kết nối đặt phòng', client: 'Mô hình mẫu – Homestay', location: 'Đà Lạt', category: 'ket-noi-du-lich', year: 2027, summary: 'Giới thiệu không gian bằng ảnh 360°, tích hợp với phần mềm đặt phòng đang dùng và bán chéo trải nghiệm địa phương.', result: 'Mục tiêu: tăng đặt chỗ trực tiếp và bán chéo dịch vụ', image: photos.projStay.src },
+  { slug: 'khu-sinh-thai-kham-pha', title: 'Hành trình khám phá khu sinh thái', client: 'Mô hình mẫu – Khu du lịch sinh thái', location: 'Ninh Bình', category: 'trai-nghiem-so', year: 2028, summary: 'Trò chơi khám phá qua QR/NFC và bản đồ hành trình thông minh dẫn du khách qua từng điểm trải nghiệm.', result: 'Mục tiêu: du khách tương tác nhiều hơn và ở lại lâu hơn', image: photos.projEco.src },
+  { slug: 'ban-do-so-dia-phuong', title: 'Bản đồ số du lịch địa phương', client: 'Mô hình mẫu – Cơ quan quản lý du lịch', location: 'Cấp tỉnh', category: 'diem-den-so', year: 2028, summary: 'Hệ thống thông tin và bản đồ số các điểm đến trên địa bàn, kèm báo cáo tương tác phục vụ công tác quản lý.', result: 'Mục tiêu: quảng bá điểm đến và hỗ trợ quản lý bằng dữ liệu', image: photos.projMap.src },
 ];
 
 // Thông điệp dành cho từng nhóm (hiển thị ở khung trượt trên trang chủ và trang Dự án)

@@ -13,7 +13,7 @@ const date = post.data.date.toLocaleDateString(locales[lang], { day: '2-digit', 
 ---
 <article class:list={['news', `tone-${svc.tone}`]}>
   <a href={href} class="cover" tabindex="-1" aria-hidden="true">
-    <ArtTile image={post.data.image} tone={svc.tone} seed={index * 23 + 9} ratio="16 / 10" />
+    <ArtTile image={post.data.image} icon={svc.icon} ratio="3 / 2" />
   </a>
   <div class="meta"><span class="chip">{svc.name}</span><time datetime={post.data.date.toISOString()}>{date}</time></div>
   <h3><a href={href}>{post.data.title}</a></h3>
@@ -21,11 +21,10 @@ const date = post.data.date.toLocaleDateString(locales[lang], { day: '2-digit', 
 </article>
 <style>
   .news { display: flex; flex-direction: column; gap: 1rem; }
-  .news:hover :global(.art svg), .news:hover :global(.art img) { transform: scale(1.06); }
+  .news:hover :global(.photo) { transform: scale(1.03); }
   .meta { display: flex; gap: .8rem; align-items: center; font-size: var(--fs-sm); color: var(--ink-soft); }
   h3 { font-size: 1.25rem; }
-  .news:hover h3 a { color: var(--accent); }
-  h3 a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .45s var(--ease-out); }
-  h3 a:hover { background-size: 100% 1.5px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--maroon); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   p { color: var(--ink-soft); font-size: .97rem; }
 </style>

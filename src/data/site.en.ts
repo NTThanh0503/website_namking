@@ -4,6 +4,7 @@
 //  Thông tin không cần dịch (điện thoại, email, mạng xã hội...) được lấy
 //  thẳng từ site.ts nên chỉ cần sửa một nơi.
 // =============================================================
+import { photos } from './photos';
 import * as vi from './site';
 import type { Service, Project } from './site';
 
@@ -145,12 +146,12 @@ export const process: typeof vi.process = [
 ];
 
 export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'diem-den-so', year: 2027, summary: 'A 360° tour of the whole site, a digital map and multilingual QR commentary at every structure.', result: 'Goal: visitors explore remotely and on site in their own language', image: '/images/du-an/tour-360-pho-co.jpg' },
-  { slug: 'lang-nghe-dat-lich', title: 'Craft village experience booking', client: 'Pilot model – Pottery workshop', location: 'Bat Trang', category: 'ket-noi-du-lich', year: 2027, summary: 'A booking page for pottery sessions by time slot and capacity; the owner receives and confirms orders by phone.', result: 'Goal: take bookings and sell experiences online every day', image: '/images/du-an/ha-giang-trai-nghiem.jpg' },
-  { slug: 'bao-tang-3d', title: 'Digital museum and 3D artefacts', client: 'Pilot model – Museum', location: 'Hue', category: 'trai-nghiem-so', year: 2027, summary: 'Artefacts digitized as 3D models, paired with an AI assistant for interactive commentary.', result: 'Goal: an exhibition space open online to visitors everywhere', image: '/images/du-an/bao-tang-so.jpg' },
-  { slug: 'homestay-360-dat-phong', title: '360° homestay with connected booking', client: 'Pilot model – Homestay', location: 'Da Lat', category: 'ket-noi-du-lich', year: 2027, summary: 'A 360° showcase integrated with the booking software already in use, plus cross-selling of local experiences.', result: 'Goal: more direct bookings and cross-sold services', image: '/images/du-an/website-homestay-da-lat.jpg' },
-  { slug: 'khu-sinh-thai-kham-pha', title: 'Eco-site discovery journey', client: 'Pilot model – Eco-tourism site', location: 'Ninh Binh', category: 'trai-nghiem-so', year: 2028, summary: 'A QR/NFC discovery game and smart journey map guiding visitors through each experience point.', result: 'Goal: visitors engage more and stay longer', image: '/images/du-an/resort-bien-phu-quoc.jpg' },
-  { slug: 'ban-do-so-dia-phuong', title: 'Local digital tourism map', client: 'Pilot model – Tourism authority', location: 'Provincial', category: 'diem-den-so', year: 2028, summary: 'An information system and digital map of local destinations, with engagement reports to support management.', result: 'Goal: promote destinations and support data-driven management', image: '/images/du-an/can-ho-dich-vu-q1.jpg' },
+  { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'diem-den-so', year: 2027, summary: 'A 360° tour of the whole site, a digital map and multilingual QR commentary at every structure.', result: 'Goal: visitors explore remotely and on site in their own language', image: photos.projHeritage.src },
+  { slug: 'lang-nghe-dat-lich', title: 'Craft village experience booking', client: 'Pilot model – Pottery workshop', location: 'Bat Trang', category: 'ket-noi-du-lich', year: 2027, summary: 'A booking page for pottery sessions by time slot and capacity; the owner receives and confirms orders by phone.', result: 'Goal: take bookings and sell experiences online every day', image: photos.projCraft.src },
+  { slug: 'bao-tang-3d', title: 'Digital museum and 3D artefacts', client: 'Pilot model – Museum', location: 'Hue', category: 'trai-nghiem-so', year: 2027, summary: 'Artefacts digitized as 3D models, paired with an AI assistant for interactive commentary.', result: 'Goal: an exhibition space open online to visitors everywhere', image: photos.projMuseum.src },
+  { slug: 'homestay-360-dat-phong', title: '360° homestay with connected booking', client: 'Pilot model – Homestay', location: 'Da Lat', category: 'ket-noi-du-lich', year: 2027, summary: 'A 360° showcase integrated with the booking software already in use, plus cross-selling of local experiences.', result: 'Goal: more direct bookings and cross-sold services', image: photos.projStay.src },
+  { slug: 'khu-sinh-thai-kham-pha', title: 'Eco-site discovery journey', client: 'Pilot model – Eco-tourism site', location: 'Ninh Binh', category: 'trai-nghiem-so', year: 2028, summary: 'A QR/NFC discovery game and smart journey map guiding visitors through each experience point.', result: 'Goal: visitors engage more and stay longer', image: photos.projEco.src },
+  { slug: 'ban-do-so-dia-phuong', title: 'Local digital tourism map', client: 'Pilot model – Tourism authority', location: 'Provincial', category: 'diem-den-so', year: 2028, summary: 'An information system and digital map of local destinations, with engagement reports to support management.', result: 'Goal: promote destinations and support data-driven management', image: photos.projMap.src },
 ];
 
 export const testimonials: typeof vi.testimonials = [

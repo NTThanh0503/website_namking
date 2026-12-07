@@ -1,4 +1,5 @@
 ---
+import { photos } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
@@ -30,7 +31,7 @@ import ArtTile from './ArtTile.astro';
         </ul>
         <a class="btn btn--primary" href={localizePath(`/dich-vu/${s.slug}`, lang)}>{t.more(s.name)} <Icon name="arrow" size={18} /></a>
       </div>
-      <ArtTile image={`/images/dich-vu/${s.slug}.jpg`} alt={s.title} tone={s.tone} seed={i * 13 + 5} icon={s.icon} ratio="4 / 3" />
+      <ArtTile image={photos[s.slug].src} alt={photos[s.slug][lang]} ratio="4 / 3" />
     </div>
   ))}
 </div>

@@ -86,7 +86,7 @@ const t = {
   .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .8rem; }
   .hints { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .4rem .4rem .8rem; font-size: .9rem; color: var(--ink-soft); }
   .hints[hidden] { display: none; }
-  .hints button { padding: .4rem .85rem; min-height: 36px; border: 0; border-radius: 999px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .88rem; cursor: pointer; }
+  .hints button { padding: .4rem .85rem; min-height: 36px; border: 0; border-radius: var(--radius-s); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .88rem; cursor: pointer; }
   .hints button:hover { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line); }
   .status { padding: 0 .4rem; font-size: .88rem; color: var(--ink-soft); }
   .status:empty { display: none; }
@@ -94,7 +94,7 @@ const t = {
   .results { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .25rem; }
   .results :global(a) { display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; padding: .8rem .9rem; border-radius: 14px; text-decoration: none; color: var(--ink); }
   .results :global(a:hover), .results :global([aria-selected='true'] a) { background: var(--white); box-shadow: inset 0 0 0 1px var(--accent-line), 0 10px 24px -18px rgba(74, 7, 13, .6); }
-  .results :global(.r-type) { grid-row: span 2; align-self: start; margin-top: .15rem; padding: .15rem .55rem; border-radius: 999px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); white-space: nowrap; }
+  .results :global(.r-type) { grid-row: span 2; align-self: start; margin-top: .15rem; padding: .15rem .55rem; border-radius: var(--radius-s); font-family: var(--font-mono); font-size: .68rem; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); white-space: nowrap; }
   .results :global(.r-title) { font-weight: 600; line-height: 1.35; }
   .results :global(.r-text) { font-size: .9rem; line-height: 1.5; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .results :global(mark) { background: none; color: var(--accent); font-weight: 700; }

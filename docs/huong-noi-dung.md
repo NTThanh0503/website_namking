@@ -45,9 +45,9 @@ Hai sản phẩm còn lại chỉ xuất hiện trong phần hệ sinh thái: **
 
 ## 6. Hình ảnh và hiệu ứng
 
-- Màu đỏ đô #680A12 và màu ngà #F0ECE9, theo logo.
-- Phần đầu trang chủ có mô hình **Chùa Một Cột 3D dạng khung dây số**, xoay chậm, có tia quét "số hóa" từ dưới lên, lưới sàn số, gợn nước và hạt dữ liệu, để thể hiện việc đưa di sản thật lên môi trường số (`src/scripts/pagoda.ts`).
-- Phần đầu các trang con có mạng điểm dữ liệu trôi nhẹ.
+- Hướng "Sơn mài": đỏ đô #680A12, son đen #2B0A0D, vàng lá #A8834A (rất ít), nền trắng và ngà #F3EFEC. Chi tiết và lý do: docs/danh-gia-va-thiet-ke-lai.md.
+- Ảnh người thật là chất liệu chính, khai báo tập trung ở `src/data/photos.ts` (hiện là ảnh Unsplash, thay dần bằng ảnh thật).
+- Phần đầu trang chủ: ba ô ảnh theo khẩu hiệu, ô được rê chuột sẽ mở rộng. Không dùng mô hình 3D hay hiệu ứng tự chạy.
 
 ## 7. Việc cần làm khi có dữ liệu thật
 

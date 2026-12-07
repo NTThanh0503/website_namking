@@ -4,6 +4,7 @@ description: Travellers already like your destination online. The next step is l
 date: 2026-09-15
 category: ket-noi-du-lich
 author: Tran Thi B
+image: https://images.unsplash.com/photo-1747717863908-2fa2af36c88b
 ---
 
 Many craft workshops, eco-sites and educational farms already have attractive fan pages, yet bookings still arrive through messages and phone calls. Visitors ask about prices and times, wait for a reply, and many give up halfway.

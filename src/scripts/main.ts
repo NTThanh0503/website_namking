@@ -1,7 +1,6 @@
 // Toàn bộ tương tác chung của site. Chạy lại sau mỗi lần chuyển trang (View Transitions).
 import { langs, locales, switchLangPath, type Lang } from '../i18n';
 import { initSearch } from './search';
-import { initPagoda, initNetwork } from './pagoda';
 
 const currentLang = () => (document.documentElement.lang === 'en' ? 'en' : 'vi') as Lang;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -207,36 +206,10 @@ function initSlider() {
   });
 }
 
-/* ---------- Hero: bản đồ đồng mức chuyển động theo chuột ---------- */
+/* ---------- Hero: đánh dấu đã sẵn sàng (dùng cho hiệu ứng tải trang) ---------- */
 function initHero() {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!hero) return;
-  requestAnimationFrame(() => hero.classList.add('is-ready'));
-  if (reduceMotion() || window.matchMedia('(pointer: coarse)').matches) return;
-  const layers = hero.querySelectorAll<HTMLElement>('[data-depth]');
-  let raf = 0;
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    const px = e.clientX - r.left;
-    const py = e.clientY - r.top;
-    const mx = px / r.width - 0.5;
-    const my = py / r.height - 0.5;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      // Vị trí chuột cho lưới chấm sáng vàng (.grid-hot)
-      hero.style.setProperty('--mx', `${px}px`);
-      hero.style.setProperty('--my', `${py}px`);
-      hero.classList.add('is-pointer');
-      layers.forEach((l) => {
-        const d = Number(l.dataset.depth);
-        l.style.transform = `translate3d(${mx * d}px, ${my * d}px, 0)`;
-      });
-    });
-  });
-  hero.addEventListener('pointerleave', () => {
-    hero.classList.remove('is-pointer');
-    layers.forEach((l) => (l.style.transform = ''));
-  });
+  if (hero) requestAnimationFrame(() => hero.classList.add('is-ready'));
 }
 
 /* ---------- Form liên hệ (Web3Forms – không cần backend) ---------- */
@@ -286,7 +259,4 @@ document.addEventListener('astro:page-load', () => {
   initSlider();
   initHero();
   initForms();
-  // Nền công nghệ số: Chùa Một Cột 3D (trang chủ) và mạng điểm dữ liệu (trang con)
-  const stops = [initPagoda(), initNetwork()].filter(Boolean) as (() => void)[];
-  if (stops.length) document.addEventListener('astro:before-swap', () => stops.forEach((f) => f()), { once: true });
 });

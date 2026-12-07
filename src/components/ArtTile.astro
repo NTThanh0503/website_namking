@@ -1,39 +1,16 @@
 ---
-// Ô hình ảnh: nếu có ảnh thật (image) thì hiển thị ảnh kèm lớp phủ đỏ đô nhẹ cho hợp tông thương hiệu,
-// nếu chưa có thì vẽ hình minh họa đồng mức theo tông màu dịch vụ.
-// Thay ảnh: chép ảnh thật đè lên file cùng tên trong public/images/... (nên dùng .jpg ngang, rộng ~1200px)
+// Ô ảnh dùng chung (dự án, tin tức, giải pháp). Có ảnh: hiện ảnh thật, không phủ màu.
+// Chưa có ảnh: khối nền ngà kèm biểu tượng, để bố cục không bị vỡ.
 import Icon from './Icon.astro';
-import { contourPaths } from '../lib/contours';
-interface Props { image?: string; alt?: string; seed?: number; tone?: 'lagoon' | 'jade' | 'lantern'; icon?: string; ratio?: string; }
-const { image, alt = '', seed = 3, tone = 'lagoon', icon, ratio = '4 / 3' } = Astro.props;
-const lines = image ? [] : contourPaths({ width: 400, height: 300, lines: 11, seed, amplitude: 20 });
+import Photo from './Photo.astro';
+interface Props { image?: string; alt?: string; seed?: number; tone?: 'lagoon' | 'jade' | 'lantern'; icon?: string; ratio?: string; sizes?: string; pos?: string }
+const { image, alt = '', icon = 'temple', ratio = '4 / 3', sizes = '(min-width: 1040px) 33vw, (min-width: 700px) 50vw, 100vw', pos } = Astro.props;
 ---
-<div class:list={['art', `art--${tone}`, { 'art--photo': image }]} style={`aspect-ratio:${ratio}`}>
-  {image ? (
-    <img src={image} alt={alt} loading="lazy" decoding="async" />
-  ) : (
-    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {lines.map((d, i) => <path d={d} style={`opacity:${0.18 + i * 0.05}`} />)}
-    </svg>
-  )}
-  {icon && <span class="art-icon"><Icon name={icon} size={22} /></span>}
+<div class:list={['art', { 'art--empty': !image }]} style={`aspect-ratio:${ratio}`}>
+  {image ? <Photo src={image} alt={alt} sizes={sizes} pos={pos} /> : <span class="art-icon"><Icon name={icon} size={32} /></span>}
 </div>
 <style>
-  .art { --line: rgba(240, 236, 233, .12); position: relative; overflow: hidden; border-radius: var(--radius-m); background: radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--a) 38%, transparent), transparent 60%), var(--maroon-ink); box-shadow: inset 0 0 0 1px var(--line); }
-  .art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px; opacity: .5; -webkit-mask-image: radial-gradient(circle at 70% 30%, #000, transparent 75%); mask-image: radial-gradient(circle at 70% 30%, #000, transparent 75%); }
-  .art img, .art svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .art svg path { fill: none; stroke-width: 1.2; }
-  .art--lagoon { --a: #b8434d; } .art--jade { --a: #e0857a; } .art--lantern { --a: #c9a27e; }
-  .art path { stroke: color-mix(in srgb, var(--a) 70%, white); }
-  .art-icon { position: absolute; left: .8rem; bottom: .8rem; display: grid; place-items: center; z-index: 2; width: 44px; height: 44px; border-radius: 12px; background: rgba(250, 247, 245, .92); backdrop-filter: blur(8px); color: var(--maroon); box-shadow: 0 10px 30px -10px rgba(44, 5, 9, .6); }
-
-  /* Ảnh thật: phủ lớp đỏ đô nhẹ để ảnh hòa vào tông thương hiệu, dưới đáy tối hơn cho biểu tượng nổi rõ */
-  .art--photo img { filter: saturate(.9) contrast(1.05); }
-  .art--photo::before {
-    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background:
-      linear-gradient(180deg, rgba(44, 5, 9, 0) 45%, rgba(44, 5, 9, .6) 100%),
-      linear-gradient(135deg, color-mix(in srgb, var(--a) 22%, transparent), rgba(104, 10, 18, .18));
-  }
-  .art--photo::after { z-index: 1; opacity: .12; }
+  .art { position: relative; overflow: hidden; border-radius: var(--radius-m); background: var(--ivory); }
+  .art :global(.photo) { position: absolute; inset: 0; transition: transform 1s var(--ease-out); }
+  .art--empty { display: grid; place-items: center; color: color-mix(in srgb, var(--maroon) 45%, transparent); }
 </style>

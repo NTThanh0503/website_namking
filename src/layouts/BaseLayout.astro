@@ -51,7 +51,7 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@800&display=swap"
     />
 
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -66,8 +66,7 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
       url: Astro.site?.toString(),
     })} />
 
-    <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
-    <ClientRouter />
+        <ClientRouter />
   </head>
   <body>
     <a class="skip-link" href="#main">{skip}</a>

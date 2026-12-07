@@ -4,6 +4,7 @@ description: For heritage sites, craft villages and homestays alike, a 360° tou
 date: 2026-10-28
 category: diem-den-so
 author: Le Van C
+image: https://images.unsplash.com/photo-1573911932098-5e3e90f59f15
 ---
 
 Before deciding where to go, travellers skim dozens of destinations in a few minutes. What they see on screen decides whether they stop to learn more.

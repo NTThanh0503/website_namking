@@ -4,6 +4,7 @@ description: Giới thiệu nền tảng cộng đồng Kể Miền Di Sản do 
 date: 2026-11-10
 category: diem-den-so
 author: Phạm Thị D
+image: https://images.unsplash.com/photo-1772210512850-8e22b3e523ea
 ---
 
 Rất nhiều di tích, làng nghề và nhà cổ ở Việt Nam mang trong mình những câu chuyện đẹp, nhưng thông tin về chúng trên mạng vẫn ít ỏi, rời rạc và thiếu chính xác. **Kể Miền Di Sản** ra đời để thay đổi điều đó.

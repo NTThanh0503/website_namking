@@ -6,6 +6,7 @@ import Process from '../components/Process.astro';
 import Ecosystem from '../components/Ecosystem.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import { photos } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
@@ -40,14 +41,14 @@ const t = {
     title={t.hero}
     lead={t.lead}
     crumbs={[{ label: t.title }]}
-    seed={31}
+    photo="team"
   />
 
   <section class="section">
     <div class="container list">
       {services.map((s, i) => (
         <article class:list={['svc', `tone-${s.tone}`, { flip: i % 2 === 1 }]} id={s.slug}>
-          <div data-reveal><ArtTile image={`/images/dich-vu/${s.slug}.jpg`} alt={s.title} tone={s.tone} seed={i * 13 + 5} icon={s.icon} ratio="16 / 10" /></div>
+          <div data-reveal><ArtTile image={photos[s.slug].src} alt={photos[s.slug][lang]} pos={photos[s.slug].pos} ratio="4 / 3" sizes="(min-width: 900px) 42vw, 100vw" /></div>
           <div class="svc-copy" data-reveal style="--d:120ms">
             <span class="chip"><Icon name={s.icon} size={16} /> {s.name}</span>
             <h2>{s.title}</h2>

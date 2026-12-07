@@ -1,20 +1,27 @@
 ---
+// Dải con số về mô hình (không phải số liệu kinh doanh đã đạt được)
 import { getLang } from '../i18n';
 import { getData } from '../data';
 const { stats } = getData(getLang(Astro.url));
 ---
 <dl class="stats">
-  {stats.map((s, i) => (
-    <div class="stat" data-reveal style={`--d:${i * 90}ms`}>
+  {stats.map((s) => (
+    <div class="stat">
       <dt>{s.label}</dt>
-      <dd><span data-count={s.value}>{s.value}</span>{s.suffix}</dd>
+      <dd>{s.value}{s.suffix}</dd>
     </div>
   ))}
 </dl>
 <style>
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; }
   @media (min-width: 900px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-  .stat { display: flex; flex-direction: column-reverse; gap: .4rem; padding: .8rem 1.2rem; border-left: 1px solid var(--line); }
-  dd { margin: 0; font-family: var(--font-display); color: var(--ink); font-size: clamp(1.8rem, 1.4rem + 1.3vw, 2.5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-  dt { font-size: .88rem; color: var(--ink-soft); max-width: 14rem; }
+  .stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .5rem; padding: 1.4rem 1.5rem 1.4rem 0; }
+  .stat + .stat { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+  @media (max-width: 899px) {
+    .stat + .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  dd { margin: 0; font-family: var(--font-display); font-stretch: 88%; font-size: clamp(2.4rem, 1.8rem + 2vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--maroon); font-variant-numeric: tabular-nums; }
+  .on-dark dd, .section--dark dd { color: var(--gold-light); }
+  dt { font-size: .95rem; line-height: 1.45; color: var(--ink-soft); max-width: 16rem; }
 </style>

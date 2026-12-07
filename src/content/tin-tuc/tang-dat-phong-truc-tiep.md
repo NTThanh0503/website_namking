@@ -4,6 +4,7 @@ description: Du khách đã thích điểm đến của bạn trên mạng. Bư�
 date: 2026-09-15
 category: ket-noi-du-lich
 author: Trần Thị B
+image: https://images.unsplash.com/photo-1747717863908-2fa2af36c88b
 ---
 
 Nhiều xưởng làng nghề, khu sinh thái hay trang trại giáo dục đã có fanpage đẹp, nhưng việc nhận khách vẫn qua tin nhắn và cuộc gọi. Khách hỏi giá, hỏi lịch, rồi chờ phản hồi, và nhiều người bỏ đi giữa chừng.

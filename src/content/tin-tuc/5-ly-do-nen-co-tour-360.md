@@ -4,6 +4,7 @@ description: Với di tích, làng nghề hay homestay, tour 360° là cách nha
 date: 2026-10-28
 category: diem-den-so
 author: Lê Văn C
+image: https://images.unsplash.com/photo-1573911932098-5e3e90f59f15
 ---
 
 Trước khi quyết định đi đâu, du khách thường lướt qua hàng chục điểm đến trong vài phút. Những gì họ thấy trên màn hình quyết định họ có dừng lại tìm hiểu hay không.
