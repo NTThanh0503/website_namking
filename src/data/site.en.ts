@@ -132,10 +132,10 @@ export const differences: typeof vi.differences = {
 };
 
 export const stats: typeof vi.stats = [
-  { value: 3, suffix: '', label: 'value tiers: digitize, connect, data' },
-  { value: 5, suffix: '', label: 'solution groups in the ecosystem' },
-  { value: 4, suffix: '', label: 'business customer groups' },
-  { value: 2, suffix: '', label: 'brands: Nam Kinh Digital & Ke Mien Di San' },
+  { value: 3, suffix: '', label: 'Value tiers' },
+  { value: 5, suffix: '', label: 'Solution groups' },
+  { value: 4, suffix: '', label: 'Customer groups' },
+  { value: 2, suffix: '', label: 'Brands' },
 ];
 
 export const process: typeof vi.process = [

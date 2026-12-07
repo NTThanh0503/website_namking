@@ -8,20 +8,16 @@ const { stats } = getData(getLang(Astro.url));
   {stats.map((s) => (
     <div class="stat">
       <dt>{s.label}</dt>
-      <dd>{s.value}{s.suffix}</dd>
+      <dd>{String(s.value).padStart(2, '0')}{s.suffix}</dd>
     </div>
   ))}
 </dl>
 <style>
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; }
-  @media (min-width: 900px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-  .stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .35rem; padding: 1rem 1.25rem 1rem 0; }
-  .stat + .stat { padding-left: 1.25rem; border-left: 1px solid var(--line); }
-  @media (max-width: 899px) {
-    .stat + .stat:nth-child(3) { padding-left: 0; border-left: 0; }
-    .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  }
-  dd { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 1.8rem + 2.4vw, 3.8rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .on-dark dd, .section--dark dd { color: var(--gold-light); }
-  dt { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 1.5; color: var(--ink-soft); max-width: 16rem; }
+  /* Kiểu bảng số liệu: nhãn in hoa nhỏ, đường kẻ chung, số rất lớn */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); row-gap: 2rem; margin: 0; }
+  @media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  /* subgrid: nhãn cùng hàng cao bằng nhau, đường kẻ thẳng hàng dù nhãn xuống dòng */
+  .stat { display: grid; grid-template-rows: subgrid; grid-row: span 2; min-width: 0; }
+  dt { align-self: end; padding: 0 1rem .9rem 0; border-bottom: 1px solid var(--line); font-size: .78rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; line-height: 1.4; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+  dd { margin: 1.1rem 0 0; font-family: var(--font-display); font-size: clamp(2.6rem, 1.5rem + 3.2vw, 4.4rem); font-weight: 400; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
 </style>

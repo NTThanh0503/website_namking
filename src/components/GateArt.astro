@@ -1,0 +1,79 @@
+---
+// Minh họa cổng tam quan (đình, đền) dạng 2D tông xám, thay cho ảnh ở khối số liệu trang chủ.
+// Chấm đỏ nhấp nháy nhẹ: điểm đến đã được số hóa.
+import { getLang } from '../i18n';
+const label = { vi: 'Minh họa cổng tam quan của một ngôi đình', en: 'Illustration of a Vietnamese temple gate' }[getLang(Astro.url)];
+---
+<div class="gate-wrap">
+  <svg class="gate" viewBox="0 0 640 420" role="img" aria-labelledby="gate-t" xmlns="http://www.w3.org/2000/svg">
+    <title id="gate-t">{label}</title>
+    <rect x="20" y="400" width="600" height="2" fill="#dcdcdc"/>
+    <rect x="39.0" y="170" width="26" height="230" fill="#e2e2e2"/>
+    <rect x="33.0" y="144" width="38" height="26" fill="#d4d4d4"/>
+    <rect x="30.0" y="139" width="44" height="6" fill="#c4c4c4"/>
+    <rect x="36.0" y="150" width="32" height="12" fill="#ececec"/>
+    <path d="M43,139 Q52,108 61,139 Z" fill="#cdcdcd"/>
+    <circle cx="52" cy="106" r="4" fill="#c4c4c4"/>
+    <rect x="34.0" y="386" width="36" height="14" fill="#d4d4d4"/>
+    <line x1="52" y1="188" x2="52" y2="370" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+    <rect x="575.0" y="170" width="26" height="230" fill="#e2e2e2"/>
+    <rect x="569.0" y="144" width="38" height="26" fill="#d4d4d4"/>
+    <rect x="566.0" y="139" width="44" height="6" fill="#c4c4c4"/>
+    <rect x="572.0" y="150" width="32" height="12" fill="#ececec"/>
+    <path d="M579,139 Q588,108 597,139 Z" fill="#cdcdcd"/>
+    <circle cx="588" cy="106" r="4" fill="#c4c4c4"/>
+    <rect x="570.0" y="386" width="36" height="14" fill="#d4d4d4"/>
+    <line x1="588" y1="188" x2="588" y2="370" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+    <rect x="64" y="318" width="44" height="82" fill="#e8e8e8"/><rect x="532" y="318" width="44" height="82" fill="#e8e8e8"/>
+    <rect x="60" y="312" width="52" height="7" fill="#d4d4d4"/><rect x="528" y="312" width="52" height="7" fill="#d4d4d4"/>
+    <rect x="108" y="262" width="124" height="138" fill="#e4e4e4"/>
+    <path d="M144.0,400 V326.0 A26.0,26.0 0 0 1 196.0,326.0 V400 Z" fill="#f6f6f6"/>
+    <path d="M90,246 Q102,262 128,262 L212,262 Q238,262 250,246 Q228,250 206,231 L134,231 Q112,250 90,246 Z" fill="#d4d4d4"/>
+    <path d="M130,232 L210,232 L210,226 L130,226 Z" fill="#c4c4c4"/>
+    <path d="M130,232 q-10,-2 -12,-14 q6,4 12,6 Z M210,232 q10,-2 12,-14 q-6,4 -12,6 Z" fill="#c4c4c4"/>
+    <line x1="129" y1="238.8" x2="211" y2="238.8" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="126" y1="246.5" x2="214" y2="246.5" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="123" y1="254.2" x2="217" y2="254.2" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <rect x="128" y="262" width="84" height="5" fill="#c9c9c9"/>
+    <rect x="408" y="262" width="124" height="138" fill="#e4e4e4"/>
+    <path d="M444.0,400 V326.0 A26.0,26.0 0 0 1 496.0,326.0 V400 Z" fill="#f6f6f6"/>
+    <path d="M390,246 Q402,262 428,262 L512,262 Q538,262 550,246 Q528,250 506,231 L434,231 Q412,250 390,246 Z" fill="#d4d4d4"/>
+    <path d="M430,232 L510,232 L510,226 L430,226 Z" fill="#c4c4c4"/>
+    <path d="M430,232 q-10,-2 -12,-14 q6,4 12,6 Z M510,232 q10,-2 12,-14 q-6,4 -12,6 Z" fill="#c4c4c4"/>
+    <line x1="429" y1="238.8" x2="511" y2="238.8" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="426" y1="246.5" x2="514" y2="246.5" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="423" y1="254.2" x2="517" y2="254.2" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <rect x="428" y="262" width="84" height="5" fill="#c9c9c9"/>
+    <rect x="232" y="210" width="176" height="190" fill="#e2e2e2"/>
+    <path d="M284,400 V306.0 A36.0,36.0 0 0 1 356,306.0 V400 Z" fill="#f6f6f6"/>
+    <path d="M212,196 Q224,212 250,212 L390,212 Q416,212 428,196 Q406,200 384,181 L256,181 Q234,200 212,196 Z" fill="#d4d4d4"/>
+    <path d="M252,182 L388,182 L388,176 L252,176 Z" fill="#c4c4c4"/>
+    <path d="M252,182 q-10,-2 -12,-14 q6,4 12,6 Z M388,182 q10,-2 12,-14 q-6,4 -12,6 Z" fill="#c4c4c4"/>
+    <line x1="251" y1="188.8" x2="389" y2="188.8" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="248" y1="196.5" x2="392" y2="196.5" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="245" y1="204.2" x2="395" y2="204.2" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <rect x="250" y="212" width="140" height="5" fill="#c9c9c9"/>
+    <rect x="268" y="138" width="104" height="40" fill="#e4e4e4"/>
+    <circle cx="320" cy="158" r="13" fill="#f6f6f6"/>
+    <line x1="307" y1="158" x2="333" y2="158" stroke="#dadada" stroke-width="1.5"/><line x1="320" y1="145" x2="320" y2="171" stroke="#dadada" stroke-width="1.5"/>
+    <path d="M244,124 Q256,140 282,140 L358,140 Q384,140 396,124 Q374,128 352,105 L288,105 Q266,128 244,124 Z" fill="#d4d4d4"/>
+    <path d="M284,106 L356,106 L356,100 L284,100 Z" fill="#c4c4c4"/>
+    <path d="M284,106 q-10,-2 -12,-14 q6,4 12,6 Z M356,106 q10,-2 12,-14 q-6,4 -12,6 Z" fill="#c4c4c4"/>
+    <line x1="283" y1="113.8" x2="357" y2="113.8" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="280" y1="122.5" x2="360" y2="122.5" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <line x1="277" y1="131.2" x2="363" y2="131.2" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+    <rect x="282" y="140" width="76" height="5" fill="#c9c9c9"/>
+    <circle cx="320" cy="90" r="8" fill="#c4c4c4"/><path d="M302,96 q8,-6 10,-2 M338,96 q-8,-6 -10,-2" stroke="#c4c4c4" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="270" y="392" width="100" height="8" fill="#d8d8d8"/><rect x="258" y="400" width="124" height="8" fill="#cfcfcf"/>
+    <g class="ping"><circle cx="320" cy="306" r="18" fill="var(--maroon, #680a12)" opacity=".12" class="ring"/><circle cx="320" cy="306" r="5.5" fill="var(--maroon, #680a12)"/></g>
+  </svg>
+</div>
+<style>
+  .gate-wrap { display: grid; place-items: center; width: 100%; height: 100%; }
+  .gate { width: 100%; height: auto; max-height: 100%; }
+  .ring { transform-origin: 320px 306px; transform-box: view-box; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring { animation: ping 2.4s ease-out infinite; }
+    @keyframes ping { from { transform: scale(.5); opacity: .35; } to { transform: scale(1.8); opacity: 0; } }
+  }
+</style>

@@ -176,10 +176,10 @@ export const differences = {
 
 // Các con số về mô hình (không phải số liệu kinh doanh đã đạt được)
 export const stats = [
-  { value: 3, suffix: '', label: 'tầng giá trị: số hóa, kết nối, dữ liệu' },
-  { value: 5, suffix: '', label: 'nhóm giải pháp trong hệ sinh thái' },
-  { value: 4, suffix: '', label: 'nhóm khách hàng doanh nghiệp' },
-  { value: 2, suffix: '', label: 'thương hiệu: Nam Kinh Digital & Kể Miền Di Sản' },
+  { value: 3, suffix: '', label: 'Tầng giá trị' },
+  { value: 5, suffix: '', label: 'Nhóm giải pháp' },
+  { value: 4, suffix: '', label: 'Nhóm khách hàng' },
+  { value: 2, suffix: '', label: 'Thương hiệu' },
 ];
 
 // Quy trình vận hành (là một chuỗi bước nên được đánh số)
