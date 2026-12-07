@@ -4,7 +4,7 @@ import Hero from '../components/Hero.astro';
 import Stats from '../components/Stats.astro';
 import Process from '../components/Process.astro';
 import Ecosystem from '../components/Ecosystem.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import NewsCard from '../components/NewsCard.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -17,96 +17,98 @@ import { getData } from '../data';
 
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { company, services, tiers, audiences, differences } = getData(lang);
+const { company, services, tiers, audiences, differences, partners, projects } = getData(lang);
 const audPhotos: PhotoKey[] = ['audHeritage', 'audCraft', 'audStay', 'audAuthority'];
 const posts = (await getPosts(lang)).slice(0, 3);
 const t = {
   vi: {
+    ey: { about: 'Về chúng tôi', svc: 'Giải pháp', tiers: 'Mô hình', aud: 'Khách hàng', eco: 'Hệ sinh thái', diff: 'Khác biệt', proj: 'Dự án', news: 'Tin tức', faq: 'Hỏi đáp' },
     aboutTitle: `Về ${company.name}`,
     aboutP: [
-      `${company.brand} là thương hiệu công nghệ du lịch của ${company.name}. Chúng tôi đưa điểm đến, sản phẩm và dịch vụ du lịch từ đời thực lên môi trường số, rồi đồng hành lâu dài cùng chủ điểm đến qua nền tảng quản trị, nội dung và báo cáo.`,
-      `Bên cạnh giải pháp cho doanh nghiệp, chúng tôi phát triển và vận hành ${company.community}, cộng đồng khám phá di tích, làng nghề và câu chuyện địa phương.`,
+      `${company.brand} là thương hiệu công nghệ du lịch của ${company.name}: đưa điểm đến và dịch vụ du lịch lên môi trường số, rồi đồng hành lâu dài cùng chủ điểm đến.`,
     ],
-    aboutMore: 'Tìm hiểu về chúng tôi',
+    aboutMore: 'Tìm hiểu về chúng tôi', prev: 'Trước', next: 'Tiếp',
     svcMore: 'Xem giải pháp',
     svcTitle: 'Ba giải pháp đưa điểm đến lên môi trường số',
-    svcLead: 'Số hóa để du khách biết đến, kết nối để du khách đặt chỗ, trải nghiệm thông minh để du khách nhớ mãi. Chọn từng giải pháp hoặc kết hợp theo nhu cầu của điểm đến.',
+    svcLead: 'Dùng riêng từng giải pháp hoặc kết hợp theo nhu cầu.',
     tiersTitle: 'Một nền tảng, ba tầng giá trị',
-    tiersLead: 'Nam Kinh Digital không dừng ở việc làm đẹp hình ảnh trên mạng. Mỗi điểm đến đi từ số hóa, đến kinh doanh trực tuyến, rồi trở thành một phần của mạng lưới du lịch số.',
+    tiersLead: 'Từ số hóa, đến bán hàng trực tuyến, rồi vào mạng lưới du lịch số.',
     tier: 'Tầng',
     process: 'Điểm đến vận hành trên nền tảng như thế nào',
     ecoTitle: 'Hệ sinh thái năm nhóm sản phẩm',
-    ecoLead: 'Phát triển đủ năm nhóm giải pháp nhưng triển khai theo mức độ ưu tiên: bắt đầu từ số hóa và phần mềm kinh doanh điểm đến.',
+    ecoLead: 'Bắt đầu từ số hóa và phần mềm kinh doanh điểm đến.',
     audTitle: 'Chúng tôi phục vụ ai',
-    audLead: 'Bốn nhóm khách hàng doanh nghiệp trực tiếp sử dụng giải pháp, và hàng triệu du khách là người dùng cuối của các sản phẩm số đó.',
+    audLead: 'Bốn nhóm doanh nghiệp, và du khách là người dùng cuối.',
     audFit: 'Phù hợp',
     travellers: 'Du khách',
-    travellersText: 'Khách nội địa, khách quốc tế, khách tự túc, gia đình, học sinh sinh viên, người yêu văn hóa: tìm điểm đến, xem trước trải nghiệm, đọc thông tin bằng ngôn ngữ của mình, tìm đường, đặt và thanh toán thuận tiện.',
+    travellersText: 'Tìm điểm đến, xem trước, đọc bằng ngôn ngữ của mình, đặt và thanh toán dễ dàng.',
     diffTitle: 'Nam Kinh Digital khác gì?',
-    diffLead: 'Một hệ thống tích hợp, liền mạch từ lúc du khách biết đến điểm đến cho tới khi chủ điểm đến đọc báo cáo kinh doanh.',
+    diffLead: 'Một hệ thống liền mạch, từ giới thiệu đến báo cáo.',
     projTitle: 'Mô hình triển khai mẫu',
-    projLead: 'Các mô hình minh họa cách giải pháp được áp dụng cho từng loại điểm đến trong giai đoạn triển khai điểm mẫu 2027–2028.',
+    projLead: 'Mô hình minh họa cho giai đoạn điểm mẫu 2027–2028.',
     projAll: 'Xem tất cả mô hình',
     quotes: 'Thông điệp của chúng tôi',
     newsTitle: 'Tin tức và góc nhìn',
-    newsLead: 'Chia sẻ về số hóa điểm đến, kinh doanh du lịch trực tuyến và cộng đồng Kể Miền Di Sản.',
+    newsLead: 'Số hóa điểm đến, du lịch trực tuyến và Kể Miền Di Sản.',
     newsAll: 'Đọc tất cả bài viết',
     faqTitle: 'Câu hỏi thường gặp',
-    faqLead: 'Chưa thấy câu trả lời bạn cần? Gọi hotline hoặc để lại lời nhắn, chúng tôi phản hồi trong ngày.',
+    faqLead: 'Chưa thấy câu trả lời? Hãy hỏi chúng tôi.',
     faqAsk: 'Đặt câu hỏi khác',
   },
   en: {
+    ey: { about: 'About us', svc: 'Solutions', tiers: 'Our model', aud: 'Customers', eco: 'Ecosystem', diff: 'Why us', proj: 'Projects', news: 'News', faq: 'FAQ' },
     aboutTitle: `About ${company.name}`,
     aboutP: [
-      `${company.brand} is the travel technology brand of ${company.name}. We take destinations, travel products and services from the real world into the digital one, then stay with owners for the long run through our management, content and reporting platform.`,
-      `Alongside our business solutions, we develop and run ${company.community}, a community for discovering heritage sites, craft villages and local stories.`,
+      `${company.brand} is the travel technology brand of ${company.name}: we take destinations and travel services online, then stay with their owners for the long run.`,
     ],
-    aboutMore: 'More about us',
+    aboutMore: 'More about us', prev: 'Previous', next: 'Next',
     svcMore: 'See the solution',
     svcTitle: 'Three solutions that take destinations digital',
-    svcLead: 'Digitize so travellers find you, connect so they book, and create smart experiences they remember. Choose one solution or combine them to fit your destination.',
+    svcLead: 'Use one solution or combine them to fit your needs.',
     tiersTitle: 'One platform, three tiers of value',
-    tiersLead: 'Nam Kinh Digital goes beyond a nicer online image. Each destination moves from digitization, to selling online, to becoming part of a digital travel network.',
+    tiersLead: 'From digitizing, to selling online, to joining a digital travel network.',
     tier: 'Tier',
     process: 'How a destination runs on the platform',
     ecoTitle: 'An ecosystem of five product groups',
-    ecoLead: 'We are building all five groups but rolling them out by commercial priority, starting with digitization and destination business software.',
+    ecoLead: 'Starting with digitization and destination business software.',
     audTitle: 'Who we serve',
-    audLead: 'Four groups of business customers use our solutions directly, and travellers are the end users of the digital products they offer.',
+    audLead: 'Four business groups, with travellers as end users.',
     audFit: 'Best fit',
     travellers: 'Travellers',
-    travellersText: 'Domestic and international visitors, independent travellers, families, students and culture lovers: finding destinations, previewing experiences, reading in their own language, getting directions, booking and paying with ease.',
+    travellersText: 'Find destinations, preview them, read in their own language, book and pay with ease.',
     diffTitle: 'What makes Nam Kinh Digital different?',
-    diffLead: 'One integrated system, seamless from the moment a traveller discovers a destination to the moment its owner reads the business report.',
+    diffLead: 'One seamless system, from showcase to report.',
     projTitle: 'Pilot deployment models',
-    projLead: 'Illustrative models of how our solutions apply to each kind of destination during the 2027–2028 pilot phase.',
+    projLead: 'Illustrative models for the 2027–2028 pilot phase.',
     projAll: 'See all models',
     quotes: 'Our message',
     newsTitle: 'News and perspectives',
-    newsLead: 'On digitizing destinations, selling travel online and the Ke Mien Di San community.',
+    newsLead: 'Digital destinations, online travel and Ke Mien Di San.',
     newsAll: 'Read all articles',
     faqTitle: 'Frequently asked questions',
-    faqLead: 'Can’t find the answer you need? Call our hotline or leave a message and we will reply the same day.',
+    faqLead: 'Can’t find your answer? Ask us.',
     faqAsk: 'Ask another question',
   },
 }[lang];
 ---
 
-<BaseLayout>
+<BaseLayout heroOver>
   <Hero />
 
-  <section class="facts">
+  <section class="band on-dark">
+    <div class="marquee" aria-hidden="true">
+      <div class="mq-track">
+        {[...partners, ...partners].map((p) => <span>{p}</span>)}
+      </div>
+    </div>
     <div class="container"><Stats /></div>
   </section>
 
-  <section class="section" id="gioi-thieu">
-    <div class="container about">
-      <div class="about-photos">
-        <div class="ap ap--main"><Photo {...pic('team', lang)} sizes="(min-width: 960px) 36vw, 100vw" /></div>
-        <div class="ap ap--sub"><Photo {...pic('teamWork', lang)} sizes="(min-width: 960px) 20vw, 50vw" /></div>
-      </div>
+  <section class="split" id="gioi-thieu">
+    <div class="split-photo"><Photo {...pic('team', lang)} sizes="(min-width: 900px) 50vw, 100vw" /></div>
+    <div class="split-copy">
       <div class="about-copy">
-        <h2>{t.aboutTitle}</h2>
+        <div><p class="eyebrow">{t.ey.about}</p><h2>{t.aboutTitle}</h2></div>
         <p class="brand-id"><strong>{company.brand}</strong> <span>{company.positioning}</span></p>
         {t.aboutP.map((p) => <p>{p}</p>)}
         <a class="link" href={L('/gioi-thieu')}>{t.aboutMore} <Icon name="arrow" size={18} /></a>
@@ -117,19 +119,19 @@ const t = {
   <section class="section section--tint" id="dich-vu">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.svcTitle}</h2>
+        <div><p class="eyebrow">{t.ey.svc}</p><h2>{t.svcTitle}</h2></div>
         <p class="lead">{t.svcLead}</p>
       </div>
-      <div class="solutions">
-        {services.map((s) => (
-          <article class:list={['sol', `tone-${s.tone}`]}>
-            <a href={L(`/dich-vu/${s.slug}`)} class="sol-photo">
-              <Photo {...pic(s.slug, lang)} sizes="(min-width: 640px) 33vw, 100vw" />
-              <span class="sol-name">{s.name}</span>
-            </a>
-            <h3>{s.title}</h3>
-            <p>{s.short}</p>
-            <a class="link" href={L(`/dich-vu/${s.slug}`)}>{t.svcMore} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
+      <div class="stack">
+        {services.map((s, i) => (
+          <article class="stack-card" style={`--i:${i}`}>
+            <Photo {...pic(s.slug, lang)} sizes="(min-width: 1280px) 1280px, 100vw" />
+            <div class="stack-copy">
+              <span class="stack-n">0{i + 1} / 0{services.length} · {s.name}</span>
+              <h3>{s.title}</h3>
+              <p>{s.short}</p>
+              <a class="link" href={L(`/dich-vu/${s.slug}`)}>{t.svcMore} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
+            </div>
           </article>
         ))}
       </div>
@@ -139,7 +141,7 @@ const t = {
   <section class="section section--dark tiers-sec">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.tiersTitle}</h2>
+        <div><p class="eyebrow">{t.ey.tiers}</p><h2>{t.tiersTitle}</h2></div>
         <p class="lead">{t.tiersLead}</p>
       </div>
       <ul class="tiers">
@@ -159,24 +161,36 @@ const t = {
   <section class="section">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.audTitle}</h2>
+        <div><p class="eyebrow">{t.ey.aud}</p><h2>{t.audTitle}</h2></div>
         <p class="lead">{t.audLead}</p>
       </div>
-      <div class="audiences">
-        {audiences.map((a, i) => (
-          <article>
-            <div class="aud-photo"><Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 1100px) 25vw, (min-width: 640px) 50vw, 100vw" /></div>
-            <h3>{a.title}</h3>
-            <p>{a.text}</p>
-            <p class="aud-fit">{t.audFit}: <strong>{a.product}</strong></p>
+      <div class="car" data-carousel>
+        <div class="car-track" data-car-track>
+          {audiences.map((a, i) => (
+            <article class="aud-card">
+              <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 900px) 30vw, 80vw" />
+              <div class="aud-copy">
+                <span class="aud-fit">{t.audFit}: {a.product}</span>
+                <h3>{a.title}</h3>
+                <p>{a.text}</p>
+              </div>
+            </article>
+          ))}
+          <article class="aud-card">
+            <Photo {...pic('travellers', lang)} sizes="(min-width: 900px) 30vw, 80vw" />
+            <div class="aud-copy">
+              <span class="aud-fit">B2C</span>
+              <h3>{t.travellers}</h3>
+              <p>{t.travellersText}</p>
+            </div>
           </article>
-        ))}
-      </div>
-      <div class="travellers">
-        <div class="tr-photo"><Photo {...pic('travellers', lang)} sizes="160px" /></div>
-        <div>
-          <h3>{t.travellers}</h3>
-          <p>{t.travellersText}</p>
+        </div>
+        <div class="car-ctl">
+          <span class="car-prog"><i data-car-prog></i></span>
+          <div class="car-arrows">
+            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
+            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
+          </div>
         </div>
       </div>
     </div>
@@ -185,7 +199,7 @@ const t = {
   <section class="section section--tint eco-sec" id="he-sinh-thai">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.ecoTitle}</h2>
+        <div><p class="eyebrow">{t.ey.eco}</p><h2>{t.ecoTitle}</h2></div>
         <p class="lead">{t.ecoLead}</p>
       </div>
       <Ecosystem />
@@ -195,7 +209,7 @@ const t = {
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>{t.diffTitle}</h2>
+        <div><p class="eyebrow">{t.ey.diff}</p><h2>{t.diffTitle}</h2></div>
         <p class="lead">{t.diffLead}</p>
       </div>
       <ol class="chain">
@@ -215,20 +229,31 @@ const t = {
   <section class="section section--tint">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.projTitle}</h2>
+        <div><p class="eyebrow">{t.ey.proj}</p><h2>{t.projTitle}</h2></div>
         <div class="head-side">
           <p class="lead">{t.projLead}</p>
           <a class="link" href={L('/du-an')}>{t.projAll} <Icon name="arrow" size={18} /></a>
         </div>
       </div>
-      <ProjectGrid limit={3} filter={false} />
+      <div class="car" data-carousel>
+        <div class="car-track" data-car-track>
+          {projects.map((p, i) => <div class="proj-item"><ProjectCard project={p} index={i} /></div>)}
+        </div>
+        <div class="car-ctl">
+          <span class="car-prog"><i data-car-prog></i></span>
+          <div class="car-arrows">
+            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
+            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.newsTitle}</h2>
+        <div><p class="eyebrow">{t.ey.news}</p><h2>{t.newsTitle}</h2></div>
         <div class="head-side">
           <p class="lead">{t.newsLead}</p>
           <a class="link" href={L('/tin-tuc')}>{t.newsAll} <Icon name="arrow" size={18} /></a>
@@ -243,7 +268,7 @@ const t = {
   <section class="section section--tint">
     <div class="container faq-grid">
       <div>
-        <h2>{t.faqTitle}</h2>
+        <div><p class="eyebrow">{t.ey.faq}</p><h2>{t.faqTitle}</h2></div>
         <p class="lead faq-lead">{t.faqLead}</p>
         <a class="btn btn--ghost" href={L('/lien-he')}>{t.faqAsk}</a>
       </div>
@@ -255,64 +280,72 @@ const t = {
 </BaseLayout>
 
 <style>
-  /* Dải con số ngay dưới phần đầu trang */
-  .facts { padding-block: clamp(.5rem, 1.5vw, 1rem); border-bottom: 1px solid var(--line); }
+  /* Dải chữ chạy + con số (nền tối) */
+  .band { background: var(--lacquer); }
+  .marquee { overflow: hidden; padding-block: clamp(1rem, 2vw, 1.4rem); border-bottom: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .mq-track { display: flex; width: max-content; animation: mq 45s linear infinite; }
+  .mq-track span { display: inline-flex; align-items: center; gap: 2rem; padding-right: 2rem; font-family: var(--font-display); font-size: clamp(1.3rem, 1rem + 1.2vw, 2.1rem); font-weight: 300; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
+  .mq-track span::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); }
+  .marquee:hover .mq-track { animation-play-state: paused; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } }
+  .band :global(.stats) { padding-block: clamp(.75rem, 2vw, 1.25rem); }
 
-  /* Về công ty: hai ảnh chồng nhau + đoạn giới thiệu */
-  .about { display: grid; gap: 2rem; align-items: center; }
-  @media (min-width: 960px) { .about { grid-template-columns: 1fr 1fr; gap: 3.5rem; } }
-  .about-photos { position: relative; max-width: 520px; padding: 0 12% 12% 0; }
-  .ap { overflow: hidden; border-radius: var(--radius-m); }
-  .ap--main { aspect-ratio: 4 / 3; }
-  .ap--sub { position: absolute; right: 0; bottom: 0; width: 46%; aspect-ratio: 1; border: 6px solid #fff; border-radius: var(--radius-l); }
-  .about-copy { display: grid; gap: .9rem; justify-items: start; max-width: 36rem; }
+  /* Giới thiệu: ảnh tràn nửa màn hình */
+  .split { display: grid; }
+  .split-photo { position: relative; min-height: clamp(280px, 60vw, 420px); }
+  .split-photo :global(.photo) { position: absolute; inset: 0; }
+  .split-copy { padding: var(--section) var(--gutter); }
+  @media (min-width: 900px) {
+    .split { grid-template-columns: 1fr 1fr; min-height: min(78vh, 680px); }
+    .split-copy { align-self: center; padding-inline: clamp(2rem, 6vw, 6rem); }
+  }
+  .about-copy { display: grid; gap: .9rem; justify-items: start; max-width: 34rem; }
   .about-copy p { color: var(--ink-soft); }
+  .about-copy h2 { font-size: var(--fs-3xl); }
   /* Nhận diện thương hiệu công nghệ Nam Kinh Digital */
   .about-copy .brand-id { display: grid; gap: .15rem; padding: .2rem 0 .2rem 1rem; border-left: 3px solid var(--maroon); }
-  .brand-id strong { font-family: var(--font-display); font-stretch: 88%; font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--maroon); }
+  .brand-id strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; line-height: 1.2; color: var(--maroon); }
   .brand-id span { font-size: .95rem; font-weight: 500; color: var(--ink); }
   .about-copy .link { margin-top: .5rem; }
 
-  /* Ba giải pháp */
-  .solutions { display: grid; gap: 2rem 1.75rem; }
-  /* Từ màn điện thoại gập khi mở (~640px) trở lên: ba giải pháp nằm cùng hàng */
-  @media (min-width: 640px) { .solutions { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.25rem; } }
-  @media (min-width: 900px) { .solutions { gap: 2rem 1.75rem; } }
-  .sol { display: flex; flex-direction: column; align-items: flex-start; }
-  .sol-photo { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-m); }
-  .sol-photo :global(.photo) { transition: transform 1s var(--ease-out); }
-  .sol-photo:hover :global(.photo) { transform: scale(1.03); }
-  .sol-name { position: absolute; left: 1rem; bottom: 1rem; padding: .35rem .7rem; border-radius: 3px; background: #fff; color: var(--tone); font-size: .85rem; font-weight: 700; }
-  .sol h3 { margin-top: 1rem; font-size: 1.08rem; }
-  .sol p { margin: .4rem 0 .8rem; color: var(--ink-soft); font-size: .92rem; }
-  .sol .link { margin-top: auto; }
+  /* Giải pháp: thẻ ảnh lớn dính lại và chồng lên nhau khi cuộn */
+  .stack { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+  .stack-card { position: sticky; top: calc(var(--header-h) + 1rem + var(--i) * 16px); display: flex; align-items: flex-end; height: clamp(440px, 74vh, 640px); overflow: hidden; background: var(--lacquer); color: #fff; box-shadow: 0 -24px 48px -30px rgba(0, 0, 0, .55); }
+  .stack-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .stack-card:hover :global(.photo) { transform: scale(1.03); }
+  .stack-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 4, 6, .85) 0%, rgba(15, 4, 6, .45) 45%, rgba(15, 4, 6, 0) 75%), linear-gradient(0deg, rgba(15, 4, 6, .6), rgba(15, 4, 6, 0) 45%); }
+  .stack-copy { position: relative; z-index: 1; display: grid; gap: .85rem; justify-items: start; max-width: 36rem; padding: clamp(1.5rem, 4vw, 3.5rem); }
+  .stack-n { font-size: .74rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+  .stack-card h3 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
+  .stack-card p { color: rgba(255, 255, 255, .85); }
+  .stack-card .link, .stack-card .link :global(svg) { color: #fff; }
 
   /* Ba tầng giá trị (nền tối) */
   /* Khối gọn hơn các phần khác: chữ, khoảng cách và biểu tượng nhỏ lại */
   .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
   @media (min-width: 860px) { .tiers { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
   .tiers li { display: grid; grid-template-columns: 40px 1fr; column-gap: .9rem; }
+  /* Nền lưới mảnh kiểu công nghệ */
+  .tiers-sec { background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 64px 64px; background-position: -1px -1px; }
   .tier-icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--accent-line); }
   .tiers h3 { font-size: 1.1rem; line-height: 1.3; }
   .tiers p { margin-top: .3rem; color: var(--ink-soft); font-size: .93rem; }
   .process-title { margin: clamp(2rem, 4vw, 2.75rem) 0 1.25rem; font-size: 1.05rem; }
 
 
-  /* Bốn nhóm khách hàng */
-  .audiences { display: grid; gap: 2rem 1.5rem; }
-  @media (min-width: 640px) { .audiences { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .audiences { grid-template-columns: repeat(4, 1fr); } }
-  .audiences article { display: flex; flex-direction: column; }
-  .aud-photo { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-m); margin-bottom: .9rem; }
-  .audiences h3 { font-size: 1.05rem; }
-  .audiences p { margin-top: .35rem; color: var(--ink-soft); font-size: .9rem; }
-  .audiences .aud-fit { margin-top: auto; padding-top: .6rem; font-size: .86rem; }
-  .aud-fit strong { color: var(--maroon); }
-  .travellers { display: flex; gap: 1.25rem; align-items: center; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
-  .tr-photo { flex: none; width: clamp(72px, 9vw, 96px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
-  .travellers h3 { font-size: 1.05rem; }
-  .travellers p { margin-top: .3rem; max-width: 60rem; color: var(--ink-soft); font-size: .92rem; }
-  @media (max-width: 559px) { .travellers { flex-direction: column; align-items: flex-start; } }
+  /* Khách hàng: thẻ ảnh dọc trong dải trượt */
+  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(250px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
+  .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .aud-card:hover :global(.photo) { transform: scale(1.04); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15, 4, 6, .9) 0%, rgba(15, 4, 6, .2) 55%, rgba(15, 4, 6, 0) 75%); }
+  .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
+  .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+  .aud-card h3 { font-size: 1.2rem; color: #fff; }
+  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .8); }
+
+  /* Dự án trong dải trượt */
+  .proj-item { flex: none; width: clamp(270px, 38vw, 500px); scroll-snap-align: start; }
 
   /* Chuỗi giá trị: là một trình tự nên được đánh số */
   .chain { list-style: none; margin: 0 0 clamp(1.75rem, 3.5vw, 2.5rem); padding: 0; display: grid; gap: .6rem; }

@@ -206,6 +206,93 @@ function initSlider() {
   });
 }
 
+/* ---------- Slider ảnh toàn màn hình ở đầu trang chủ ---------- */
+function initHeroSlider() {
+  const root = document.querySelector<HTMLElement>('[data-hs]');
+  document.documentElement.classList.toggle('has-hero', !!root);
+  if (!root || root.dataset.bound) return;
+  root.dataset.bound = '1';
+  const slides = root.querySelectorAll<HTMLElement>('[data-hs-slide]');
+  const tabs = root.querySelectorAll<HTMLElement>('[data-hs-tab]');
+  let i = 0;
+  const auto = !reduceMotion();
+  if (!auto) root.classList.add('no-auto');
+  const go = (n: number) => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle('is-active', j === i));
+    tabs.forEach((t, j) => {
+      t.classList.remove('is-active');
+      t.querySelector('button')?.setAttribute('aria-current', String(j === i));
+    });
+    void root.offsetWidth; // chạy lại thanh tiến độ từ đầu
+    tabs[i]?.classList.add('is-active');
+  };
+  tabs.forEach((t, j) => {
+    t.querySelector('button')?.addEventListener('click', () => go(j));
+    t.querySelector('.bar i')?.addEventListener('animationend', () => { if (j === i && auto) go(i + 1); });
+    t.addEventListener('mouseenter', () => root.classList.add('is-paused'));
+    t.addEventListener('mouseleave', () => root.classList.remove('is-paused'));
+  });
+  // Vuốt ngang để chuyển ảnh
+  let x0: number | null = null;
+  root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  root.addEventListener('pointerup', (e) => {
+    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) go(dx < 0 ? i + 1 : i - 1);
+  });
+  document.addEventListener('visibilitychange', () => root.classList.toggle('is-paused', document.hidden));
+}
+
+/* ---------- Dải thẻ trượt ngang (kéo chuột, vuốt, nút mũi tên, thanh tiến độ) ---------- */
+function initCarousels() {
+  const sbw = () => document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`);
+  sbw(); window.addEventListener('resize', sbw);
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const track = root.querySelector<HTMLElement>('[data-car-track]');
+    const prog = root.querySelector<HTMLElement>('[data-car-prog]');
+    if (!track) return;
+    const step = () => {
+      const item = track.firstElementChild as HTMLElement | null;
+      return item ? item.offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0') : track.clientWidth * 0.8;
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const p = max > 0 ? track.scrollLeft / max : 1;
+      if (prog) prog.style.width = `${Math.max(track.clientWidth / track.scrollWidth, 0.08) * 100 + p * (100 - Math.max(track.clientWidth / track.scrollWidth, 0.08) * 100)}%`;
+      root.querySelector<HTMLButtonElement>('[data-car-prev]')?.toggleAttribute('disabled', track.scrollLeft < 4);
+      root.querySelector<HTMLButtonElement>('[data-car-next]')?.toggleAttribute('disabled', track.scrollLeft > max - 4);
+    };
+    root.querySelector('[data-car-prev]')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    root.querySelector('[data-car-next]')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    // Kéo bằng chuột trên máy tính
+    let down = false; let x0 = 0; let s0 = 0; let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 4 && !moved) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = s0 - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return; down = false;
+      if (moved) {
+        track.classList.remove('is-dragging');
+        // Bỏ cú nhấp ngay sau khi kéo để không mở liên kết ngoài ý muốn
+        track.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+      }
+    });
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+    update();
+  });
+}
+
 /* ---------- Hero: đánh dấu đã sẵn sàng (dùng cho hiệu ứng tải trang) ---------- */
 function initHero() {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -258,5 +345,7 @@ document.addEventListener('astro:page-load', () => {
   initFilter();
   initSlider();
   initHero();
+  initHeroSlider();
+  initCarousels();
   initForms();
 });

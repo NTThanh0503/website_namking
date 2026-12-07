@@ -39,7 +39,7 @@ import Icon from './Icon.astro';
   figcaption strong { font-family: var(--font-mono); font-size: .8rem; font-weight: 500; color: var(--accent); }
   blockquote::before { content: '“'; display: block; height: .55em; font-family: var(--font-brand); font-size: 3em; line-height: 1; color: var(--maroon); opacity: .25; }
   figcaption span { color: var(--ink-soft); font-size: .95rem; }
-  .controls { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
   .dots { display: flex; gap: .5rem; }
   .dots button { width: 28px; height: 6px; border-radius: 6px; border: 0; padding: 0; cursor: pointer; background: color-mix(in srgb, currentColor 25%, transparent); transition: width .5s var(--ease-out), background-color .3s; }
   .dots button[aria-current='true'] { width: 56px; background: var(--maroon); }

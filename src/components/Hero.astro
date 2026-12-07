@@ -1,7 +1,8 @@
 ---
-// Phần đầu trang chủ: tiêu đề + ba ô ảnh người thật theo khẩu hiệu
+// Phần đầu trang chủ: slider ảnh toàn màn hình theo khẩu hiệu
 // "Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị".
-// Rê chuột hoặc Tab tới ô nào thì ô đó mở rộng (máy tính); điện thoại xếp dọc.
+// Ảnh chuyển mờ dần + phóng nhẹ; ba thẻ phía dưới có thanh tiến độ, tự chuyển sau vài giây.
+// Thanh menu nằm trong suốt đè lên ảnh (xem lớp html.has-hero trong Header.astro).
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 import { getLang, localizePath } from '../i18n';
@@ -14,22 +15,22 @@ const { company } = getData(lang);
 const t = {
   vi: {
     title: 'Nền tảng số hóa và kết nối kinh doanh du lịch',
-    lead: `${company.brand}, thương hiệu công nghệ của ${company.name}, đưa điểm đến và dịch vụ du lịch lên môi trường số: du khách khám phá và đặt trải nghiệm, chủ điểm đến quản lý kinh doanh trên một nền tảng.`,
-    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp',
+    lead: 'Du khách khám phá và đặt trải nghiệm, chủ điểm đến quản lý kinh doanh, tất cả trên một nền tảng.',
+    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', go: 'Tìm hiểu', label: 'Ba giá trị của Nam Kinh Digital',
     panels: [
-      { title: 'Số hóa điểm đến', text: 'Tham quan ảo 360°, bản đồ số và thuyết minh đa ngôn ngữ cho di tích, bảo tàng, làng nghề.' },
-      { title: 'Kết nối trải nghiệm', text: 'Du khách xem, chọn và đặt dịch vụ trực tuyến; đơn hàng tự chuyển đến chủ điểm đến.' },
-      { title: 'Gia tăng giá trị', text: 'Trải nghiệm thông minh giúp du khách ở lại lâu hơn và điểm đến có sản phẩm khác biệt.' },
+      { title: 'Số hóa điểm đến', text: 'Tham quan ảo 360°, bản đồ số, thuyết minh đa ngôn ngữ.' },
+      { title: 'Kết nối trải nghiệm', text: 'Du khách đặt dịch vụ trực tuyến, đơn chuyển thẳng đến chủ điểm đến.' },
+      { title: 'Gia tăng giá trị', text: 'Trải nghiệm thông minh giữ chân du khách lâu hơn.' },
     ],
   },
   en: {
     title: 'A platform to digitize and connect travel businesses',
-    lead: `${company.brand}, the technology brand of ${company.name}, brings destinations and travel services online: travellers discover and book experiences, owners run their business on one platform.`,
-    cta: 'Get free advice', more: 'See our solutions',
+    lead: 'Travellers discover and book experiences, owners run their business, all on one platform.',
+    cta: 'Get free advice', more: 'See our solutions', go: 'Learn more', label: 'Three values of Nam Kinh Digital',
     panels: [
-      { title: 'Digitize destinations', text: '360° virtual tours, digital maps and multilingual guides for heritage sites, museums and craft villages.' },
-      { title: 'Connect experiences', text: 'Travellers browse, choose and book online; orders go straight to the destination owner.' },
-      { title: 'Add value', text: 'Smart experiences keep travellers engaged for longer and give destinations something different.' },
+      { title: 'Digitize destinations', text: '360° virtual tours, digital maps, multilingual guides.' },
+      { title: 'Connect experiences', text: 'Travellers book online; orders go straight to the owner.' },
+      { title: 'Add value', text: 'Smart experiences that keep travellers longer.' },
     ],
   },
 }[lang];
@@ -38,90 +39,89 @@ const slugs = ['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so'];
 const keys = ['heroPlace', 'heroGuest', 'heroCraft'] as const;
 ---
 
-<section class="hero" data-hero>
-  <div class="container">
-    <div class="head">
+<section class="hs" data-hero data-hs aria-roledescription="carousel" aria-label={t.label}>
+  <div class="hs-media">
+    {keys.map((k, i) => (
+      <div class:list={['hs-slide', { 'is-active': i === 0 }]} data-hs-slide>
+        <Photo {...pic(k, lang)} sizes="100vw" eager />
+      </div>
+    ))}
+  </div>
+
+  <div class="container hs-inner">
+    <div class="hs-copy">
+      <p class="eyebrow">{company.brand}</p>
       <h1>{t.title}</h1>
-      <div class="side">
-        <p class="lead">{t.lead}</p>
-        <div class="cta-row">
-          <a class="btn btn--primary" href={L('/lien-he')}>{t.cta}</a>
-          <a class="btn btn--ghost" href={L('/dich-vu')}>{t.more}</a>
-        </div>
+      <p class="hs-lead">{t.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn--light" href={L('/lien-he')}>{t.cta}</a>
+        <a class="btn btn--ghost" href={L('/dich-vu')}>{t.more}</a>
       </div>
     </div>
 
-    <ul class="panels">
+    <ol class="hs-tabs">
       {t.panels.map((p, i) => (
-        <li class="panel" style={`--i:${i}`}>
-          <a href={L(`/dich-vu/${slugs[i]}`)}>
-            <Photo {...pic(keys[i], lang)} sizes="(min-width: 900px) 60vw, (min-width: 640px) 50vw, 100vw" eager />
-            <span class="cap">
-              <strong>{p.title}</strong>
-              <span class="cap-text">{p.text}</span>
-              <span class="cap-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
-            </span>
-          </a>
+        <li class:list={[{ 'is-active': i === 0 }]} data-hs-tab>
+          <span class="bar" aria-hidden="true"><i></i></span>
+          <button type="button" aria-current={i === 0 ? 'true' : 'false'}>
+            <span class="n">0{i + 1}</span>
+            <strong>{p.title}</strong>
+          </button>
+          <p class="tab-text">{p.text}</p>
+          <a class="link" href={L(`/dich-vu/${slugs[i]}`)}>{t.go} <Icon name="arrow" size={16} /><span class="sr-only">: {p.title}</span></a>
         </li>
       ))}
-    </ul>
+    </ol>
   </div>
 </section>
 
 <style>
-  .hero { padding-block: clamp(calc(2.5rem - 10px), calc(5vw - 10px), calc(4.25rem - 10px)) 0; }
-  .head { display: grid; gap: 1.5rem; align-items: end; margin-bottom: clamp(calc(1.75rem - 10px), calc(3.5vw - 10px), calc(2.75rem - 10px)); }
-  @media (min-width: 980px) { .head { grid-template-columns: 1.25fr 1fr; gap: 4rem; } }
-  h1 { font-size: clamp(1.75rem, calc(1.4rem + 4vw - 25px), calc(4.6rem - 25px)); font-weight: 750; line-height: 1.02; letter-spacing: -0.03em; color: var(--ink); max-width: 15ch; }
-  /* Điện thoại gập khi mở, máy tính bảng: tiêu đề không nhỏ hơn tiêu đề trang con */
-  @media (min-width: 640px) and (max-width: 979px) { h1 { font-size: max(2.25rem, calc(1.4rem + 4vw - 25px)); } }
-  .side .lead { font-size: var(--fs-base); max-width: 34rem; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  /* Kéo lên dưới thanh menu để ảnh phủ kín màn hình */
+  .hs { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; margin-top: calc(-1 * var(--header-h) - 1px); min-height: max(600px, 100svh); overflow: hidden; background: var(--lacquer); color: #fff; }
 
-  /* ---------- Ba ô ảnh ---------- */
-  .panels { list-style: none; margin: 0; padding: 0; display: flex; gap: .5rem; height: clamp(380px, 56vh, 580px); }
-  .panel { flex: 1; min-width: 0; transition: flex-grow .7s var(--ease-out); }
-  /* Ô đang mở: ô đầu khi chưa rê chuột, hoặc ô đang được rê/Tab tới */
-  .panel:first-child, .panels:has(.panel:hover, .panel:focus-within) .panel:hover,
-  .panels:has(.panel:focus-within) .panel:focus-within { flex-grow: 2.4; }
-  .panels:has(.panel:hover, .panel:focus-within) .panel:first-child:not(:hover):not(:focus-within) { flex-grow: 1; }
+  .hs-media { position: absolute; inset: 0; z-index: -1; }
+  .hs-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(15, 4, 6, .55) 0%, rgba(15, 4, 6, 0) 62%), linear-gradient(180deg, rgba(15, 4, 6, .6) 0%, rgba(15, 4, 6, 0) 24%, rgba(15, 4, 6, .12) 50%, rgba(15, 4, 6, .88) 100%); }
+  .hs-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .hs-slide.is-active { opacity: 1; }
+  .hs-slide :global(.photo) { position: absolute; inset: 0; transform: scale(1.08); transition: transform 8s linear; }
+  .hs-slide.is-active :global(.photo) { transform: scale(1); }
 
-  .panel a { position: relative; display: block; height: 100%; overflow: hidden; border-radius: var(--radius-m); color: #fff; text-decoration: none; background: var(--lacquer); }
-  .panel :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
-  .panel a:hover :global(.photo) { transform: scale(1.03); }
-  .panel a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(43, 10, 13, 0) 40%, rgba(43, 10, 13, .82) 100%); }
-  .panel a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
+  .hs-inner { position: relative; display: grid; gap: clamp(2rem, 6vh, 4rem); padding-top: calc(var(--header-h) + 3rem); padding-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+  .hs-copy { display: grid; gap: 1.1rem; justify-items: start; max-width: 46rem; }
+  .hs-copy .eyebrow { margin: 0; color: rgba(255, 255, 255, .82); }
+  .hs-copy .eyebrow::before { background: var(--gold-light); }
+  h1 { font-size: clamp(1.75rem, calc(1.4rem + 4vw - 25px), calc(4.6rem - 25px)); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; color: #fff; max-width: 15ch; }
+  .hs-lead { max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgba(255, 255, 255, .86); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
+  .hs .btn--ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+  .hs .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 
-  .cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .35rem 1rem; padding: clamp(1rem, 2vw, 1.6rem); }
-  .cap strong { grid-column: 1; font-family: var(--font-display); font-stretch: 88%; font-size: clamp(1.25rem, 1rem + .8vw, 1.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
-  .cap-text { grid-column: 1; max-width: 30rem; font-size: .95rem; line-height: 1.5; color: rgba(255, 255, 255, .86); }
-  .cap-go { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--maroon); transition: transform .3s var(--ease-out); }
-  .panel a:hover .cap-go { transform: translateX(3px); }
+  /* Ba thẻ chuyển ảnh, mỗi thẻ có thanh tiến độ */
+  .hs-tabs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); border-top: 1px solid rgba(255, 255, 255, .24); }
+  .hs-tabs li { position: relative; padding-top: 1.1rem; }
+  .bar { position: absolute; top: -1px; left: 0; right: 0; height: 2px; }
+  .bar i { display: block; width: 0; height: 100%; background: #fff; }
+  .hs-tabs li.is-active .bar i { animation: hs-fill var(--hs-dur, 6.5s) linear forwards; }
+  .hs.is-paused li.is-active .bar i { animation-play-state: paused; }
+  .hs.no-auto li.is-active .bar i { animation: none; width: 100%; }
+  @keyframes hs-fill { to { width: 100%; } }
+  .hs-tabs button { display: flex; align-items: baseline; gap: .8rem; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, .58); font: inherit; text-align: left; cursor: pointer; transition: color .3s; }
+  .hs-tabs button:hover, .hs-tabs li.is-active button { color: #fff; }
+  .n { font-size: .74rem; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+  .hs-tabs strong { font-family: var(--font-display); font-size: clamp(1rem, .9rem + .45vw, 1.3rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
+  .tab-text { margin: .45rem 0 0; max-width: 24rem; font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .7); }
+  .hs-tabs .link { margin-top: .7rem; color: #fff; }
+  .hs-tabs .link :global(svg) { color: #fff; }
+  .hs-tabs li:not(.is-active) :is(.tab-text, .link) { opacity: .55; }
 
-  @media (min-width: 900px) {
-    /* Ô thu hẹp: chỉ hiện tên, ẩn mô tả và nút */
-    .cap-text, .cap-go { transition: opacity .4s; }
-    .panel:not(:first-child) .cap-text, .panel:not(:first-child) .cap-go { opacity: 0; }
-    .panel:hover .cap-text, .panel:hover .cap-go, .panel:focus-within .cap-text, .panel:focus-within .cap-go { opacity: 1; }
-    .panels:has(.panel:hover, .panel:focus-within) .panel:first-child:not(:hover):not(:focus-within) :is(.cap-text, .cap-go) { opacity: 0; }
+  /* Điện thoại: thẻ chỉ còn số và tên */
+  @media (max-width: 759px) {
+    .hs-tabs :is(.tab-text, .link) { display: none; }
+    .hs-tabs button { flex-direction: column; gap: .3rem; }
+    .hs-tabs strong { font-size: .9rem; }
   }
-
-  /* Điện thoại, máy tính bảng dọc: xếp ba ô thành cột */
-  @media (max-width: 899px) {
-    .panels { flex-direction: column; height: auto; }
-    .panel, .panel:first-child { flex: none; height: 260px; }
-    .panel:first-child { height: 320px; }
-  }
-  /* Điện thoại gập khi mở, máy tính bảng dọc: ô đầu rộng, hai ô sau nằm cạnh nhau */
-  @media (min-width: 640px) and (max-width: 899px) {
-    .panels { display: grid; grid-template-columns: 1fr 1fr; }
-    .panel:first-child { grid-column: 1 / -1; height: 340px; }
-    .panel:not(:first-child) { height: 280px; }
-  }
-
-  /* Một lần chuyển động khi tải trang: ba ô lần lượt mở từ dưới lên */
-  @media (prefers-reduced-motion: no-preference) {
-    .panel { animation: rise 1s var(--ease-out) both; animation-delay: calc(var(--i) * 120ms + 100ms); }
-    @keyframes rise { from { clip-path: inset(100% 0 0 0 round 6px); } to { clip-path: inset(0 0 0 0 round 6px); } }
+  @media (max-width: 400px) { .hs-tabs strong { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hs-slide, .hs-slide :global(.photo) { transition: none; }
   }
 </style>
