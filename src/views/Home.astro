@@ -107,6 +107,7 @@ const t = {
       </div>
       <div class="about-copy">
         <h2>{t.aboutTitle}</h2>
+        <p class="brand-id"><strong>{company.brand}</strong> <span>{company.positioning}</span></p>
         {t.aboutP.map((p) => <p>{p}</p>)}
         <a class="link" href={L('/gioi-thieu')}>{t.aboutMore} <Icon name="arrow" size={18} /></a>
       </div>
@@ -266,6 +267,10 @@ const t = {
   .ap--sub { position: absolute; right: 0; bottom: 0; width: 46%; aspect-ratio: 1; border: 6px solid #fff; border-radius: var(--radius-l); }
   .about-copy { display: grid; gap: 1.1rem; justify-items: start; max-width: 36rem; }
   .about-copy p { color: var(--ink-soft); font-size: var(--fs-lg); }
+  /* Nhận diện thương hiệu công nghệ Nam Kinh Digital */
+  .about-copy .brand-id { display: grid; gap: .15rem; padding: .2rem 0 .2rem 1rem; border-left: 3px solid var(--maroon); }
+  .brand-id strong { font-family: var(--font-display); font-stretch: 88%; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--maroon); }
+  .brand-id span { font-size: 1rem; font-weight: 500; color: var(--ink); }
   .about-copy .link { margin-top: .5rem; }
 
   /* Ba giải pháp */
