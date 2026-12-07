@@ -124,7 +124,7 @@ const t = {
         {services.map((s) => (
           <article class:list={['sol', `tone-${s.tone}`]}>
             <a href={L(`/dich-vu/${s.slug}`)} class="sol-photo">
-              <Photo {...pic(s.slug, lang)} sizes="(min-width: 900px) 33vw, 100vw" />
+              <Photo {...pic(s.slug, lang)} sizes="(min-width: 640px) 33vw, 100vw" />
               <span class="sol-name">{s.name}</span>
             </a>
             <h3>{s.title}</h3>
@@ -275,7 +275,9 @@ const t = {
 
   /* Ba giải pháp */
   .solutions { display: grid; gap: 2rem 1.75rem; }
-  @media (min-width: 900px) { .solutions { grid-template-columns: repeat(3, 1fr); } }
+  /* Từ màn điện thoại gập khi mở (~640px) trở lên: ba giải pháp nằm cùng hàng */
+  @media (min-width: 640px) { .solutions { grid-template-columns: repeat(3, 1fr); gap: 2rem 1.25rem; } }
+  @media (min-width: 900px) { .solutions { gap: 2rem 1.75rem; } }
   .sol { display: flex; flex-direction: column; align-items: flex-start; }
   .sol-photo { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-m); }
   .sol-photo :global(.photo) { transition: transform 1s var(--ease-out); }

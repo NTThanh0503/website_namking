@@ -93,7 +93,7 @@ const subs: Record<string, SubItem[]> = {
       </ul>
     </nav>
     <div class="actions">
-      <button class="icon-btn" type="button" data-search-open title={`${t.search} (Ctrl + K)`}>
+      <button class="icon-btn bar-search" type="button" data-search-open title={`${t.search} (Ctrl + K)`}>
         <Icon name="search" size={20} />
         <span class="sr-only">{t.search}</span>
       </button>
@@ -109,7 +109,10 @@ const subs: Record<string, SubItem[]> = {
 
   <div class="mobile" id="mobile-menu" data-mobile-menu hidden>
     <nav class="container" aria-label={t.mobile}>
-      <div class="m-lang"><LangSwitch /></div>
+      <div class="m-tools">
+        <div class="m-lang"><LangSwitch /></div>
+        <button class="m-search" type="button" data-search-open><Icon name="search" size={18} /> {t.search}</button>
+      </div>
       <ul class="m-list">
         {nav.map((item, i) => {
           const sub = subs[item.href];
@@ -199,7 +202,9 @@ const subs: Record<string, SubItem[]> = {
 
   /* ---------- Menu di động ---------- */
   .mobile { position: fixed; inset: 0; top: 0; z-index: -1; background: #fff; padding-top: calc(var(--header-h) + .75rem); overflow-y: auto; overscroll-behavior: contain; }
-  .m-lang { display: none; margin-bottom: 1rem; }
+  .m-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .m-lang { display: none; }
+  .m-search { display: none; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; color: var(--ink); font: inherit; font-size: .94rem; cursor: pointer; }
   .m-list { list-style: none; margin: 0; padding: 0; }
   .m-list > li { border-bottom: 1px solid var(--line); }
   .m-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -226,6 +231,14 @@ const subs: Record<string, SubItem[]> = {
     .actions { gap: .25rem; }
     .bar-lang { display: none; }
     .m-lang { display: block; }
+    .m-tools { margin-bottom: 1rem; }
+  }
+  /* Màn rất hẹp (màn ngoài điện thoại gập đời đầu ~280–360px):
+     chuyển nút tìm kiếm vào menu để nút menu luôn nằm trong màn hình */
+  @media (max-width: 359px) {
+    .bar { gap: .75rem; }
+    .bar-search { display: none; }
+    .m-search { display: inline-flex; }
   }
 </style>
 

@@ -23,4 +23,6 @@ const { light = false } = Astro.props;
   /* Chữ logo: Montserrat đậm như logo gốc */
   .logo-text { font-family: var(--font-brand); font-weight: 800; font-size: 1.05rem; letter-spacing: .01em; line-height: 1; white-space: nowrap; color: var(--logo); }
   @media (max-width: 380px) { .logo-text { font-size: .9rem; } }
+  /* Màn ngoài điện thoại gập đời đầu (~280px): logo gọn hơn để nút menu vừa màn hình */
+  @media (max-width: 330px) { .logo { gap: .45rem; } .logo-mark { width: 34px; height: 27px; } .logo-text { font-size: .8rem; } }
 </style>
