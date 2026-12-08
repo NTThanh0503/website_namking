@@ -31,7 +31,7 @@ const { title = t.title, text = t.text } = Astro.props;
   /* Ảnh tràn toàn chiều ngang, chữ trên lớp phủ tối */
   .cta { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(420px, 62vh, 600px); background: var(--lacquer); overflow: hidden; }
   .cta-photo { position: absolute; inset: 0; z-index: -1; }
-  .cta-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 6, 8, .92) 0%, rgba(20, 6, 8, .7) 45%, rgba(20, 6, 8, .25) 100%); }
+  .cta-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 12, .92) 0%, rgba(8, 9, 12, .7) 45%, rgba(8, 9, 12, .25) 100%); }
   .container { padding-block: clamp(3.5rem, 8vw, 6rem); }
   .inner { max-width: 38rem; }
   h2 { font-size: var(--fs-3xl); color: #fff; }

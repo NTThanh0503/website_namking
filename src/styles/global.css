@@ -1,7 +1,7 @@
 /* =============================================================
-   HỆ THỐNG THIẾT KẾ – NAM KINH GROUP, hướng "Sơn mài"
-   Đỏ đô của logo, son đen và vàng lá của tranh sơn mài, trên nền trắng
-   của website tập đoàn. Ảnh người thật là chất liệu chính; hiệu ứng tiết chế.
+   HỆ THỐNG THIẾT KẾ – NAM KINH GROUP, hướng "Công nghệ"
+   Đỏ đô của logo làm màu thương hiệu, trên nền trắng – xám lạnh và khối đen
+   kiểu công ty công nghệ; chữ mono cho nhãn, số liệu; lưới mảnh làm nền.
    Đổi màu, chữ tại phần :root.
    ============================================================= */
 :root {
@@ -11,30 +11,31 @@
   --maroon: #680a12;        /* Đỏ đô – màu logo, nút chính */
   --maroon-bright: #7e1019; /* rê chuột nút chính */
   --maroon-deep: #4a070d;
-  --lacquer: #2b0a0d;       /* Son đen – khối tối, chân trang */
-  --maroon-ink: #2b0a0d;    /* (tên cũ, giữ để tương thích) */
-  --ivory: #f3efec;         /* Ngà – nền logo */
-  --gold: #a8834a;          /* Vàng lá – đường kẻ, số bước (dùng rất ít) */
-  --gold-light: #d9b984;    /* vàng lá trên nền tối */
+  --lacquer: #0b0c10;       /* Đen công nghệ – khối tối, chân trang */
+  --maroon-ink: #0b0c10;    /* (tên cũ, giữ để tương thích) */
+  --ivory: #f3f4f6;         /* Xám lạnh – nền khối phụ */
+  --gold: #c8202e;          /* Đỏ tín hiệu – đường kẻ nhấn */
+  --gold-light: #ff5a66;    /* đỏ tín hiệu sáng trên nền tối */
+  --signal: #ff5a66;
   --sand: #8a6440;
   --crimson: #b8434d;
   --blush: #f4c2bc;
 
   /* Nền & chữ */
   --paper: #ffffff;
-  --surface: #f3efec;
+  --surface: #f3f4f6;
   --white: #ffffff;
-  --mist: #e4dcd8;
-  --line: #e6dfdb;
-  --ink: #1e1617;
-  --ink-soft: #6e6466;
+  --mist: #dde0e6;
+  --line: #e3e5ea;
+  --ink: #0f1115;
+  --ink-soft: #5b616d;
 
   /* Vai trò màu (đổi lại trong .on-dark) */
   --accent: var(--maroon);
   --accent-soft: rgba(104, 10, 18, 0.06);
   --accent-line: rgba(104, 10, 18, 0.28);
   --btn-bg: var(--maroon); --btn-fg: #ffffff; --btn-hover: var(--maroon-bright);
-  --glow: 0 18px 40px -28px rgba(43, 10, 13, 0.5);
+  --glow: 0 18px 40px -28px rgba(11, 12, 16, 0.5);
   --dot: transparent;
   --success: #2e7d4f;
   --danger: #b3261e;
@@ -42,7 +43,7 @@
   --font-sans: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-brand: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif; /* chữ logo */
-  --font-mono: var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --font-serif: var(--font-display);
 
   /* Thang chữ tỉ lệ ~1.25, cỡ chữ nội dung 16px */
@@ -71,12 +72,12 @@
 .on-dark, .section--dark {
   --surface: rgba(255, 255, 255, 0.05);
   --white: rgba(255, 255, 255, 0.06);
-  --line: rgba(243, 239, 236, 0.16);
-  --ink: #f6f2ef;
-  --ink-soft: rgba(243, 239, 236, 0.72);
-  --accent: var(--gold-light);
-  --accent-soft: rgba(217, 185, 132, 0.1);
-  --accent-line: rgba(217, 185, 132, 0.4);
+  --line: rgba(255, 255, 255, 0.12);
+  --ink: #f5f6f8;
+  --ink-soft: rgba(235, 238, 243, 0.68);
+  --accent: var(--signal);
+  --accent-soft: rgba(255, 90, 102, 0.1);
+  --accent-line: rgba(255, 90, 102, 0.4);
   --btn-bg: #ffffff; --btn-fg: var(--maroon); --btn-hover: var(--ivory);
   --glow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
@@ -123,8 +124,10 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- Bố cục ---------- */
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
 .section { position: relative; padding-block: var(--section); }
-.section--tint { background: var(--ivory); }
-.brand-bg, .section--dark { background: var(--lacquer); }
+.section--tint { background-color: var(--ivory); background-image: radial-gradient(rgba(15, 17, 21, .09) 1px, transparent 1.2px); background-size: 24px 24px; }
+.brand-bg, .section--dark { background-color: var(--lacquer); }
+/* Khối tối: lưới mảnh + quầng đỏ mờ ở góc */
+.section--dark { background-image: radial-gradient(60rem 30rem at 100% 0%, rgba(200, 32, 46, .22), transparent 60%), linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: auto, 64px 64px, 64px 64px; background-position: 0 0, -1px -1px, -1px -1px; }
 .section--dark .lead { color: var(--ink-soft); }
 
 .section-head { display: grid; gap: .7rem; max-width: 46rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
@@ -132,10 +135,9 @@ p { margin: 0; text-wrap: pretty; }
 @media (min-width: 900px) { .section-head--split { grid-template-columns: 1fr 1fr; gap: 3rem; } }
 .lead { font-size: 1rem; color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
 
-/* Nhãn nhỏ phía trên tiêu đề: chữ thường, màu nhấn (chỉ dùng khi thật cần) */
-/* Nhãn nhỏ phía trên tiêu đề: chữ in hoa, chấm đỏ */
-.eyebrow { display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 .7rem; font-size: .74rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
-.eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--maroon); }
+/* Nhãn nhỏ phía trên tiêu đề: chữ mono in hoa, ô vuông đỏ */
+.eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.eyebrow::before { content: ''; width: 7px; height: 7px; background: var(--maroon); }
 .on-dark .eyebrow::before, .section--dark .eyebrow::before { background: var(--gold-light); }
 .glow-text { color: var(--accent); }
 
@@ -177,16 +179,24 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- Tông màu theo giải pháp ---------- */
 .tone-lagoon { --tone: var(--maroon); --tone-strong: var(--maroon-deep); --tone-soft: rgba(104, 10, 18, 0.07); }
 .tone-jade { --tone: #9a2d38; --tone-strong: #7e1019; --tone-soft: rgba(154, 45, 56, 0.08); }
-.tone-lantern { --tone: var(--sand); --tone-strong: #6e4e30; --tone-soft: rgba(138, 100, 64, 0.1); }
+.tone-lantern { --tone: #3d4452; --tone-strong: #262b35; --tone-soft: rgba(61, 68, 82, 0.09); }
 
 .chip {
   display: inline-flex; align-items: center; gap: .4rem; min-height: 26px;
-  padding: .15rem .6rem; border-radius: 3px; font-size: .8rem; font-weight: 600;
+  padding: .15rem .55rem; border-radius: 4px; font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .02em;
   background: var(--tone-soft, var(--accent-soft)); color: var(--tone, var(--accent));
 }
 
-/* Không còn hiệu ứng mờ-hiện-dần: nội dung hiện ngay */
-[data-reveal] { opacity: 1; }
+/* Hiện dần khi cuộn tới, chạy một lần (lớp rv-wait / rv-go do main.ts gắn) */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-wait { opacity: 0 !important; }
+  .rv-go { animation: rv-up .9s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] { animation: rv-img 1.2s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.8s var(--ease-out) var(--d, 0ms) backwards; }
+}
+@keyframes rv-up { from { opacity: 0; transform: translateY(28px); } }
+@keyframes rv-img { from { opacity: 0; clip-path: inset(18% 0 0 0); transform: translateY(36px); } }
+@keyframes rv-zoom { from { transform: scale(1.18); } }
 
 /* Thanh tiến độ cuộn trang (thay cho thanh cuộn đã ẩn) */
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; background: var(--maroon); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }

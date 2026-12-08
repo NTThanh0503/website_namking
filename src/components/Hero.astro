@@ -1,7 +1,7 @@
 ---
-// Phần đầu trang chủ: slider ảnh toàn màn hình theo khẩu hiệu
-// "Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị".
-// Ảnh chuyển mờ dần + phóng nhẹ; ba thẻ phía dưới có thanh tiến độ, tự chuyển sau vài giây.
+// Phần đầu trang chủ: một ảnh toàn màn hình (cổng di tích), chữ bên trái,
+// ba giá trị "Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị" ở chân ảnh.
+// Khi tải trang: ảnh thu nhẹ về khung, chữ hiện dần lên (một lần).
 // Thanh menu nằm trong suốt đè lên ảnh (xem lớp html.has-hero trong Header.astro).
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
@@ -36,38 +36,30 @@ const t = {
 }[lang];
 
 const slugs = ['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so'];
-const keys = ['heroPlace', 'heroGuest', 'heroCraft'] as const;
 ---
 
-<section class="hs" data-hero data-hs aria-roledescription="carousel" aria-label={t.label}>
+<section class="hs" data-hero data-hs aria-label={t.label}>
   <div class="hs-media">
-    {keys.map((k, i) => (
-      <div class:list={['hs-slide', { 'is-active': i === 0 }]} data-hs-slide>
-        <Photo {...pic(k, lang)} sizes="100vw" eager />
-      </div>
-    ))}
+    <Photo {...pic('heroPlace', lang)} sizes="100vw" eager />
   </div>
 
   <div class="container hs-inner">
     <div class="hs-copy">
-      <p class="eyebrow">{company.brand}</p>
-      <h1>{t.title}</h1>
-      <p class="hs-lead">{t.lead}</p>
-      <div class="cta-row">
+      <p class="eyebrow hs-in" style="--d: 0">{company.brand}</p>
+      <h1 class="hs-in" style="--d: 1">{t.title}</h1>
+      <p class="hs-lead hs-in" style="--d: 2">{t.lead}</p>
+      <div class="cta-row hs-in" style="--d: 3">
         <a class="btn btn--light" href={L('/lien-he')}>{t.cta}</a>
         <a class="btn btn--ghost" href={L('/dich-vu')}>{t.more}</a>
       </div>
     </div>
 
-    <ol class="hs-tabs">
+    <ol class="hs-vals">
       {t.panels.map((p, i) => (
-        <li class:list={[{ 'is-active': i === 0 }]} data-hs-tab>
-          <span class="bar" aria-hidden="true"><i></i></span>
-          <button type="button" aria-current={i === 0 ? 'true' : 'false'}>
-            <span class="n">0{i + 1}</span>
-            <strong>{p.title}</strong>
-          </button>
-          <p class="tab-text">{p.text}</p>
+        <li class="hs-in" style={`--d: ${4 + i}`}>
+          <span class="n">0{i + 1}</span>
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
           <a class="link" href={L(`/dich-vu/${slugs[i]}`)}>{t.go} <Icon name="arrow" size={16} /><span class="sr-only">: {p.title}</span></a>
         </li>
       ))}
@@ -80,48 +72,43 @@ const keys = ['heroPlace', 'heroGuest', 'heroCraft'] as const;
   .hs { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; margin-top: calc(-1 * var(--header-h) - 1px); min-height: max(600px, 100svh); overflow: hidden; background: var(--lacquer); color: #fff; }
 
   .hs-media { position: absolute; inset: 0; z-index: -1; }
-  .hs-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(15, 4, 6, .55) 0%, rgba(15, 4, 6, 0) 62%), linear-gradient(180deg, rgba(15, 4, 6, .6) 0%, rgba(15, 4, 6, 0) 24%, rgba(15, 4, 6, .12) 50%, rgba(15, 4, 6, .88) 100%); }
-  .hs-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
-  .hs-slide.is-active { opacity: 1; }
-  .hs-slide :global(.photo) { position: absolute; inset: 0; transform: scale(1.08); transition: transform 8s linear; }
-  .hs-slide.is-active :global(.photo) { transform: scale(1); }
+  .hs-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8, 9, 12, .7) 0%, rgba(8, 9, 12, .25) 45%, rgba(8, 9, 12, 0) 70%), linear-gradient(180deg, rgba(8, 9, 12, .55) 0%, rgba(8, 9, 12, 0) 22%, rgba(8, 9, 12, .1) 50%, rgba(8, 9, 12, .9) 100%); }
+  /* Lưới mảnh phủ nhẹ lên ảnh, rõ dần về bên phải */
+  .hs-media::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 72px 72px; -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 35%, #000 100%); }
+  .hs-media :global(.photo) { position: absolute; inset: 0; }
 
-  .hs-inner { position: relative; display: grid; gap: clamp(2rem, 6vh, 4rem); padding-top: calc(var(--header-h) + 3rem); padding-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+  .hs-inner { position: relative; display: grid; gap: clamp(2rem, 7vh, 4.5rem); padding-top: calc(var(--header-h) + 3rem); padding-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
   .hs-copy { display: grid; gap: 1.1rem; justify-items: start; max-width: 46rem; }
   .hs-copy .eyebrow { margin: 0; color: rgba(255, 255, 255, .82); }
-  .hs-copy .eyebrow::before { background: var(--gold-light); }
+  .hs-copy .eyebrow::before { background: var(--signal); }
   h1 { font-size: clamp(1.75rem, calc(1.4rem + 4vw - 25px), calc(4.6rem - 25px)); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; color: #fff; max-width: 15ch; }
   .hs-lead { max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgba(255, 255, 255, .86); }
   .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
   .hs .btn--ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
   .hs .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 
-  /* Ba thẻ chuyển ảnh, mỗi thẻ có thanh tiến độ */
-  .hs-tabs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); border-top: 1px solid rgba(255, 255, 255, .24); }
-  .hs-tabs li { position: relative; padding-top: 1.1rem; }
-  .bar { position: absolute; top: -1px; left: 0; right: 0; height: 2px; }
-  .bar i { display: block; width: 0; height: 100%; background: #fff; }
-  .hs-tabs li.is-active .bar i { animation: hs-fill var(--hs-dur, 6.5s) linear forwards; }
-  .hs.is-paused li.is-active .bar i { animation-play-state: paused; }
-  .hs.no-auto li.is-active .bar i { animation: none; width: 100%; }
-  @keyframes hs-fill { to { width: 100%; } }
-  .hs-tabs button { display: flex; align-items: baseline; gap: .8rem; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, .58); font: inherit; text-align: left; cursor: pointer; transition: color .3s; }
-  .hs-tabs button:hover, .hs-tabs li.is-active button { color: #fff; }
-  .n { font-size: .74rem; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-  .hs-tabs strong { font-family: var(--font-display); font-size: clamp(1rem, .9rem + .45vw, 1.3rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
-  .tab-text { margin: .45rem 0 0; max-width: 24rem; font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .7); }
-  .hs-tabs .link { margin-top: .7rem; color: #fff; }
-  .hs-tabs .link :global(svg) { color: #fff; }
-  .hs-tabs li:not(.is-active) :is(.tab-text, .link) { opacity: .55; }
+  /* Ba giá trị ở chân ảnh: cố định, không chuyển */
+  .hs-vals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
+  .hs-vals li { display: grid; align-content: start; gap: .45rem; padding-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, .28); }
+  .hs-vals li:first-child { border-top-color: #fff; }
+  .n { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .08em; color: var(--signal); }
+  .hs-vals h2 { font-size: clamp(1rem, .9rem + .45vw, 1.3rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; color: #fff; }
+  .hs-vals p { max-width: 24rem; font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .72); }
+  .hs-vals .link { margin-top: .25rem; color: #fff; }
+  .hs-vals .link :global(svg) { color: #fff; }
 
-  /* Điện thoại: thẻ chỉ còn số và tên */
+  /* Hiệu ứng khi tải trang (một lần): ảnh thu về khung, chữ hiện dần lên */
+  @media (prefers-reduced-motion: no-preference) {
+    .hs-media :global(.photo) { transform: scale(1.12); transition: transform 2.8s var(--ease-out); }
+    .hs.is-ready .hs-media :global(.photo) { transform: scale(1); }
+    .hs-in { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform 1.1s var(--ease-out); transition-delay: calc(.25s + var(--d, 0) * .12s); }
+    .hs.is-ready .hs-in { opacity: 1; transform: none; }
+  }
+
+  /* Điện thoại: chỉ còn số và tên giá trị */
   @media (max-width: 759px) {
-    .hs-tabs :is(.tab-text, .link) { display: none; }
-    .hs-tabs button { flex-direction: column; gap: .3rem; }
-    .hs-tabs strong { font-size: .9rem; }
+    .hs-vals :is(p, .link) { display: none; }
+    .hs-vals h2 { font-size: .9rem; }
   }
-  @media (max-width: 400px) { .hs-tabs strong { display: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .hs-slide, .hs-slide :global(.photo) { transition: none; }
-  }
+  @media (max-width: 400px) { .hs-vals { gap: .75rem; } .hs-vals h2 { font-size: .8rem; } }
 </style>

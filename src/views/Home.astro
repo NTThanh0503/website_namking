@@ -26,7 +26,7 @@ const t = {
     ey: { svc: 'Giải pháp', tiers: 'Mô hình', aud: 'Khách hàng', eco: 'Hệ sinh thái', diff: 'Khác biệt', proj: 'Dự án', news: 'Tin tức', faq: 'Hỏi đáp' },
     prev: 'Trước', next: 'Tiếp',
     factsTitle: 'Công nghệ và con người đưa điểm đến Việt Nam lên môi trường số.', factsMore: 'Về chúng tôi',
-    svcMore: 'Xem giải pháp',
+    svcMore: 'Xem giải pháp', modules: 'Tính năng',
     svcTitle: 'Ba giải pháp đưa điểm đến lên môi trường số',
     svcLead: 'Dùng riêng từng giải pháp hoặc kết hợp theo nhu cầu.',
     tiersTitle: 'Một nền tảng, ba tầng giá trị',
@@ -57,7 +57,7 @@ const t = {
     ey: { svc: 'Solutions', tiers: 'Our model', aud: 'Customers', eco: 'Ecosystem', diff: 'Why us', proj: 'Projects', news: 'News', faq: 'FAQ' },
     prev: 'Previous', next: 'Next',
     factsTitle: 'Technology and people taking Vietnamese destinations digital.', factsMore: 'About us',
-    svcMore: 'See the solution',
+    svcMore: 'See the solution', modules: 'Modules',
     svcTitle: 'Three solutions that take destinations digital',
     svcLead: 'Use one solution or combine them to fit your needs.',
     tiersTitle: 'One platform, three tiers of value',
@@ -117,6 +117,10 @@ const t = {
               <p>{s.short}</p>
               <a class="link" href={L(`/dich-vu/${s.slug}`)}>{t.svcMore} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
             </div>
+            <ul class="stack-mods" aria-label={t.modules}>
+              <li class="mods-head" aria-hidden="true"><span>{t.modules}</span><span>{String(s.features.length).padStart(2, '0')}</span></li>
+              {s.features.map((f, j) => <li><span class="mod-n">{String(j + 1).padStart(2, '0')}</span>{f.title}<span class="mod-ok" aria-hidden="true"></span></li>)}
+            </ul>
           </article>
         ))}
       </div>
@@ -279,12 +283,22 @@ const t = {
   .stack-card { position: sticky; top: calc(var(--header-h) + 1rem + var(--i) * 16px); display: flex; align-items: flex-end; height: clamp(440px, 74vh, 640px); overflow: hidden; background: var(--lacquer); color: #fff; box-shadow: 0 -24px 48px -30px rgba(0, 0, 0, .55); }
   .stack-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
   .stack-card:hover :global(.photo) { transform: scale(1.03); }
-  .stack-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 4, 6, .85) 0%, rgba(15, 4, 6, .45) 45%, rgba(15, 4, 6, 0) 75%), linear-gradient(0deg, rgba(15, 4, 6, .6), rgba(15, 4, 6, 0) 45%); }
+  .stack-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 12, .85) 0%, rgba(8, 9, 12, .45) 45%, rgba(8, 9, 12, 0) 75%), linear-gradient(0deg, rgba(8, 9, 12, .6), rgba(8, 9, 12, 0) 45%); }
   .stack-copy { position: relative; z-index: 1; display: grid; gap: .85rem; justify-items: start; max-width: 36rem; padding: clamp(1.5rem, 4vw, 3.5rem); }
-  .stack-n { font-size: .74rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+  .stack-n { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
   .stack-card h3 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
   .stack-card p { color: rgba(255, 255, 255, .85); }
   .stack-card .link, .stack-card .link :global(svg) { color: #fff; }
+  /* Bảng tính năng dạng giao diện phần mềm (màn hình rộng) */
+  .stack-mods { display: none; }
+  @media (min-width: 960px) {
+    .stack-card { justify-content: space-between; }
+    .stack-mods { position: relative; z-index: 1; display: grid; align-self: flex-end; width: 340px; margin: 0 clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) 0; padding: .4rem 0; list-style: none; border-radius: 12px; background: rgba(12, 13, 17, .55); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: .86rem; line-height: 1.35; }
+    .stack-mods li { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-top: 1px solid rgba(255, 255, 255, .08); }
+    .stack-mods .mods-head { justify-content: space-between; border-top: 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+    .mod-n { font-family: var(--font-mono); font-size: .7rem; color: rgba(255, 255, 255, .5); }
+    .mod-ok { flex: none; width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #34d27b; box-shadow: 0 0 0 3px rgba(52, 210, 123, .18); }
+  }
 
   /* Ba tầng giá trị (nền tối) */
   /* Khối gọn hơn các phần khác: chữ, khoảng cách và biểu tượng nhỏ lại */
@@ -292,8 +306,7 @@ const t = {
   @media (min-width: 860px) { .tiers { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
   .tiers li { display: grid; grid-template-columns: 40px 1fr; column-gap: .9rem; }
   /* Nền lưới mảnh kiểu công nghệ */
-  .tiers-sec { background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 64px 64px; background-position: -1px -1px; }
-  .tier-icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .tier-icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: rgba(255, 255, 255, .04); color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--accent-line); }
   .tiers h3 { font-size: 1.1rem; line-height: 1.3; }
   .tiers p { margin-top: .3rem; color: var(--ink-soft); font-size: .93rem; }
   .process-title { margin: clamp(2rem, 4vw, 2.75rem) 0 1.25rem; font-size: 1.05rem; }
@@ -303,7 +316,7 @@ const t = {
   .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(250px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
   .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
   .aud-card:hover :global(.photo) { transform: scale(1.04); }
-  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15, 4, 6, .9) 0%, rgba(15, 4, 6, .2) 55%, rgba(15, 4, 6, 0) 75%); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .9) 0%, rgba(8, 9, 12, .2) 55%, rgba(8, 9, 12, 0) 75%); }
   .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
   .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
   .aud-card h3 { font-size: 1.2rem; color: #fff; }

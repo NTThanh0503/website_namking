@@ -81,14 +81,42 @@ function initMenu() {
   });
 }
 
-/* ---------- Xuất hiện khi cuộn tới ---------- */
+/* ---------- Xuất hiện khi cuộn tới (một lần) ----------
+   Tự gắn data-reveal cho các khối chính của mọi trang: "img" (thẻ ảnh: hé lộ từ dưới lên + ảnh thu về khung),
+   "up" (chữ, thẻ: trượt lên và hiện dần). Phần tử cùng hàng hiện nối tiếp nhau. */
+const RV_IMG = ['.stack-card', '.aud-card', '.proj-item', '.news-grid > *', '.facts-art'];
+const RV_UP = ['.section-head', '.facts-copy > h2', '.facts-copy > .link', '.stat', '.tiers > li', '.process > li', '.process-title', '.chain > li', '.diffs > *', '.faq-grid > *', '.car-ctl'];
 function initReveal() {
-  const els = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)');
-  if (reduceMotion() || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-in')); return; }
+  const main = document.querySelector('main');
+  if (!main) return;
+  const mark = (el: Element, kind: string) => {
+    if (el.hasAttribute('data-reveal') || el.closest('[data-hero]')) return;
+    el.setAttribute('data-reveal', kind);
+  };
+  RV_IMG.forEach((sel) => main.querySelectorAll(sel).forEach((el) => mark(el, 'img')));
+  RV_UP.forEach((sel) => main.querySelectorAll(sel).forEach((el) => mark(el, 'up')));
+  // Các trang khác: mọi khối con trực tiếp của .container trong từng section
+  main.querySelectorAll('section .container > *').forEach((el) => {
+    if (el.closest('[data-reveal]') || el.querySelector('[data-reveal]')) return;
+    mark(el, 'up');
+  });
+  const els = [...main.querySelectorAll<HTMLElement>('[data-reveal]:not(.rv-go)')];
+  if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  // Nối tiếp theo thứ tự trong cùng khối cha (nếu chưa đặt --d sẵn)
+  els.forEach((el) => {
+    if (el.style.getPropertyValue('--d')) return;
+    const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute('data-reveal'));
+    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 5) * 90}ms`);
+  });
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  els.forEach((el) => io.observe(el));
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.remove('rv-wait');
+      en.target.classList.add('rv-go');
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+  els.forEach((el) => { el.classList.add('rv-wait'); io.observe(el); });
 }
 
 /* ---------- Đếm số ---------- */
@@ -96,12 +124,14 @@ function initCounters() {
   const els = document.querySelectorAll<HTMLElement>('[data-count]');
   const run = (el: HTMLElement) => {
     const target = Number(el.dataset.count);
-    if (reduceMotion()) { el.textContent = target.toLocaleString(locales[currentLang()]); return; }
+    const pad = Number(el.dataset.pad || 0);
+    const fmt = (n: number) => (pad ? String(n).padStart(pad, '0') : n.toLocaleString(locales[currentLang()]));
+    if (reduceMotion()) { el.textContent = fmt(target); return; }
     const dur = 1600; const t0 = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / dur);
       const eased = 1 - Math.pow(1 - k, 4);
-      el.textContent = Math.round(target * eased).toLocaleString(locales[currentLang()]);
+      el.textContent = fmt(Math.round(target * eased));
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -110,7 +140,7 @@ function initCounters() {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { run(en.target as HTMLElement); io.unobserve(en.target); } });
   }, { threshold: 0.6 });
-  els.forEach((el) => { el.textContent = '0'; io.observe(el); });
+  els.forEach((el) => { if (el.dataset.counted) return; el.dataset.counted = '1'; el.textContent = Number(el.dataset.pad) ? '0'.padStart(Number(el.dataset.pad), '0') : '0'; io.observe(el); });
 }
 
 /* ---------- Nút lên đầu trang ---------- */
@@ -208,39 +238,8 @@ function initSlider() {
 
 /* ---------- Slider ảnh toàn màn hình ở đầu trang chủ ---------- */
 function initHeroSlider() {
-  const root = document.querySelector<HTMLElement>('[data-hs]');
-  document.documentElement.classList.toggle('has-hero', !!root);
-  if (!root || root.dataset.bound) return;
-  root.dataset.bound = '1';
-  const slides = root.querySelectorAll<HTMLElement>('[data-hs-slide]');
-  const tabs = root.querySelectorAll<HTMLElement>('[data-hs-tab]');
-  let i = 0;
-  const auto = !reduceMotion();
-  if (!auto) root.classList.add('no-auto');
-  const go = (n: number) => {
-    i = (n + slides.length) % slides.length;
-    slides.forEach((s, j) => s.classList.toggle('is-active', j === i));
-    tabs.forEach((t, j) => {
-      t.classList.remove('is-active');
-      t.querySelector('button')?.setAttribute('aria-current', String(j === i));
-    });
-    void root.offsetWidth; // chạy lại thanh tiến độ từ đầu
-    tabs[i]?.classList.add('is-active');
-  };
-  tabs.forEach((t, j) => {
-    t.querySelector('button')?.addEventListener('click', () => go(j));
-    t.querySelector('.bar i')?.addEventListener('animationend', () => { if (j === i && auto) go(i + 1); });
-    t.addEventListener('mouseenter', () => root.classList.add('is-paused'));
-    t.addEventListener('mouseleave', () => root.classList.remove('is-paused'));
-  });
-  // Vuốt ngang để chuyển ảnh
-  let x0: number | null = null;
-  root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
-  root.addEventListener('pointerup', (e) => {
-    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) > 50) go(dx < 0 ? i + 1 : i - 1);
-  });
-  document.addEventListener('visibilitychange', () => root.classList.toggle('is-paused', document.hidden));
+  // Ảnh đầu trang toàn màn hình: thanh menu trong suốt đè lên ảnh
+  document.documentElement.classList.toggle('has-hero', !!document.querySelector('[data-hs]'));
 }
 
 /* ---------- Dải thẻ trượt ngang (kéo chuột, vuốt, nút mũi tên, thanh tiến độ) ---------- */
