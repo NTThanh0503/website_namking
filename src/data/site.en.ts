@@ -37,14 +37,14 @@ export const services: Service[] = [
     short:
       'Bring a destination’s images, spaces and stories online.',
     intro:
-      'We turn spaces, archives and experiences into digital products travellers can explore in any language, from anywhere.',
+      'We turn a destination’s spaces, archives and stories into 360° imagery, a website, a digital map and multilingual guides. Travellers can explore before they come, on site and after they leave, and managers get an official channel they can update themselves.',
     icon: 'scan',
     tone: 'lagoon',
     features: [
-      { title: '360° imagery & virtual tours', text: 'Virtual tours of the whole site, embeddable on websites, Google Maps and social media.' },
-      { title: 'Destination website & digital map', text: 'A dedicated site with an interactive map: routes, sights, amenities.' },
-      { title: 'Multilingual guides via QR/NFC', text: 'Scan a code at each point to hear or read the story in your language.' },
-      { title: 'Archive digitization & 3D models', text: 'Digitize documents and artefacts; 3D models on request.' },
+      { title: '360° imagery & virtual tours', text: 'We shoot and build a virtual tour of the whole site, from the gate to each hall, with annotated hotspots. Tours embed on websites, Google Maps and social media, so visitors can look around before deciding to come.' },
+      { title: 'Destination website & digital map', text: 'A dedicated, mobile-first website with an interactive map of routes, sights and amenities. Managers edit content and post news and events themselves, with no developer needed.' },
+      { title: 'Multilingual guides via QR/NFC', text: 'QR codes or NFC tags at each point let visitors hear or read the story in their own language on their phone. No app to install and no extra guide needed for every group.' },
+      { title: 'Archive digitization & 3D models', text: 'We photograph, scan and catalogue royal decrees, steles and artefacts into a searchable digital archive. Key objects and buildings get 3D models for online display and long-term preservation.' },
     ],
     outcomes: [
       'Travellers explore the destination remotely or on site',
@@ -61,14 +61,14 @@ export const services: Service[] = [
     short:
       'Subscription software: travellers book online, owners manage orders and revenue.',
     intro:
-      'Turn interest into bookings: travellers book right on the destination’s page, and orders go straight to the owner.',
+      'Turn traveller interest into bookings: visitors browse, choose and book on the destination’s own page, and orders go straight to the owner. Owners manage services, guests and revenue on one screen, for a monthly subscription instead of building their own software.',
     icon: 'ticket',
     tone: 'jade',
     features: [
-      { title: 'Booking page for travellers', text: 'Photos, 360°, prices and schedules; pick party size and book.' },
-      { title: 'Admin account for providers', text: 'Manage services, prices, schedules and capacity; confirm or decline orders.' },
-      { title: 'Payments, arrivals & revenue', text: 'Online payment, guest check-in, revenue reports.' },
-      { title: 'Works with existing systems', text: 'Connects to the booking software or POS you already use.' },
+      { title: 'Booking page for travellers', text: 'Visitors see photos, 360° tours, prices and open slots, pick a date, time and party size, and book in a few steps. The page works well on phones and in several languages for international guests.' },
+      { title: 'Admin account for providers', text: 'Each provider gets an account to manage services, prices, schedules and capacity. New orders arrive instantly and can be confirmed or declined with one tap.' },
+      { title: 'Payments, arrivals & revenue', text: 'Guests pay a deposit or in full online; on site, staff scan a code to check them in. Reports on revenue, visitor numbers and best-selling services update daily.' },
+      { title: 'Works with existing systems', text: 'Connects to the booking software, POS or sales channels you already use, so nothing has to be replaced. Data syncs both ways, avoiding double bookings and double entry.' },
     ],
     outcomes: [
       'Take bookings, sell tickets and experiences online around the clock',
@@ -84,14 +84,14 @@ export const services: Service[] = [
     short:
       'AI assistants, AR/VR, discovery games and smart journey maps.',
     intro:
-      'Help travellers interact with a destination, not just look at it. Every project is designed individually.',
+      'Help visitors interact with a destination, not just look at it: ask an AI assistant, step into history with AR/VR, play discovery games and follow suggested routes. Each project is designed around the destination’s story, scale and budget.',
     icon: 'spark',
     tone: 'lantern',
     features: [
-      { title: 'AI travel assistant', text: 'Answers questions and suggests routes in each visitor’s language.' },
-      { title: 'AR/VR & advanced 360° tours', text: 'Bring spaces and history to life with AR/VR.' },
-      { title: 'Discovery games via QR/NFC', text: 'Quests, checkpoints and badges that keep visitors longer.' },
-      { title: 'Journey maps, 3D models & digital twins', text: 'Visit routes suggested by time and interests; a digital twin of the destination for exhibitions, planning and promotion.' },
+      { title: 'AI travel assistant', text: 'An assistant trained on the destination’s own material answers visitors’ questions in many languages, at any hour. It also suggests routes, food and nearby services based on each person’s time and interests.' },
+      { title: 'AR/VR & advanced 360° tours', text: 'Augmented and virtual reality bring back buildings, festivals and historical events that can no longer be seen. Advanced 360° tours add sound, archive film and information layers, ideal for on-site exhibits.' },
+      { title: 'Discovery games via QR/NFC', text: 'Turn a visit into a quest: scan codes at each point, solve puzzles, collect badges and win rewards. Visitors, especially families and students, stay longer and remember more.' },
+      { title: 'Journey maps, 3D models & digital twins', text: 'Visit routes suggested by each traveller’s time and interests. 3D models and a digital twin of the whole destination for exhibitions, planning and promotion.' },
     ],
     outcomes: [
       'Visitors engage more and stay longer',

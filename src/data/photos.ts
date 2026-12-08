@@ -18,6 +18,9 @@ export const photos = {
   // Hệ sinh thái: dữ liệu du lịch & kinh tế đêm
   nightCity: { src: u('1589394857527-07c9c14fc87f'), vi: 'Một thành phố Việt Nam về đêm nhìn từ trên cao, vệt đèn xe sáng trên cầu', en: 'A Vietnamese city at night from above, with light trails across a bridge' },
 
+  // Dải chữ lớn "digital" ở trang chủ: ảnh tối để chữ trắng nổi rõ
+  wordBand: { src: u('1748271151446-0013c0bc7061'), vi: 'Sông Hoài ở phố cổ Hội An về đêm với đèn hoa đăng', en: 'The Hoai River in Hoi An at night, dotted with floating lanterns', pos: '50% 70%' },
+
   // Giới thiệu
   team: { src: u('1531538512164-e6c51ea63d20'), vi: 'Nhóm làm việc trao đổi quanh máy tính xách tay', en: 'A team discussing work around a laptop' },
   teamWork: { src: u('1785902082866-384f1df89285'), vi: 'Đồng nghiệp cùng xem kế hoạch dự án', en: 'Colleagues reviewing a project plan' },

@@ -119,7 +119,7 @@ const t = {
   <!-- MÔ HÌNH: dải chữ lớn trên ảnh + ba tầng giá trị -->
   <section class="model-sec" id="mo-hinh" aria-labelledby="h-model">
     <div class="word-band" aria-hidden="true">
-      <Photo {...pic('projMap', lang)} sizes="100vw" />
+      <Photo {...pic('wordBand', lang)} sizes="100vw" />
       <span class="word">digital</span>
     </div>
     <div class="model-body">
@@ -245,10 +245,10 @@ const t = {
   }
 
   /* ===== Mô hình ===== */
-  .word-band { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: clamp(220px, 32vw, 440px); overflow: hidden; background: var(--lacquer); }
+  .word-band { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: clamp(260px, 38vw, 540px); overflow: hidden; background: var(--lacquer); }
   .word-band :global(.photo) { position: absolute; inset: 0; z-index: -2; }
-  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(104, 10, 18, .2), rgba(8, 9, 12, .5)); }
-  .word { display: block; width: 100%; margin-bottom: -.19em; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: clamp(5.5rem, 24vw, 24rem); font-weight: 500; line-height: 1; letter-spacing: -0.06em; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 9, 12, .1), rgba(8, 9, 12, .45)); }
+  .word { display: block; width: 100%; margin-bottom: 0; padding-bottom: .06em; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: clamp(5.5rem, 24vw, 24rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.06em; color: rgba(255, 255, 255, .92); white-space: nowrap; }
   .model-body { padding-block: clamp(4rem, 8vw, 7rem); background: var(--ivory); }
   .model-tabs { display: grid; gap: 1.75rem; }
   .model-tablist { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
@@ -309,8 +309,8 @@ const t = {
 
     /* Mô hình: dải chữ thấp lại, phần nội dung lấp phần còn lại */
     .model-sec { display: flex; flex-direction: column; }
-    .word-band { flex: none; height: clamp(130px, 22vh, 250px); }
-    .word { font-size: clamp(5rem, min(24vw, 30vh), 24rem); }
+    .word-band { flex: none; height: clamp(200px, 34vh, 400px); }
+    .word { font-size: clamp(5rem, min(22vw, 24vh), 22rem); }
     .model-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(1.75rem, 5vh, 4rem); }
     .model-panel { gap: clamp(.5rem, 1.2vh, .8rem); }
     .model-label { margin-top: clamp(.25rem, 1vh, .9rem); }

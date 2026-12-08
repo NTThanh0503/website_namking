@@ -77,14 +77,14 @@ export const services: Service[] = [
     short:
       'Đưa hình ảnh, không gian và câu chuyện của điểm đến lên môi trường số.',
     intro:
-      'Số hóa không gian, tư liệu và trải nghiệm thành sản phẩm số mà du khách khám phá được bằng nhiều ngôn ngữ, ở bất cứ đâu.',
+      'Chúng tôi số hóa không gian, tư liệu và câu chuyện của điểm đến thành ảnh 360°, website, bản đồ số và thuyết minh đa ngôn ngữ. Du khách khám phá được trước chuyến đi, ngay tại chỗ hay sau khi về; ban quản lý có một kênh chính thức để giới thiệu và tự cập nhật nội dung.',
     icon: 'scan',
     tone: 'lagoon',
     features: [
-      { title: 'Ảnh 360° & tham quan ảo', text: 'Tour ảo toàn bộ không gian, nhúng được vào website, Google Maps, mạng xã hội.' },
-      { title: 'Website & bản đồ số điểm đến', text: 'Website riêng kèm bản đồ tương tác: lối đi, điểm tham quan, tiện ích.' },
-      { title: 'Thuyết minh đa ngôn ngữ qua QR/NFC', text: 'Quét mã tại từng điểm để nghe, đọc thuyết minh bằng ngôn ngữ của mình.' },
-      { title: 'Số hóa tư liệu & mô hình 3D', text: 'Số hóa tư liệu, hiện vật; dựng mô hình 3D theo nhu cầu.' },
+      { title: 'Ảnh 360° & tham quan ảo', text: 'Chụp và dựng tour ảo toàn bộ không gian, từ cổng vào đến từng gian thờ, kèm điểm chú thích trên ảnh. Tour nhúng được vào website, Google Maps và mạng xã hội, để du khách xem trước rồi quyết định đến.' },
+      { title: 'Website & bản đồ số điểm đến', text: 'Website riêng của điểm đến, chạy tốt trên điện thoại, kèm bản đồ tương tác chỉ lối đi, điểm tham quan và tiện ích. Ban quản lý tự sửa nội dung, thêm tin bài và sự kiện mà không cần đến lập trình viên.' },
+      { title: 'Thuyết minh đa ngôn ngữ qua QR/NFC', text: 'Đặt mã QR hoặc thẻ NFC tại từng điểm; du khách quét bằng điện thoại để nghe hoặc đọc thuyết minh bằng ngôn ngữ của mình. Không cần cài ứng dụng, không cần thuê thêm thuyết minh viên cho mỗi đoàn khách.' },
+      { title: 'Số hóa tư liệu & mô hình 3D', text: 'Chụp, quét và hệ thống hóa sắc phong, văn bia, hiện vật thành kho tư liệu số dễ tra cứu. Với hiện vật hay công trình quan trọng, chúng tôi dựng mô hình 3D để trưng bày trực tuyến và lưu giữ lâu dài.' },
     ],
     outcomes: [
       'Du khách tìm hiểu, trải nghiệm điểm đến từ xa hoặc ngay tại chỗ',
@@ -101,14 +101,14 @@ export const services: Service[] = [
     short:
       'Phần mềm thuê bao: du khách đặt dịch vụ trực tuyến, chủ điểm đến quản lý đơn và doanh thu.',
     intro:
-      'Biến sự quan tâm của du khách thành đơn đặt chỗ: du khách đặt ngay trên trang của điểm đến, đơn tự chuyển đến chủ điểm đến.',
+      'Biến sự quan tâm của du khách thành đơn đặt chỗ: du khách xem, chọn và đặt ngay trên trang của điểm đến, đơn tự chuyển đến chủ điểm đến. Chủ điểm đến quản lý dịch vụ, khách và doanh thu trên một màn hình, trả phí thuê bao theo tháng thay vì đầu tư phần mềm riêng.',
     icon: 'ticket',
     tone: 'jade',
     features: [
-      { title: 'Trang đặt dịch vụ cho du khách', text: 'Xem ảnh, 360°, giá và lịch; chọn số người và gửi đặt chỗ.' },
-      { title: 'Tài khoản quản trị cho nhà cung cấp', text: 'Quản lý dịch vụ, giá, lịch, sức chứa; xác nhận hoặc từ chối đơn.' },
-      { title: 'Thanh toán, khách đến & doanh thu', text: 'Thanh toán trực tuyến, ghi nhận khách đến, báo cáo doanh thu.' },
-      { title: 'Tích hợp hệ thống sẵn có', text: 'Kết nối phần mềm đặt phòng, POS đang dùng, không bắt thay mới.' },
+      { title: 'Trang đặt dịch vụ cho du khách', text: 'Du khách xem ảnh, tour 360°, giá và lịch còn trống, chọn ngày giờ và số người rồi gửi đặt chỗ trong vài bước. Trang hiển thị tốt trên điện thoại và có nhiều ngôn ngữ cho khách quốc tế.' },
+      { title: 'Tài khoản quản trị cho nhà cung cấp', text: 'Mỗi nhà cung cấp có tài khoản riêng để quản lý dịch vụ, giá, lịch và sức chứa. Đơn mới báo về ngay; chủ điểm đến xác nhận hoặc từ chối chỉ bằng một lần bấm.' },
+      { title: 'Thanh toán, khách đến & doanh thu', text: 'Du khách đặt cọc hoặc thanh toán trực tuyến; tại điểm đến, nhân viên quét mã để ghi nhận khách đến. Báo cáo doanh thu, lượng khách và dịch vụ bán chạy được cập nhật theo ngày.' },
+      { title: 'Tích hợp hệ thống sẵn có', text: 'Kết nối với phần mềm đặt phòng, máy bán hàng (POS) hay kênh bán đang dùng, nên không phải bỏ đi hệ thống cũ. Dữ liệu đồng bộ hai chiều, tránh trùng lịch và nhập liệu hai lần.' },
     ],
     outcomes: [
       'Nhận đặt lịch, bán vé và trải nghiệm trực tuyến mọi lúc',
@@ -124,14 +124,14 @@ export const services: Service[] = [
     short:
       'Trợ lý AI, AR/VR, trò chơi khám phá và bản đồ hành trình thông minh.',
     intro:
-      'Giúp du khách không chỉ xem mà còn tương tác với điểm đến. Mỗi dự án được thiết kế riêng.',
+      'Giúp du khách không chỉ xem mà còn tương tác với điểm đến: hỏi đáp với trợ lý AI, bước vào không gian lịch sử bằng AR/VR, chơi trò khám phá và đi theo lộ trình gợi ý. Mỗi dự án được thiết kế riêng theo câu chuyện, quy mô và ngân sách của điểm đến.',
     icon: 'spark',
     tone: 'lantern',
     features: [
-      { title: 'Trợ lý AI du lịch', text: 'Trả lời câu hỏi, gợi ý lộ trình theo ngôn ngữ và sở thích.' },
-      { title: 'AR/VR & tour 360° nâng cao', text: 'Tái hiện không gian và câu chuyện lịch sử bằng AR/VR.' },
-      { title: 'Trò chơi khám phá qua QR/NFC', text: 'Nhiệm vụ, săn điểm, huy hiệu giúp du khách ở lại lâu hơn.' },
-      { title: 'Bản đồ hành trình, mô hình 3D & bản sao số', text: 'Gợi ý lộ trình tham quan theo thời gian và sở thích; dựng bản sao số của điểm đến để trưng bày, quy hoạch và quảng bá.' },
+      { title: 'Trợ lý AI du lịch', text: 'Trợ lý được huấn luyện trên tư liệu của chính điểm đến, trả lời câu hỏi của du khách bằng nhiều ngôn ngữ, mọi lúc. Trợ lý cũng gợi ý lộ trình, món ăn và dịch vụ quanh đó theo thời gian và sở thích của từng người.' },
+      { title: 'AR/VR & tour 360° nâng cao', text: 'Tái hiện những công trình, lễ hội hay sự kiện lịch sử không còn nhìn thấy được, bằng thực tế tăng cường (AR) và thực tế ảo (VR). Tour 360° nâng cao thêm âm thanh, phim tư liệu và lớp thông tin, phù hợp để trưng bày tại chỗ.' },
+      { title: 'Trò chơi khám phá qua QR/NFC', text: 'Biến chuyến tham quan thành hành trình có nhiệm vụ: quét mã tại từng điểm, trả lời câu đố, sưu tầm huy hiệu và nhận quà. Du khách, nhất là gia đình và học sinh, ở lại lâu hơn và nhớ nhiều hơn.' },
+      { title: 'Bản đồ hành trình, mô hình 3D & bản sao số', text: 'Gợi ý lộ trình tham quan theo thời gian và sở thích của từng du khách. Dựng mô hình 3D và bản sao số của cả điểm đến để trưng bày, phục vụ quy hoạch và quảng bá.' },
     ],
     outcomes: [
       'Du khách tương tác nhiều hơn, ở lại lâu hơn',
