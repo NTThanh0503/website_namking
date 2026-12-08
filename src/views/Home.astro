@@ -1,88 +1,41 @@
 ---
+// Trang chủ (gọn, nhiều hình, ít chữ) – tham khảo bố cục trang chủ các tập đoàn lớn:
+//   Ảnh đầu trang toàn màn hình (tông sáng)
+//   Hệ sinh thái: câu mở đầu căn giữa + dải 5 ảnh sản phẩm tràn mép, nối bằng một đường kẻ qua các biểu tượng
+//   Giải pháp: thẻ chọn (tab) ba giải pháp, mỗi thẻ một ảnh lớn + tính năng
+//   Về chúng tôi: câu sứ mệnh, con số lớn, hình cổng đình số hóa
+//   Mô hình: dải chữ "digital" khổng lồ trên ảnh + danh sách ba tầng bên trái, nội dung bên phải
+// Chi tiết nằm ở trang con: Khách hàng, Cách vận hành → Giải pháp; Khác biệt → Giới thiệu;
+// Tin tức → Tin tức; Triển khai mẫu → Dự án; Hỏi đáp → Liên hệ.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Stats from '../components/Stats.astro';
-import Process from '../components/Process.astro';
-import Ecosystem from '../components/Ecosystem.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import NewsCard from '../components/NewsCard.astro';
-import Faq from '../components/Faq.astro';
-import CtaBand from '../components/CtaBand.astro';
 import GateArt from '../components/GateArt.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import { pic, type PhotoKey } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
-import { getPosts } from '../i18n/posts';
 import { getData } from '../data';
 
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { company, services, tiers, audiences, differences, projects } = getData(lang);
-const audPhotos: PhotoKey[] = ['audHeritage', 'audCraft', 'audStay', 'audAuthority'];
-const posts = (await getPosts(lang)).slice(0, 3);
+const { services, tiers, ecosystem } = getData(lang);
+// Ảnh cho từng nhóm sản phẩm (khác ảnh của phần Giải pháp để không lặp lại)
+const ecoPhotos: PhotoKey[] = ['audHeritage', 'newsPhone', 'projMuseum', 'projCraft', 'nightCity'];
+// Sản phẩm thuộc từng tầng giá trị (vị trí trong ecosystem)
+const tierProducts = [[0], [1, 2], [3, 4]];
 const t = {
   vi: {
-    ey: { svc: 'Giải pháp', tiers: 'Mô hình', aud: 'Khách hàng', eco: 'Hệ sinh thái', diff: 'Khác biệt', proj: 'Dự án', news: 'Tin tức', faq: 'Hỏi đáp' },
-    prev: 'Trước', next: 'Tiếp',
-    factsTitle: 'Công nghệ và con người đưa điểm đến Việt Nam lên môi trường số.', factsMore: 'Về chúng tôi',
-    svcMore: 'Xem giải pháp', modules: 'Tính năng',
-    svcTitle: 'Ba giải pháp đưa điểm đến lên môi trường số',
-    svcLead: 'Dùng riêng từng giải pháp hoặc kết hợp theo nhu cầu.',
-    tiersTitle: 'Một nền tảng, ba tầng giá trị',
-    tiersLead: 'Từ số hóa, đến bán hàng trực tuyến, rồi vào mạng lưới du lịch số.',
-    tier: 'Tầng',
-    process: 'Điểm đến vận hành trên nền tảng như thế nào',
-    ecoTitle: 'Hệ sinh thái năm nhóm sản phẩm',
-    ecoLead: 'Bắt đầu từ số hóa và phần mềm kinh doanh điểm đến.',
-    audTitle: 'Chúng tôi phục vụ ai',
-    audLead: 'Bốn nhóm doanh nghiệp, và du khách là người dùng cuối.',
-    audFit: 'Phù hợp',
-    travellers: 'Du khách',
-    travellersText: 'Tìm điểm đến, xem trước, đọc bằng ngôn ngữ của mình, đặt và thanh toán dễ dàng.',
-    diffTitle: 'Nam Kinh Digital khác gì?',
-    diffLead: 'Một hệ thống liền mạch, từ giới thiệu đến báo cáo.',
-    projTitle: 'Mô hình triển khai mẫu',
-    projLead: 'Mô hình minh họa cho giai đoạn điểm mẫu 2027–2028.',
-    projAll: 'Xem tất cả mô hình',
-    quotes: 'Thông điệp của chúng tôi',
-    newsTitle: 'Tin tức và góc nhìn',
-    newsLead: 'Số hóa điểm đến, du lịch trực tuyến và Kể Miền Di Sản.',
-    newsAll: 'Đọc tất cả bài viết',
-    faqTitle: 'Câu hỏi thường gặp',
-    faqLead: 'Chưa thấy câu trả lời? Hãy hỏi chúng tôi.',
-    faqAsk: 'Đặt câu hỏi khác',
+    eco: { label: 'Hệ sinh thái', title: 'Một nền tảng, năm nhóm sản phẩm cho du lịch số', lead: 'Từ số hóa điểm đến, bán dịch vụ trực tuyến đến dữ liệu du lịch.', more: 'Dành cho ai' },
+    svc: { label: 'Giải pháp', title: 'Ba giải pháp đưa điểm đến lên môi trường số', more: 'Tất cả giải pháp', go: 'Xem chi tiết', list: 'Chọn giải pháp' },
+    about: { label: 'Về chúng tôi', title: 'Công nghệ và con người đưa điểm đến Việt Nam lên môi trường số.', more: 'Về chúng tôi' },
+    model: { label: 'Mô hình', title: 'Một nền tảng, ba tầng giá trị', more: 'Cách vận hành', list: 'Chọn tầng giá trị', products: 'Sản phẩm', layers: 'Ba tầng giá trị xếp chồng, tầng sau xây trên tầng trước' },
   },
   en: {
-    ey: { svc: 'Solutions', tiers: 'Our model', aud: 'Customers', eco: 'Ecosystem', diff: 'Why us', proj: 'Projects', news: 'News', faq: 'FAQ' },
-    prev: 'Previous', next: 'Next',
-    factsTitle: 'Technology and people taking Vietnamese destinations digital.', factsMore: 'About us',
-    svcMore: 'See the solution', modules: 'Modules',
-    svcTitle: 'Three solutions that take destinations digital',
-    svcLead: 'Use one solution or combine them to fit your needs.',
-    tiersTitle: 'One platform, three tiers of value',
-    tiersLead: 'From digitizing, to selling online, to joining a digital travel network.',
-    tier: 'Tier',
-    process: 'How a destination runs on the platform',
-    ecoTitle: 'An ecosystem of five product groups',
-    ecoLead: 'Starting with digitization and destination business software.',
-    audTitle: 'Who we serve',
-    audLead: 'Four business groups, with travellers as end users.',
-    audFit: 'Best fit',
-    travellers: 'Travellers',
-    travellersText: 'Find destinations, preview them, read in their own language, book and pay with ease.',
-    diffTitle: 'What makes Nam Kinh Digital different?',
-    diffLead: 'One seamless system, from showcase to report.',
-    projTitle: 'Pilot deployment models',
-    projLead: 'Illustrative models for the 2027–2028 pilot phase.',
-    projAll: 'See all models',
-    quotes: 'Our message',
-    newsTitle: 'News and perspectives',
-    newsLead: 'Digital destinations, online travel and Ke Mien Di San.',
-    newsAll: 'Read all articles',
-    faqTitle: 'Frequently asked questions',
-    faqLead: 'Can’t find your answer? Ask us.',
-    faqAsk: 'Ask another question',
+    eco: { label: 'Ecosystem', title: 'One platform, five product groups for digital travel', lead: 'From digitizing destinations and selling online to travel data.', more: 'Who it’s for' },
+    svc: { label: 'Solutions', title: 'Three solutions that take destinations digital', more: 'All solutions', go: 'Learn more', list: 'Choose a solution' },
+    about: { label: 'About us', title: 'Technology and people taking Vietnamese destinations digital.', more: 'About us' },
+    model: { label: 'Our model', title: 'One platform, three tiers of value', more: 'How it runs', list: 'Choose a tier', products: 'Products', layers: 'Three stacked tiers, each built on the one before' },
   },
 }[lang];
 ---
@@ -90,261 +43,235 @@ const t = {
 <BaseLayout heroOver>
   <Hero />
 
-  <section class="section facts">
-    <div class="container facts-grid">
-      <div class="facts-copy">
-        <h2>{t.factsTitle}</h2>
-        <a class="link" href={L('/gioi-thieu')}>{t.factsMore} <Icon name="arrow" size={18} /></a>
-        <div class="facts-stats"><Stats /></div>
-      </div>
-      <div class="facts-art"><GateArt /></div>
+  <!-- HỆ SINH THÁI: câu mở đầu căn giữa + dải ảnh tràn mép -->
+  <section class="eco-sec" id="he-sinh-thai" aria-labelledby="h-eco">
+    <div class="container eco-intro">
+      <p class="eyebrow">{t.eco.label}</p>
+      <h2 id="h-eco">{t.eco.title}</h2>
+      <p class="lead">{t.eco.lead}</p>
+    </div>
+    <ul class="eco-strip">
+      {ecosystem.map((e, i) => (
+        <li>
+          <a class="eco-panel" href={L(e.href)}>
+            <Photo {...pic(ecoPhotos[i], lang)} sizes="(min-width: 900px) 20vw, 78vw" />
+            <span class="eco-node" aria-hidden="true"><Icon name={e.icon} size={24} /></span>
+            <span class="eco-copy">
+              <span class="eco-status">{e.status}</span>
+              <strong>{e.name}</strong>
+              <span class="eco-desc">{e.text}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="container eco-foot">
+      <a class="link" href={L('/dich-vu#khach-hang')}>{t.eco.more} <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 
-  <section class="section section--tint" id="dich-vu">
+  <!-- GIẢI PHÁP: thẻ chọn -->
+  <section class="section svc-sec" id="giai-phap" aria-labelledby="h-svc">
     <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.svc}</p><h2>{t.svcTitle}</h2></div>
-        <p class="lead">{t.svcLead}</p>
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{t.svc.label}</p>
+          <h2 id="h-svc">{t.svc.title}</h2>
+        </div>
+        <a class="link" href={L('/dich-vu')}>{t.svc.more} <Icon name="arrow" size={18} /></a>
       </div>
-      <div class="stack">
+      <div class="svc-tabs" data-tabs style="--active:0">
+        <div class="svc-tablist" role="tablist" aria-label={t.svc.list}>
+          {services.map((s, i) => (
+            <button type="button" role="tab" id={`st-${s.slug}`} aria-controls={`sp-${s.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.name}</button>
+          ))}
+        </div>
         {services.map((s, i) => (
-          <article class="stack-card" style={`--i:${i}`}>
-            <Photo {...pic(s.slug, lang)} sizes="(min-width: 1280px) 1280px, 100vw" />
-            <div class="stack-copy">
-              <span class="stack-n">0{i + 1} / 0{services.length} · {s.name}</span>
+          <div class="svc-panel" role="tabpanel" id={`sp-${s.slug}`} aria-labelledby={`st-${s.slug}`} hidden={i !== 0}>
+            <div class="svc-media"><Photo {...pic(s.slug, lang)} sizes="(min-width: 960px) 58vw, 100vw" /></div>
+            <div class="svc-copy">
               <h3>{s.title}</h3>
               <p>{s.short}</p>
-              <a class="link" href={L(`/dich-vu/${s.slug}`)}>{t.svcMore} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
+              <ul>
+                {s.features.map((f) => <li><Icon name="check" size={18} /> {f.title}</li>)}
+              </ul>
+              <a class="btn" href={L(`/dich-vu/${s.slug}`)}>{t.svc.go} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
             </div>
-            <ul class="stack-mods" aria-label={t.modules}>
-              <li class="mods-head" aria-hidden="true"><span>{t.modules}</span><span>{String(s.features.length).padStart(2, '0')}</span></li>
-              {s.features.map((f, j) => <li><span class="mod-n">{String(j + 1).padStart(2, '0')}</span>{f.title}<span class="mod-ok" aria-hidden="true"></span></li>)}
-            </ul>
-          </article>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section section--dark tiers-sec">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.tiers}</p><h2>{t.tiersTitle}</h2></div>
-        <p class="lead">{t.tiersLead}</p>
+  <!-- VỀ CHÚNG TÔI: sứ mệnh + con số + hình cổng đình -->
+  <section class="section about-sec" id="ve-chung-toi" aria-labelledby="h-about">
+    <div class="container about-grid">
+      <div class="about-copy">
+        <p class="eyebrow">{t.about.label}</p>
+        <h2 id="h-about">{t.about.title}</h2>
+        <a class="link" href={L('/gioi-thieu')}>{t.about.more} <Icon name="arrow" size={18} /></a>
+        <div class="about-stats"><Stats /></div>
       </div>
-      <ul class="tiers">
-        {tiers.map((tier) => (
-          <li>
-            <span class="tier-icon"><Icon name={tier.icon} size={20} /></span>
-            <h3>{tier.title}</h3>
-            <p>{tier.text}</p>
-          </li>
-        ))}
-      </ul>
-      <h3 class="process-title">{t.process}</h3>
-      <Process />
+      <div class="about-art"><GateArt /></div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.aud}</p><h2>{t.audTitle}</h2></div>
-        <p class="lead">{t.audLead}</p>
-      </div>
-      <div class="car" data-carousel>
-        <div class="car-track" data-car-track>
-          {audiences.map((a, i) => (
-            <article class="aud-card">
-              <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 900px) 30vw, 80vw" />
-              <div class="aud-copy">
-                <span class="aud-fit">{t.audFit}: {a.product}</span>
-                <h3>{a.title}</h3>
-                <p>{a.text}</p>
-              </div>
-            </article>
+  <!-- MÔ HÌNH: dải chữ lớn trên ảnh + ba tầng giá trị -->
+  <section class="model-sec" id="mo-hinh" aria-labelledby="h-model">
+    <div class="word-band" aria-hidden="true">
+      <Photo {...pic('projMap', lang)} sizes="100vw" />
+      <span class="word">digital</span>
+    </div>
+    <div class="model-body">
+      <div class="container">
+        <div class="head-row">
+          <div>
+            <p class="eyebrow">{t.model.label}</p>
+            <h2 id="h-model">{t.model.title}</h2>
+          </div>
+          <a class="link" href={L('/dich-vu#van-hanh')}>{t.model.more} <Icon name="arrow" size={18} /></a>
+        </div>
+        <div class="model-tabs" data-tabs style="--active:0">
+          <div class="model-tablist" role="tablist" aria-label={t.model.list} aria-orientation="vertical">
+            {tiers.map((tier, i) => (
+              <button type="button" role="tab" id={`mt-${i}`} aria-controls={`mp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{tier.title}</button>
+            ))}
+          </div>
+          {tiers.map((tier, i) => (
+            <div class="model-panel" role="tabpanel" id={`mp-${i}`} aria-labelledby={`mt-${i}`} hidden={i !== 0}>
+              <span class="model-icon"><Icon name={tier.icon} size={24} /></span>
+              <h3>{tier.title}</h3>
+              <p class="model-text">{tier.text}</p>
+              <p class="model-label">{t.model.products}</p>
+              <ul class="model-products">
+                {tierProducts[i].map((k) => <li><a href={L(ecosystem[k].href)}><Icon name={ecosystem[k].icon} size={16} /> {ecosystem[k].name}</a></li>)}
+              </ul>
+            </div>
           ))}
-          <article class="aud-card">
-            <Photo {...pic('travellers', lang)} sizes="(min-width: 900px) 30vw, 80vw" />
-            <div class="aud-copy">
-              <span class="aud-fit">B2C</span>
-              <h3>{t.travellers}</h3>
-              <p>{t.travellersText}</p>
-            </div>
-          </article>
-        </div>
-        <div class="car-ctl">
-          <span class="car-prog"><i data-car-prog></i></span>
-          <div class="car-arrows">
-            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
-            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
+          <div class="layers" role="img" aria-label={t.model.layers}>
+            {tiers.map((_, i) => tiers.length - 1 - i).map((i) => (
+              <span class="layer" style={`--i:${i}`}><span>{tiers[i].title}</span></span>
+            ))}
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--tint eco-sec" id="he-sinh-thai">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.eco}</p><h2>{t.ecoTitle}</h2></div>
-        <p class="lead">{t.ecoLead}</p>
-      </div>
-      <Ecosystem />
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><p class="eyebrow">{t.ey.diff}</p><h2>{t.diffTitle}</h2></div>
-        <p class="lead">{t.diffLead}</p>
-      </div>
-      <ol class="chain">
-        {differences.chain.map((c, i) => <li><span>{i + 1}</span>{c}</li>)}
-      </ol>
-      <div class="diffs">
-        {differences.items.map((d) => (
-          <article>
-            <h3>{d.vs}</h3>
-            <p>{d.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--tint">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.proj}</p><h2>{t.projTitle}</h2></div>
-        <div class="head-side">
-          <p class="lead">{t.projLead}</p>
-          <a class="link" href={L('/du-an')}>{t.projAll} <Icon name="arrow" size={18} /></a>
-        </div>
-      </div>
-      <div class="car" data-carousel>
-        <div class="car-track" data-car-track>
-          {projects.map((p, i) => <div class="proj-item"><ProjectCard project={p} index={i} /></div>)}
-        </div>
-        <div class="car-ctl">
-          <span class="car-prog"><i data-car-prog></i></span>
-          <div class="car-arrows">
-            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
-            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <div><p class="eyebrow">{t.ey.news}</p><h2>{t.newsTitle}</h2></div>
-        <div class="head-side">
-          <p class="lead">{t.newsLead}</p>
-          <a class="link" href={L('/tin-tuc')}>{t.newsAll} <Icon name="arrow" size={18} /></a>
-        </div>
-      </div>
-      <div class="news-grid">
-        {posts.map((p, i) => <NewsCard post={p} index={i} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--tint">
-    <div class="container faq-grid">
-      <div>
-        <div><p class="eyebrow">{t.ey.faq}</p><h2>{t.faqTitle}</h2></div>
-        <p class="lead faq-lead">{t.faqLead}</p>
-        <a class="btn btn--ghost" href={L('/lien-he')}>{t.faqAsk}</a>
-      </div>
-      <Faq />
-    </div>
-  </section>
-
-  <CtaBand />
 </BaseLayout>
 
 <style>
-  /* Câu giới thiệu + số liệu (trái), ảnh (phải) */
-  .facts-grid { display: grid; gap: 2.5rem; }
-  @media (min-width: 960px) { .facts-grid { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); } }
-  .facts-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
-  .facts-copy h2 { max-width: 28ch; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.025em; }
-  .facts-stats { align-self: stretch; margin-top: auto; padding-top: clamp(2.5rem, 7vw, 6rem); }
-  .facts-art { display: grid; place-items: center; }
-  @media (max-width: 959px) { .facts-art { max-width: 560px; margin-inline: auto; width: 100%; } }
+  /* Tiêu đề các phần: chữ mảnh, lớn, thoáng */
+  h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.1rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; }
+  .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 3rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+  .head-row h2 { max-width: 22ch; }
+  .head-row > .link { margin-bottom: .4rem; }
 
-  /* Giải pháp: thẻ ảnh lớn dính lại và chồng lên nhau khi cuộn */
-  .stack { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
-  .stack-card { position: sticky; top: calc(var(--header-h) + 1rem + var(--i) * 16px); display: flex; align-items: flex-end; height: clamp(440px, 74vh, 640px); overflow: hidden; background: var(--lacquer); color: #fff; box-shadow: 0 -24px 48px -30px rgba(0, 0, 0, .55); }
-  .stack-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
-  .stack-card:hover :global(.photo) { transform: scale(1.03); }
-  .stack-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 12, .85) 0%, rgba(8, 9, 12, .45) 45%, rgba(8, 9, 12, 0) 75%), linear-gradient(0deg, rgba(8, 9, 12, .6), rgba(8, 9, 12, 0) 45%); }
-  .stack-copy { position: relative; z-index: 1; display: grid; gap: .85rem; justify-items: start; max-width: 36rem; padding: clamp(1.5rem, 4vw, 3.5rem); }
-  .stack-n { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
-  .stack-card h3 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
-  .stack-card p { color: rgba(255, 255, 255, .85); }
-  .stack-card .link, .stack-card .link :global(svg) { color: #fff; }
-  /* Bảng tính năng dạng giao diện phần mềm (màn hình rộng) */
-  .stack-mods { display: none; }
-  @media (min-width: 960px) {
-    .stack-card { justify-content: space-between; }
-    .stack-mods { position: relative; z-index: 1; display: grid; align-self: flex-end; width: 340px; margin: 0 clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.5rem) 0; padding: .4rem 0; list-style: none; border-radius: 12px; background: rgba(12, 13, 17, .55); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: .86rem; line-height: 1.35; }
-    .stack-mods li { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-top: 1px solid rgba(255, 255, 255, .08); }
-    .stack-mods .mods-head { justify-content: space-between; border-top: 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
-    .mod-n { font-family: var(--font-mono); font-size: .7rem; color: rgba(255, 255, 255, .5); }
-    .mod-ok { flex: none; width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #34d27b; box-shadow: 0 0 0 3px rgba(52, 210, 123, .18); }
-  }
-
-  /* Ba tầng giá trị (nền tối) */
-  /* Khối gọn hơn các phần khác: chữ, khoảng cách và biểu tượng nhỏ lại */
-  .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
-  @media (min-width: 860px) { .tiers { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
-  .tiers li { display: grid; grid-template-columns: 40px 1fr; column-gap: .9rem; }
-  /* Nền lưới mảnh kiểu công nghệ */
-  .tier-icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: rgba(255, 255, 255, .04); color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--accent-line); }
-  .tiers h3 { font-size: 1.1rem; line-height: 1.3; }
-  .tiers p { margin-top: .3rem; color: var(--ink-soft); font-size: .93rem; }
-  .process-title { margin: clamp(2rem, 4vw, 2.75rem) 0 1.25rem; font-size: 1.05rem; }
-
-
-  /* Khách hàng: thẻ ảnh dọc trong dải trượt */
-  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(250px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
-  .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
-  .aud-card:hover :global(.photo) { transform: scale(1.04); }
-  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .9) 0%, rgba(8, 9, 12, .2) 55%, rgba(8, 9, 12, 0) 75%); }
-  .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
-  .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-  .aud-card h3 { font-size: 1.2rem; color: #fff; }
-  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .8); }
-
-  /* Dự án trong dải trượt */
-  .proj-item { flex: none; width: clamp(270px, 38vw, 500px); scroll-snap-align: start; }
-
-  /* Chuỗi giá trị: là một trình tự nên được đánh số */
-  .chain { list-style: none; margin: 0 0 clamp(1.75rem, 3.5vw, 2.5rem); padding: 0; display: grid; gap: .6rem; }
-  @media (min-width: 900px) { .chain { grid-template-columns: repeat(5, 1fr); gap: 0; } }
-  .chain li { position: relative; display: flex; align-items: center; gap: .65rem; font-weight: 600; font-size: .94rem; }
-  .chain span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: .85rem; color: var(--maroon); box-shadow: inset 0 0 0 1px var(--accent-line); background: #fff; position: relative; z-index: 1; }
-  .chain li:last-child span { background: var(--maroon); color: #fff; box-shadow: none; }
+  /* ===== Hệ sinh thái ===== */
+  .eco-sec { padding-top: clamp(4.5rem, 9vw, 8rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+  .eco-intro { display: grid; justify-items: center; gap: .9rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); text-align: center; }
+  .eco-intro .eyebrow { margin: 0; }
+  .eco-intro h2 { max-width: 24ch; }
+  .eco-intro .lead { max-width: 36rem; }
+  .eco-strip { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--lacquer); }
+  .eco-strip::-webkit-scrollbar { display: none; }
+  .eco-strip li { flex: 0 0 min(78vw, 340px); scroll-snap-align: start; }
+  .eco-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; height: clamp(440px, 70vh, 620px); overflow: hidden; color: #fff; text-decoration: none; }
+  .eco-panel :global(.photo) { position: absolute; inset: 0; z-index: -2; transition: transform 1.2s var(--ease-out); }
+  .eco-panel::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8, 9, 12, .88) 0%, rgba(8, 9, 12, .3) 45%, rgba(8, 9, 12, .38) 100%); }
+  /* Đường kẻ chạy ngang qua tất cả các ô, xuyên qua biểu tượng */
+  .eco-panel::before { content: ''; position: absolute; top: 46%; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, .55); }
+  .eco-node { position: absolute; top: 46%; left: 50%; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(12, 13, 17, .35); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color .4s, box-shadow .4s; }
+  .eco-copy { display: grid; gap: .45rem; padding: 1.5rem 1.4rem 1.75rem; }
+  .eco-status { font-family: var(--font-mono); font-size: .66rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+  .eco-copy strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+  .eco-desc { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .82); }
+  .eco-panel:hover :global(.photo) { transform: scale(1.06); }
+  .eco-panel:hover .eco-node, .eco-panel:focus-visible .eco-node { background: var(--maroon); box-shadow: inset 0 0 0 1.5px var(--maroon), 0 0 0 8px rgba(104, 10, 18, .3); }
   @media (min-width: 900px) {
-    .chain li { flex-direction: column; align-items: flex-start; gap: .6rem; padding-right: 1rem; }
-    .chain li:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 30px; right: 0; height: 1px; background: var(--accent-line); }
+    .eco-strip { overflow: visible; }
+    .eco-strip li { flex: 1 1 0; min-width: 0; }
+    .eco-strip li + li .eco-panel { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .14); }
+    /* Mô tả hiện ra khi rê chuột */
+    .eco-desc { max-height: 0; opacity: 0; transform: translateY(8px); transition: max-height .5s var(--ease-out), opacity .4s, transform .5s var(--ease-out); }
+    .eco-panel:hover .eco-desc, .eco-panel:focus-visible .eco-desc { max-height: 6rem; opacity: 1; transform: none; }
   }
-  .diffs { display: grid; gap: 2rem; }
-  @media (min-width: 860px) { .diffs { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
-  .diffs article { padding-top: 1rem; border-top: 2px solid var(--maroon); }
-  .diffs h3 { font-size: 1.05rem; }
-  .diffs p { margin-top: .4rem; color: var(--ink-soft); font-size: .92rem; }
+  .eco-foot { display: flex; justify-content: center; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
 
-  .head-side { display: grid; gap: 1rem; justify-items: start; }
-  .news-grid { display: grid; gap: 2rem 1.75rem; }
-  @media (min-width: 760px) { .news-grid { grid-template-columns: repeat(3, 1fr); } }
-  .faq-grid { display: grid; gap: 2rem; }
-  @media (min-width: 960px) { .faq-grid { grid-template-columns: .8fr 1.2fr; gap: 3.5rem; } }
-  .faq-lead { margin: .8rem 0 1.3rem; }
+  /* ===== Giải pháp: thẻ chọn ===== */
+  .svc-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+  .svc-tablist { display: flex; gap: clamp(1.25rem, 3vw, 2.5rem); overflow-x: auto; scrollbar-width: none; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); border-bottom: 1px solid var(--line); }
+  .svc-tablist::-webkit-scrollbar { display: none; }
+  .svc-tablist button { position: relative; flex: none; padding: 0 0 .9rem; border: 0; background: none; font-family: var(--font-mono); font-size: .76rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; transition: color .25s; }
+  .svc-tablist button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--maroon); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+  .svc-tablist button:hover, .svc-tablist [aria-selected='true'] { color: var(--ink); }
+  .svc-tablist [aria-selected='true']::after { transform: scaleX(1); }
+  .svc-panel[hidden], .model-panel[hidden] { display: none; }
+  .svc-panel { display: grid; gap: clamp(1.5rem, 3vw, 2rem); }
+  .svc-media { overflow: hidden; aspect-ratio: 16 / 10; background: var(--ivory); }
+  .svc-copy { display: grid; align-content: center; justify-items: start; gap: .9rem; }
+  .svc-copy h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.025em; }
+  .svc-copy > p { color: var(--ink-soft); }
+  .svc-copy ul { list-style: none; margin: .25rem 0 .75rem; padding: 0; display: grid; gap: .55rem; width: 100%; }
+  .svc-copy li { display: flex; align-items: flex-start; gap: .6rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); font-size: .93rem; }
+  .svc-copy li :global(svg) { flex: none; margin-top: .15rem; color: var(--maroon); }
+  @media (min-width: 960px) { .svc-panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2.5rem, 5vw, 4.5rem); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .svc-panel:not([hidden]), .model-panel:not([hidden]) { animation: tab-in .7s var(--ease-out); }
+    .svc-panel:not([hidden]) .svc-media :global(.photo) { animation: tab-zoom 1.4s var(--ease-out); }
+    @keyframes tab-in { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes tab-zoom { from { transform: scale(1.08); } }
+  }
+
+  /* ===== Về chúng tôi ===== */
+  .about-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+  .about-grid { display: grid; gap: 2.5rem; }
+  .about-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+  .about-copy .eyebrow { margin: 0; }
+  .about-copy h2 { max-width: 20ch; }
+  .about-stats { align-self: stretch; margin-top: auto; padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .about-art { display: grid; place-items: center; }
+  @media (max-width: 959px) { .about-art { max-width: 640px; width: 100%; margin-inline: auto; } }
+  @media (min-width: 960px) {
+    .about-sec { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); border-top: 1px solid var(--line); }
+    .about-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(3rem, 6vw, 6rem); }
+    .about-art { margin-right: calc(var(--gutter) - (100vw - var(--sbw, 0px) - min(100vw - var(--sbw, 0px) - 2 * var(--gutter), var(--container))) / 2); }
+  }
+
+  /* ===== Mô hình ===== */
+  .word-band { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: clamp(220px, 32vw, 440px); overflow: hidden; background: var(--lacquer); }
+  .word-band :global(.photo) { position: absolute; inset: 0; z-index: -2; }
+  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(104, 10, 18, .2), rgba(8, 9, 12, .5)); }
+  .word { display: block; width: 100%; margin-bottom: -.19em; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: clamp(5.5rem, 24vw, 24rem); font-weight: 500; line-height: 1; letter-spacing: -0.06em; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+  .model-body { padding-block: clamp(4rem, 8vw, 7rem); background: var(--ivory); }
+  .model-tabs { display: grid; gap: 1.75rem; }
+  .model-tablist { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
+  .model-tablist::-webkit-scrollbar { display: none; }
+  .model-tablist button { flex: none; padding: .7rem 1rem; border: 1px solid var(--line); background: #fff; font-family: var(--font-mono); font-size: .74rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; text-align: left; color: var(--ink-soft); cursor: pointer; transition: color .25s, border-color .25s, background-color .25s; }
+  .model-tablist button:hover { color: var(--ink); }
+  .model-tablist [aria-selected='true'] { color: #fff; background: var(--maroon); border-color: var(--maroon); }
+  .model-panel { display: grid; align-content: start; justify-items: start; gap: .8rem; }
+  .model-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: #fff; color: var(--maroon); box-shadow: inset 0 0 0 1px var(--line); }
+  .model-panel h3 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.03em; }
+  .model-text { max-width: 30rem; font-size: 1.05rem; color: var(--ink-soft); }
+  .model-label { margin-top: .9rem; font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .model-products { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .model-products a { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .8rem; background: #fff; border: 1px solid var(--line); font-size: .9rem; color: var(--ink); text-decoration: none; transition: border-color .25s, color .25s; }
+  .model-products a :global(svg) { color: var(--maroon); }
+  .model-products a:hover { border-color: var(--maroon); color: var(--maroon); }
+  /* Ba tầng xếp chồng: tầng đang chọn đỏ đậm, các tầng bên dưới đỏ nhạt (mỗi tầng xây trên tầng trước) */
+  .layers { display: none; }
+  @media (min-width: 960px) {
+    .model-tabs { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+    .model-tablist { grid-column: 1; grid-row: 1; flex-direction: column; gap: 0; overflow: visible; border-top: 1px solid var(--line); }
+    .model-tablist button { padding: 1.15rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: .78rem; }
+    .model-tablist button::before { content: ''; display: inline-block; width: 0; height: 2px; vertical-align: middle; background: var(--maroon); transition: width .35s var(--ease-out), margin .35s var(--ease-out); }
+    .model-tablist [aria-selected='true'] { color: var(--maroon); background: none; border-color: var(--line); }
+    .model-tablist [aria-selected='true']::before { width: 1.5rem; margin-right: .75rem; }
+    .model-panel { grid-column: 2; grid-row: 1; }
+    .layers { grid-column: 3; grid-row: 1; align-self: center; display: grid; gap: 10px; justify-items: center; }
+    .layer { --on: clamp(0, var(--active) - var(--i) + 1, 1); --now: clamp(0, 1 - (var(--active) - var(--i)), 1); position: relative; display: grid; place-items: center; width: calc(100% - var(--i) * 19%); height: 64px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono); font-size: .64rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: hsl(0 0% calc(42% + var(--on) * 58%)); transition: color .4s; }
+    .layer::before { content: ''; position: absolute; inset: 0; background: var(--maroon); opacity: calc(var(--on) * (.42 + .58 * var(--now))); transition: opacity .5s var(--ease-out); }
+    .layer span { position: relative; padding-inline: .75rem; text-align: center; }
+  }
 </style>

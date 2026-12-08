@@ -8,7 +8,7 @@ import { photos } from '../data/photos';
 import { getLang } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
-const { company, values, milestones, team } = getData(lang);
+const { company, values, milestones, team, differences } = getData(lang);
 const valueIcons = ['eye', 'heart', 'chart'];
 const initials = (n: string) => n.split(' ').slice(-2).map((w) => w[0]).join('');
 const t = {
@@ -28,6 +28,8 @@ const t = {
       'Nhận đặt dịch vụ trực tuyến',
       'Quản trị kinh doanh trên một nền tảng',
     ],
+    diff: 'Nam Kinh Digital khác gì?',
+    diffLead: 'Một hệ thống liền mạch, từ giới thiệu đến báo cáo.',
     vm: 'Tầm nhìn và sứ mệnh',
     vision: 'Tầm nhìn',
     visionP: 'Nền tảng công nghệ du lịch kết nối điểm đến, doanh nghiệp và du khách tại Việt Nam.',
@@ -65,6 +67,8 @@ const t = {
       'Online bookings',
       'One platform to run the business',
     ],
+    diff: 'What makes Nam Kinh Digital different?',
+    diffLead: 'One seamless system, from showcase to report.',
     vm: 'Vision and mission',
     vision: 'Vision',
     visionP: 'A travel technology platform connecting destinations, businesses and travellers in Vietnam.',
@@ -128,6 +132,26 @@ const t = {
           <h3>{t.mission}</h3>
           <p>{t.missionP}</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="khac-biet">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{t.diff}</h2>
+        <p class="lead">{t.diffLead}</p>
+      </div>
+      <ol class="chain">
+        {differences.chain.map((c, i) => <li data-reveal style={`--d:${i * 80}ms`}><span aria-hidden="true"></span>{c}</li>)}
+      </ol>
+      <div class="diffs">
+        {differences.items.map((d, i) => (
+          <article data-reveal style={`--d:${i * 100}ms`}>
+            <h3>{d.vs}</h3>
+            <p>{d.text}</p>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -252,4 +276,19 @@ const t = {
   .team h3 { font-size: 1.05rem; }
   .role { color: var(--maroon); font-weight: 600; font-size: .88rem; margin: .2rem 0 .5rem; }
   .team p:last-child { color: var(--ink-soft); font-size: .88rem; }
+  /* Khác biệt: chuỗi 5 bước nối bằng đường kẻ + ba ý so sánh */
+  .chain { list-style: none; margin: 0 0 clamp(2rem, 4vw, 3rem); padding: 0; display: grid; gap: .7rem; }
+  @media (min-width: 900px) { .chain { grid-template-columns: repeat(5, 1fr); gap: 0; } }
+  .chain li { position: relative; display: flex; align-items: center; gap: .65rem; font-weight: 600; font-size: .94rem; }
+  .chain span { flex: none; position: relative; z-index: 1; width: 12px; height: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--maroon); }
+  .chain li:last-child span { background: var(--maroon); box-shadow: 0 0 0 4px var(--accent-soft); }
+  @media (min-width: 900px) {
+    .chain li { flex-direction: column; align-items: flex-start; gap: .7rem; padding-right: 1rem; }
+    .chain li:not(:last-child)::after { content: ''; position: absolute; top: 6px; left: 12px; right: 0; height: 1px; background: var(--accent-line); }
+  }
+  .diffs { display: grid; gap: 2rem; }
+  @media (min-width: 860px) { .diffs { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .diffs article { padding-top: 1rem; border-top: 2px solid var(--maroon); }
+  .diffs h3 { font-size: 1.05rem; }
+  .diffs p { margin-top: .4rem; color: var(--ink-soft); font-size: .92rem; }
 </style>

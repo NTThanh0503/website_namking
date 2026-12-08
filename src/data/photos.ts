@@ -11,9 +11,12 @@ const u = (id: string) => `https://images.unsplash.com/photo-${id}`;
 
 export const photos = {
   // Ba ô ảnh phần đầu trang chủ (theo khẩu hiệu)
-  heroPlace: { src: u('1765659511976-9b0e4a665743'), vi: 'Du khách tham quan cổng một di tích cổ ở Hà Nội', en: 'Visitors at the gate of an ancient temple in Hanoi', pos: '50% 40%' },
+  heroPlace: { src: u('1748102289437-ce4aa1888675'), vi: 'Vịnh biển Việt Nam xanh ngọc với những đảo đá vôi nhìn từ trên cao', en: 'A turquoise Vietnamese bay with limestone islands, seen from above', pos: '50% 60%' },
   heroGuest: { src: u('1595986630530-969786b19b4d'), vi: 'Một du khách mỉm cười khi xem điện thoại', en: 'A traveller smiling at her phone', pos: '50% 30%' },
   heroCraft: { src: u('1760894192884-37a7037200ba'), vi: 'Nghệ nhân làng gốm đang tạo hình trên bàn xoay', en: 'A potter shaping clay on a wheel', pos: '50% 50%' },
+
+  // Hệ sinh thái: dữ liệu du lịch & kinh tế đêm
+  nightCity: { src: u('1589394857527-07c9c14fc87f'), vi: 'Một thành phố Việt Nam về đêm nhìn từ trên cao, vệt đèn xe sáng trên cầu', en: 'A Vietnamese city at night from above, with light trails across a bridge' },
 
   // Giới thiệu
   team: { src: u('1531538512164-e6c51ea63d20'), vi: 'Nhóm làm việc trao đổi quanh máy tính xách tay', en: 'A team discussing work around a laptop' },

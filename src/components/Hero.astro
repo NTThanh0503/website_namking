@@ -1,9 +1,7 @@
 ---
-// Phần đầu trang chủ: một ảnh toàn màn hình (cổng di tích), chữ bên trái,
-// ba giá trị "Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị" ở chân ảnh.
+// Phần đầu trang chủ: một ảnh tông sáng toàn màn hình (vịnh biển xanh ngọc), chữ ở góc dưới bên trái.
 // Khi tải trang: ảnh thu nhẹ về khung, chữ hiện dần lên (một lần).
 // Thanh menu nằm trong suốt đè lên ảnh (xem lớp html.has-hero trong Header.astro).
-import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
@@ -16,26 +14,14 @@ const t = {
   vi: {
     title: 'Nền tảng số hóa và kết nối kinh doanh du lịch',
     lead: 'Du khách khám phá và đặt trải nghiệm, chủ điểm đến quản lý kinh doanh, tất cả trên một nền tảng.',
-    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', go: 'Tìm hiểu', label: 'Ba giá trị của Nam Kinh Digital',
-    panels: [
-      { title: 'Số hóa điểm đến', text: 'Tham quan ảo 360°, bản đồ số, thuyết minh đa ngôn ngữ.' },
-      { title: 'Kết nối trải nghiệm', text: 'Du khách đặt dịch vụ trực tuyến, đơn chuyển thẳng đến chủ điểm đến.' },
-      { title: 'Gia tăng giá trị', text: 'Trải nghiệm thông minh giữ chân du khách lâu hơn.' },
-    ],
+    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', label: 'Giới thiệu Nam Kinh Digital', scroll: 'Cuộn',
   },
   en: {
     title: 'A platform to digitize and connect travel businesses',
     lead: 'Travellers discover and book experiences, owners run their business, all on one platform.',
-    cta: 'Get free advice', more: 'See our solutions', go: 'Learn more', label: 'Three values of Nam Kinh Digital',
-    panels: [
-      { title: 'Digitize destinations', text: '360° virtual tours, digital maps, multilingual guides.' },
-      { title: 'Connect experiences', text: 'Travellers book online; orders go straight to the owner.' },
-      { title: 'Add value', text: 'Smart experiences that keep travellers longer.' },
-    ],
+    cta: 'Get free advice', more: 'See our solutions', label: 'About Nam Kinh Digital', scroll: 'Scroll',
   },
 }[lang];
-
-const slugs = ['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so'];
 ---
 
 <section class="hs" data-hero data-hs aria-label={t.label}>
@@ -50,52 +36,45 @@ const slugs = ['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so'];
       <p class="hs-lead hs-in" style="--d: 2">{t.lead}</p>
       <div class="cta-row hs-in" style="--d: 3">
         <a class="btn btn--light" href={L('/lien-he')}>{t.cta}</a>
-        <a class="btn btn--ghost" href={L('/dich-vu')}>{t.more}</a>
+        <a class="btn btn--ghost" href="#giai-phap">{t.more}</a>
       </div>
     </div>
-
-    <ol class="hs-vals">
-      {t.panels.map((p, i) => (
-        <li class="hs-in" style={`--d: ${4 + i}`}>
-          <span class="n">0{i + 1}</span>
-          <h2>{p.title}</h2>
-          <p>{p.text}</p>
-          <a class="link" href={L(`/dich-vu/${slugs[i]}`)}>{t.go} <Icon name="arrow" size={16} /><span class="sr-only">: {p.title}</span></a>
-        </li>
-      ))}
-    </ol>
   </div>
+
+  <a class="hs-scroll hs-in" style="--d: 4" href="#he-sinh-thai">{t.scroll}<span aria-hidden="true"></span></a>
 </section>
+
 
 <style>
   /* Kéo lên dưới thanh menu để ảnh phủ kín màn hình */
   .hs { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; margin-top: calc(-1 * var(--header-h) - 1px); min-height: max(600px, 100svh); overflow: hidden; background: var(--lacquer); color: #fff; }
 
   .hs-media { position: absolute; inset: 0; z-index: -1; }
-  .hs-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8, 9, 12, .7) 0%, rgba(8, 9, 12, .25) 45%, rgba(8, 9, 12, 0) 70%), linear-gradient(180deg, rgba(8, 9, 12, .55) 0%, rgba(8, 9, 12, 0) 22%, rgba(8, 9, 12, .1) 50%, rgba(8, 9, 12, .9) 100%); }
+  /* Ảnh sáng: chỉ phủ tối nhẹ mép trên (cho thanh menu) và góc dưới bên trái (cho chữ) */
+  .hs-media::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(6, 22, 30, .42) 0%, rgba(6, 22, 30, 0) 20%), linear-gradient(0deg, rgba(5, 18, 26, .78) 0%, rgba(5, 18, 26, .34) 34%, rgba(5, 18, 26, 0) 62%), radial-gradient(70rem 34rem at 0% 100%, rgba(5, 18, 26, .45), transparent 70%); }
   /* Lưới mảnh phủ nhẹ lên ảnh, rõ dần về bên phải */
-  .hs-media::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 72px 72px; -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 35%, #000 100%); }
+  .hs-media::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .1) 1px, transparent 1px); background-size: 72px 72px; -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 35%, #000 100%); }
   .hs-media :global(.photo) { position: absolute; inset: 0; }
 
-  .hs-inner { position: relative; display: grid; gap: clamp(2rem, 7vh, 4.5rem); padding-top: calc(var(--header-h) + 3rem); padding-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+  .hs-inner { position: relative; display: grid; gap: clamp(2rem, 7vh, 4.5rem); padding-top: calc(var(--header-h) + 3rem); padding-bottom: clamp(2.5rem, 7vh, 5rem); }
   .hs-copy { display: grid; gap: 1.1rem; justify-items: start; max-width: 46rem; }
   .hs-copy .eyebrow { margin: 0; color: rgba(255, 255, 255, .82); }
   .hs-copy .eyebrow::before { background: var(--signal); }
-  h1 { font-size: clamp(1.75rem, calc(1.4rem + 4vw - 25px), calc(4.6rem - 25px)); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; color: #fff; max-width: 15ch; }
-  .hs-lead { max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgba(255, 255, 255, .86); }
+  h1 { font-size: clamp(1.75rem, calc(1.4rem + 4vw - 25px), calc(4.6rem - 25px)); font-weight: 400; line-height: 1.04; letter-spacing: -0.035em; color: #fff; max-width: 15ch; }
+  .hs-lead { max-width: 34rem; font-size: 1.05rem; line-height: 1.6; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 18px rgba(0, 0, 0, .25); }
   .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
   .hs .btn--ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
   .hs .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 
-  /* Ba giá trị ở chân ảnh: cố định, không chuyển */
-  .hs-vals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
-  .hs-vals li { display: grid; align-content: start; gap: .45rem; padding-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, .28); }
-  .hs-vals li:first-child { border-top-color: #fff; }
-  .n { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .08em; color: var(--signal); }
-  .hs-vals h2 { font-size: clamp(1rem, .9rem + .45vw, 1.3rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; color: #fff; }
-  .hs-vals p { max-width: 24rem; font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .72); }
-  .hs-vals .link { margin-top: .25rem; color: #fff; }
-  .hs-vals .link :global(svg) { color: #fff; }
+  /* Gợi ý cuộn xuống (giữa mép dưới) */
+  .hs-scroll { position: absolute; left: 50%; bottom: clamp(1rem, 3vh, 1.75rem); display: none; justify-items: center; gap: .55rem; translate: -50% 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .85); text-decoration: none; }
+  .hs-scroll span { position: relative; width: 1px; height: 42px; overflow: hidden; background: rgba(255, 255, 255, .3); }
+  .hs-scroll span::after { content: ''; position: absolute; inset: 0; background: #fff; transform: translateY(-100%); }
+  @media (min-width: 900px) { .hs-scroll { display: grid; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hs-scroll span::after { animation: hs-drop 2.2s var(--ease-out) infinite; }
+    @keyframes hs-drop { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+  }
 
   /* Hiệu ứng khi tải trang (một lần): ảnh thu về khung, chữ hiện dần lên */
   @media (prefers-reduced-motion: no-preference) {
@@ -105,10 +84,4 @@ const slugs = ['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so'];
     .hs.is-ready .hs-in { opacity: 1; transform: none; }
   }
 
-  /* Điện thoại: chỉ còn số và tên giá trị */
-  @media (max-width: 759px) {
-    .hs-vals :is(p, .link) { display: none; }
-    .hs-vals h2 { font-size: .9rem; }
-  }
-  @media (max-width: 400px) { .hs-vals { gap: .75rem; } .hs-vals h2 { font-size: .8rem; } }
 </style>

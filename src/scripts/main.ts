@@ -84,8 +84,8 @@ function initMenu() {
 /* ---------- Xuất hiện khi cuộn tới (một lần) ----------
    Tự gắn data-reveal cho các khối chính của mọi trang: "img" (thẻ ảnh: hé lộ từ dưới lên + ảnh thu về khung),
    "up" (chữ, thẻ: trượt lên và hiện dần). Phần tử cùng hàng hiện nối tiếp nhau. */
-const RV_IMG = ['.stack-card', '.aud-card', '.proj-item', '.news-grid > *', '.facts-art'];
-const RV_UP = ['.section-head', '.facts-copy > h2', '.facts-copy > .link', '.stat', '.tiers > li', '.process > li', '.process-title', '.chain > li', '.diffs > *', '.faq-grid > *', '.car-ctl'];
+const RV_IMG = ['.stack-card', '.aud-card', '.proj-item', '.news-grid > *', '.facts-art', '.about-art', '.word-band'];
+const RV_UP = ['.eco-intro > *', '.eco-strip', '.head-row', '[data-tabs]', '.about-copy > .eyebrow', '.about-copy > h2', '.about-copy > .link', '.eco > li', '.section-head', '.facts-copy > h2', '.facts-copy > .link', '.stat', '.tiers > li', '.process > li', '.process-title', '.chain > li', '.diffs > *', '.faq-grid > *', '.car-ctl'];
 function initReveal() {
   const main = document.querySelector('main');
   if (!main) return;

@@ -6,11 +6,13 @@ import Process from '../components/Process.astro';
 import Ecosystem from '../components/Ecosystem.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { photos } from '../data/photos';
+import Photo from '../components/Photo.astro';
+import { photos, pic, type PhotoKey } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
-const { services } = getData(lang);
+const { services, audiences } = getData(lang);
+const audPhotos: PhotoKey[] = ['audHeritage', 'audCraft', 'audStay', 'audAuthority'];
 const t = {
   vi: {
     title: 'Giải pháp',
@@ -20,6 +22,11 @@ const t = {
     eco: 'Hệ sinh thái sản phẩm',
     ecoLead: 'Năm nhóm giải pháp, triển khai theo mức độ ưu tiên thương mại.',
     more: 'Xem chi tiết',
+    aud: 'Khách hàng',
+    audLead: 'Bốn nhóm doanh nghiệp, và du khách là người dùng cuối.',
+    audFit: 'Phù hợp', travellers: 'Du khách',
+    travellersText: 'Tìm điểm đến, xem trước, đọc bằng ngôn ngữ của mình, đặt và thanh toán dễ dàng.',
+    prev: 'Trước', next: 'Tiếp',
     process: 'Điểm đến vận hành trên nền tảng',
     processLead: 'Từ số hóa đến đặt chỗ và báo cáo.',
   },
@@ -31,6 +38,11 @@ const t = {
     eco: 'Product ecosystem',
     ecoLead: 'Five solution groups, rolled out by commercial priority.',
     more: 'Learn more',
+    aud: 'Customers',
+    audLead: 'Four business groups, with travellers as end users.',
+    audFit: 'Best fit', travellers: 'Travellers',
+    travellersText: 'Find destinations, preview them, read in their own language, book and pay with ease.',
+    prev: 'Previous', next: 'Next',
     process: 'How it works',
     processLead: 'From digitizing to booking and reporting.',
   },
@@ -73,7 +85,45 @@ const t = {
     </div>
   </section>
 
-  <section class="section section--dark">
+  <section class="section" id="khach-hang">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <h2>{t.aud}</h2>
+        <p class="lead">{t.audLead}</p>
+      </div>
+      <div class="car" data-carousel>
+        <div class="car-track" data-car-track>
+          {audiences.map((a, i) => (
+            <article class="aud-card">
+              <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 900px) 30vw, 80vw" />
+              <div class="aud-copy">
+                <span class="aud-fit">{t.audFit}: {a.product}</span>
+                <h3>{a.title}</h3>
+                <p>{a.text}</p>
+              </div>
+            </article>
+          ))}
+          <article class="aud-card">
+            <Photo {...pic('travellers', lang)} sizes="(min-width: 900px) 30vw, 80vw" />
+            <div class="aud-copy">
+              <span class="aud-fit">B2C</span>
+              <h3>{t.travellers}</h3>
+              <p>{t.travellersText}</p>
+            </div>
+          </article>
+        </div>
+        <div class="car-ctl">
+          <span class="car-prog"><i data-car-prog></i></span>
+          <div class="car-arrows">
+            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
+            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="van-hanh">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{t.process}</h2>
@@ -87,6 +137,15 @@ const t = {
 </BaseLayout>
 
 <style>
+  /* Khách hàng: thẻ ảnh dọc trong dải trượt */
+  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(250px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
+  .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .aud-card:hover :global(.photo) { transform: scale(1.04); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .9) 0%, rgba(8, 9, 12, .2) 55%, rgba(8, 9, 12, 0) 75%); }
+  .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
+  .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-family: var(--font-mono); font-size: .66rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  .aud-card h3 { font-size: 1.2rem; color: #fff; }
+  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .8); }
   .list { display: grid; gap: clamp(1.75rem, 3.5vw, 2.75rem); }
   .svc { display: grid; gap: 1.2rem; align-items: center; }
   @media (min-width: 900px) {
