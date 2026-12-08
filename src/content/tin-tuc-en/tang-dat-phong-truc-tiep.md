@@ -25,4 +25,4 @@ Services, prices, payments, arrivals and revenue live in one admin account, with
 
 For hotels, homestays and restaurants, the platform integrates with the booking software, POS or management system already in place.
 
-*Learn more about [Nam Kinh Travel Connect](/en/dich-vu/ket-noi-du-lich).*
+*Learn more about [Nam Kinh Travel Connect](/en/giai-phap/ket-noi-du-lich).*

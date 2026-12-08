@@ -48,7 +48,7 @@ src/
 ├── pages/              mỗi file là một trang
 │   ├── index.astro         /
 │   ├── gioi-thieu.astro    /gioi-thieu
-│   ├── dich-vu/            /dich-vu và /dich-vu/diem-den-so, /ket-noi-du-lich, /trai-nghiem-so
+│   ├── giai-phap/          /giai-phap và /giai-phap/diem-den-so, /ket-noi-du-lich, /trai-nghiem-so
 │   ├── du-an.astro         /du-an
 │   ├── tin-tuc/            /tin-tuc và từng bài viết
 │   ├── lien-he.astro       /lien-he

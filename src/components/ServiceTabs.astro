@@ -29,7 +29,7 @@ import ArtTile from './ArtTile.astro';
             <li><Icon name="check" size={18} /> <span><strong>{f.title}.</strong> {f.text}</span></li>
           ))}
         </ul>
-        <a class="btn btn--primary" href={localizePath(`/dich-vu/${s.slug}`, lang)}>{t.more(s.name)} <Icon name="arrow" size={18} /></a>
+        <a class="btn btn--primary" href={localizePath(`/giai-phap/${s.slug}`, lang)}>{t.more(s.name)} <Icon name="arrow" size={18} /></a>
       </div>
       <ArtTile image={photos[s.slug].src} alt={photos[s.slug][lang]} ratio="4 / 3" />
     </div>

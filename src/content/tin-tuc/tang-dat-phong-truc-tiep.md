@@ -25,4 +25,4 @@ Danh mục dịch vụ, giá bán, thanh toán, khách đến và doanh thu nằ
 
 Với khách sạn, homestay và nhà hàng, nền tảng ưu tiên tích hợp với phần mềm đặt phòng, POS hoặc hệ thống quản trị hiện có.
 
-*Tìm hiểu thêm về [Nam Kinh Kết Nối Du Lịch](/dich-vu/ket-noi-du-lich).*
+*Tìm hiểu thêm về [Nam Kinh Kết Nối Du Lịch](/giai-phap/ket-noi-du-lich).*

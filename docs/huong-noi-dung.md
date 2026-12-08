@@ -30,9 +30,9 @@ Mô hình **ba tầng**: Số hóa → Kết nối thương mại → Dữ liệ
 
 ## 4. Ba giải pháp thương mại (trang chi tiết)
 
-1. **Nam Kinh Điểm Đến Số** (`/dich-vu/diem-den-so`): ảnh 360°, tour ảo, website và bản đồ số, thuyết minh đa ngôn ngữ, QR/NFC, mô hình 3D. Dành cho di tích, bảo tàng, làng nghề, khu du lịch, cơ quan quản lý.
-2. **Nam Kinh Kết Nối Du Lịch** (`/dich-vu/ket-noi-du-lich`): sản phẩm cốt lõi, phần mềm thuê bao. Có giao diện cho du khách và giao diện quản trị cho nhà cung cấp. Ưu tiên tích hợp với phần mềm đặt phòng/POS sẵn có.
-3. **Trải nghiệm du lịch thông minh** (`/dich-vu/trai-nghiem-so`): trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình, bản sao số. Triển khai theo dự án, phần 3D chuyên sâu làm cùng đối tác.
+1. **Nam Kinh Điểm Đến Số** (`/giai-phap/diem-den-so`): ảnh 360°, tour ảo, website và bản đồ số, thuyết minh đa ngôn ngữ, QR/NFC, mô hình 3D. Dành cho di tích, bảo tàng, làng nghề, khu du lịch, cơ quan quản lý.
+2. **Nam Kinh Kết Nối Du Lịch** (`/giai-phap/ket-noi-du-lich`): sản phẩm cốt lõi, phần mềm thuê bao. Có giao diện cho du khách và giao diện quản trị cho nhà cung cấp. Ưu tiên tích hợp với phần mềm đặt phòng/POS sẵn có.
+3. **Trải nghiệm du lịch thông minh** (`/giai-phap/trai-nghiem-so`): trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình, bản sao số. Triển khai theo dự án, phần 3D chuyên sâu làm cùng đối tác.
 
 Hai sản phẩm còn lại chỉ xuất hiện trong phần hệ sinh thái: **Kể Miền Di Sản** (cộng đồng) và **Dữ liệu du lịch & kinh tế đêm** (định hướng dài hạn).
 

@@ -12,4 +12,11 @@ export default defineConfig({
     }),
   ],
   prefetch: { prefetchAll: true },
+  // Đường dẫn cũ /dich-vu đã đổi thành /giai-phap: chuyển hướng để liên kết cũ không bị lỗi 404
+  redirects: {
+    '/dich-vu': '/giai-phap',
+    '/dich-vu/[slug]': '/giai-phap/[slug]',
+    '/en/dich-vu': '/en/giai-phap',
+    '/en/dich-vu/[slug]': '/en/giai-phap/[slug]',
+  },
 });

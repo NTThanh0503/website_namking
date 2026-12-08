@@ -66,7 +66,7 @@ const t = {
       ))}
     </ul>
     <div class="container eco-foot">
-      <a class="link" href={L('/dich-vu#khach-hang')}>{t.eco.more} <Icon name="arrow" size={18} /></a>
+      <a class="link" href={L('/giai-phap#khach-hang')}>{t.eco.more} <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 
@@ -78,7 +78,7 @@ const t = {
           <p class="eyebrow">{t.svc.label}</p>
           <h2 id="h-svc">{t.svc.title}</h2>
         </div>
-        <a class="link" href={L('/dich-vu')}>{t.svc.more} <Icon name="arrow" size={18} /></a>
+        <a class="link" href={L('/giai-phap')}>{t.svc.more} <Icon name="arrow" size={18} /></a>
       </div>
       <div class="svc-tabs" data-tabs style="--active:0">
         <div class="svc-tablist" role="tablist" aria-label={t.svc.list}>
@@ -95,7 +95,7 @@ const t = {
               <ul>
                 {s.features.map((f) => <li><Icon name="check" size={18} /> {f.title}</li>)}
               </ul>
-              <a class="btn" href={L(`/dich-vu/${s.slug}`)}>{t.svc.go} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
+              <a class="btn" href={L(`/giai-phap/${s.slug}`)}>{t.svc.go} <Icon name="arrow" size={18} /><span class="sr-only">: {s.name}</span></a>
             </div>
           </div>
         ))}
@@ -129,7 +129,7 @@ const t = {
             <p class="eyebrow">{t.model.label}</p>
             <h2 id="h-model">{t.model.title}</h2>
           </div>
-          <a class="link" href={L('/dich-vu#van-hanh')}>{t.model.more} <Icon name="arrow" size={18} /></a>
+          <a class="link" href={L('/giai-phap#van-hanh')}>{t.model.more} <Icon name="arrow" size={18} /></a>
         </div>
         <div class="model-tabs" data-tabs style="--active:0">
           <div class="model-tablist" role="tablist" aria-label={t.model.list} aria-orientation="vertical">

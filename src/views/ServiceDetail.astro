@@ -4,13 +4,14 @@ import PageHero from '../components/PageHero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
 import { getLang, localizePath } from '../i18n';
 import { getData, type Service } from '../data';
 
 interface Props { slug: Service['slug'] }
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, projects } = getData(lang);
+const { services, projects, caseStudies } = getData(lang);
 const s = services.find((x) => x.slug === Astro.props.slug)!;
 const related = projects.filter((p) => p.category === s.slug).slice(0, 3);
 const others = services.filter((x) => x.slug !== s.slug);
@@ -22,6 +23,9 @@ const t = {
     what: 'Chúng tôi làm gì',
     get: 'Bạn nhận được gì',
     forWho: 'Phù hợp với',
+    delivered: 'Dự án đã triển khai',
+    visit: 'Xem website dự án',
+    newTab: '(mở tab mới)',
     related: 'Mô hình triển khai mẫu',
     others: 'Giải pháp khác',
   },
@@ -31,13 +35,16 @@ const t = {
     what: 'What we do',
     get: 'What you get',
     forWho: 'Ideal for',
+    delivered: 'Delivered projects',
+    visit: 'Visit the project site',
+    newTab: '(opens in a new tab)',
     related: 'Pilot deployment models',
     others: 'Other solutions',
   },
 }[lang];
 ---
 <BaseLayout title={s.title} description={s.short}>
-  <PageHero title={s.title} lead={s.intro} crumbs={[{ label: t.services, href: L('/dich-vu') }, { label: s.name }]} photo={s.slug}>
+  <PageHero title={s.title} lead={s.intro} crumbs={[{ label: t.services, href: L('/giai-phap') }, { label: s.name }]} photo={s.slug}>
     <div class="hero-cta">
       <a class="btn btn--primary" href={L('/lien-he')}>{t.quote}</a>
     </div>
@@ -71,6 +78,25 @@ const t = {
     </div>
   </section>
 
+  {s.proof && (
+    <section class="section" id="da-trien-khai">
+      <div class="container">
+        <div class="section-head" data-reveal><h2>{t.delivered}</h2></div>
+        <div class="cases">
+          {caseStudies.map((c, i) => (
+            <article class="case" data-reveal style={`--d:${i * 90}ms`}>
+              <div class="case-img"><Photo src={c.image} alt={c.imageAlt} sizes="(min-width: 760px) 45vw, 100vw" /></div>
+              <p class="case-loc"><Icon name="pin" size={15} /> {c.location} · {c.status}</p>
+              <h3>{c.name}</h3>
+              <p class="case-stats">{c.stats.map((x) => <span><strong>{x.value}</strong> {x.label}</span>)}</p>
+              <a class="link" href={c.url} target="_blank" rel="noopener">{t.visit} <span class="sr-only">{t.newTab}</span><Icon name="arrow" size={15} /></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
   {related.length > 0 && (
     <section class="section">
       <div class="container">
@@ -87,7 +113,7 @@ const t = {
       <div class="section-head" data-reveal><h2>{t.others}</h2></div>
       <div class="others">
         {others.map((o) => (
-          <a href={L(`/dich-vu/${o.slug}`)} class:list={['other', `tone-${o.tone}`]} data-reveal>
+          <a href={L(`/giai-phap/${o.slug}`)} class:list={['other', `tone-${o.tone}`]} data-reveal>
             <span class="f-icon"><Icon name={o.icon} size={24} /></span>
             <span><strong>{o.title}</strong><small>{o.short}</small></span>
           </a>
@@ -113,6 +139,15 @@ const t = {
   .ticks { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .6rem; }
   .ticks li { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; }
   .ticks :global(svg) { flex: none; margin-top: .2rem; color: var(--tone, var(--accent)); }
+  .cases { display: grid; gap: 2rem 1.6rem; }
+  @media (min-width: 760px) { .cases { grid-template-columns: 1fr 1fr; } }
+  .case-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory); }
+  .case-img :global(.photo) { transition: transform 1s var(--ease-out); }
+  .case:hover .case-img :global(.photo) { transform: scale(1.03); }
+  .case-loc { display: flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .82rem; color: var(--ink-soft); }
+  .case h3 { margin-top: .35rem; font-size: 1.15rem; font-weight: 600; }
+  .case-stats { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .6rem 0 .9rem; font-size: .88rem; color: var(--ink-soft); }
+  .case-stats strong { color: var(--maroon); font-size: 1.05rem; }
   .grid { display: grid; gap: 1.8rem 1.4rem; }
   @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .others { display: grid; gap: 1.2rem; }

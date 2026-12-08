@@ -48,7 +48,7 @@ export const company = {
 export const nav = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Giới thiệu', href: '/gioi-thieu' },
-  { label: 'Giải pháp', href: '/dich-vu' },
+  { label: 'Giải pháp', href: '/giai-phap' },
   { label: 'Dự án', href: '/du-an' },
   { label: 'Tin tức', href: '/tin-tuc' },
   { label: 'Liên hệ', href: '/lien-he' },
@@ -65,9 +65,10 @@ export type Service = {
   features: { title: string; text: string }[];
   outcomes: string[];
   forWho: string[];
+  proof?: string; // dự án thật đã dùng giải pháp này (hiện dưới mô tả, dẫn sang trang Dự án)
 };
 
-// Ba giải pháp thương mại chính (mỗi giải pháp có trang chi tiết /dich-vu/<slug>)
+// Ba giải pháp thương mại chính (mỗi giải pháp có trang chi tiết /giai-phap/<slug>)
 export const services: Service[] = [
   {
     slug: 'diem-den-so',
@@ -91,6 +92,7 @@ export const services: Service[] = [
       'Ban quản lý chủ động cập nhật nội dung và xem báo cáo tương tác',
     ],
     forWho: ['Di tích lịch sử, bảo tàng, nhà cổ', 'Làng nghề, không gian văn hóa, khu du lịch', 'Ban quản lý và cơ quan quản lý du lịch địa phương'],
+    proof: 'Đã triển khai: cổng di sản số xã Bình Minh và xã Đại Xuyên',
   },
   {
     slug: 'ket-noi-du-lich',
@@ -129,7 +131,7 @@ export const services: Service[] = [
       { title: 'Trợ lý AI du lịch', text: 'Trả lời câu hỏi, gợi ý lộ trình theo ngôn ngữ và sở thích.' },
       { title: 'AR/VR & tour 360° nâng cao', text: 'Tái hiện không gian và câu chuyện lịch sử bằng AR/VR.' },
       { title: 'Trò chơi khám phá qua QR/NFC', text: 'Nhiệm vụ, săn điểm, huy hiệu giúp du khách ở lại lâu hơn.' },
-      { title: 'Bản đồ hành trình, mô hình 3D & bản sao số', text: 'Bản đồ hành trình, mô hình 3D và bản sao số của điểm đến.' },
+      { title: 'Bản đồ hành trình, mô hình 3D & bản sao số', text: 'Gợi ý lộ trình tham quan theo thời gian và sở thích; dựng bản sao số của điểm đến để trưng bày, quy hoạch và quảng bá.' },
     ],
     outcomes: [
       'Du khách tương tác nhiều hơn, ở lại lâu hơn',
@@ -149,9 +151,9 @@ export const tiers = [
 
 // Hệ sinh thái năm nhóm sản phẩm (triển khai theo mức độ ưu tiên thương mại)
 export const ecosystem = [
-  { icon: 'scan', name: 'Nam Kinh Điểm Đến Số', text: 'Ảnh 360°, tour ảo, website, bản đồ số, thuyết minh đa ngôn ngữ.', status: 'Triển khai ngay', href: '/dich-vu/diem-den-so' },
-  { icon: 'ticket', name: 'Nam Kinh Kết Nối Du Lịch', text: 'Du khách đặt dịch vụ, chủ điểm đến quản lý đơn và doanh thu.', status: 'Sản phẩm cốt lõi', href: '/dich-vu/ket-noi-du-lich' },
-  { icon: 'spark', name: 'Trải nghiệm du lịch thông minh', text: 'Trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình.', status: 'Theo dự án', href: '/dich-vu/trai-nghiem-so' },
+  { icon: 'scan', name: 'Nam Kinh Điểm Đến Số', text: 'Ảnh 360°, tour ảo, website, bản đồ số, thuyết minh đa ngôn ngữ.', status: 'Triển khai ngay', href: '/giai-phap/diem-den-so' },
+  { icon: 'ticket', name: 'Nam Kinh Kết Nối Du Lịch', text: 'Du khách đặt dịch vụ, chủ điểm đến quản lý đơn và doanh thu.', status: 'Sản phẩm cốt lõi', href: '/giai-phap/ket-noi-du-lich' },
+  { icon: 'spark', name: 'Trải nghiệm du lịch thông minh', text: 'Trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình.', status: 'Theo dự án', href: '/giai-phap/trai-nghiem-so' },
   { icon: 'temple', name: 'Kể Miền Di Sản', text: 'Cộng đồng khám phá di tích, làng nghề, câu chuyện địa phương.', status: 'Cộng đồng', href: '/gioi-thieu#hai-thuong-hieu' },
   { icon: 'map', name: 'Dữ liệu du lịch & kinh tế đêm', text: 'Bản đồ du lịch, kinh tế đêm và báo cáo xu hướng.', status: 'Định hướng dài hạn', href: '/gioi-thieu#chang-duong' },
 ];
@@ -168,9 +170,9 @@ export const audiences = [
 export const differences = {
   chain: ['Giới thiệu điểm đến', 'Trải nghiệm số', 'Đặt dịch vụ', 'Quản trị', 'Phân tích dữ liệu'],
   items: [
-    { vs: 'Khác một công ty làm website', text: 'Không chỉ bàn giao giao diện, mà cung cấp cả hệ thống từ giới thiệu đến dữ liệu.' },
-    { vs: 'Khác một nền tảng đặt dịch vụ', text: 'Trao công nghệ cho chính nhà cung cấp để tự quản lý kinh doanh.' },
-    { vs: 'Khác một công ty số hóa di sản', text: 'Không dừng ở bàn giao, mà đồng hành lâu dài qua nền tảng.' },
+    { vs: 'Khác một công ty làm website', text: 'Công ty làm website thường bàn giao giao diện rồi kết thúc. Chúng tôi cung cấp cả hệ thống: trang giới thiệu, trải nghiệm số, đặt dịch vụ, quản trị và báo cáo, liên kết với nhau, để website thực sự mang về khách và doanh thu.' },
+    { vs: 'Khác một nền tảng đặt dịch vụ', text: 'Nền tảng đặt dịch vụ giữ khách hàng và thu hoa hồng trên từng đơn. Chúng tôi trao công nghệ cho chính chủ điểm đến: tự nhận đặt chỗ trực tiếp, tự quản lý khách hàng và doanh thu, và vẫn dùng được phần mềm đặt phòng, POS đang có.' },
+    { vs: 'Khác một công ty số hóa di sản', text: 'Số hóa di sản thường dừng ở bộ ảnh 360° hay mô hình 3D. Với Bình Minh và Đại Xuyên, chúng tôi làm cả hồ sơ di tích có nguồn, bản đồ số, lễ hội và lịch hội làng, rồi tiếp tục cập nhật trên nền tảng sau bàn giao.' },
   ],
 };
 
@@ -294,16 +296,17 @@ export const faqs = [
 ];
 
 export const values = [
-  { title: 'Chân thực', text: 'Hình ảnh số đúng với trải nghiệm thật.' },
-  { title: 'Đồng hành lâu dài', text: 'Bàn giao xong không phải là hết.' },
-  { title: 'Dữ liệu minh bạch', text: 'Chỉ dùng dữ liệu có căn cứ pháp lý.' },
+  { title: 'Chân thực', text: 'Hình ảnh số đúng với trải nghiệm thật. Mỗi di tích chúng tôi số hóa đều có hồ sơ ghi rõ nguồn, ảnh 360° và flycam chụp tại chỗ, để du khách đến nơi thấy đúng như những gì đã xem.' },
+  { title: 'Đồng hành lâu dài', text: 'Bàn giao xong không phải là hết. Chúng tôi tiếp tục cập nhật nội dung, hỗ trợ vận hành và bổ sung tính năng trên nền tảng, để điểm đến không phải tự xoay xở sau khi dự án kết thúc.' },
+  { title: 'Dữ liệu minh bạch', text: 'Chỉ dùng dữ liệu có căn cứ pháp lý. Dữ liệu của từng điểm đến và du khách được phân quyền riêng, chủ điểm đến biết rõ dữ liệu nào được thu thập và dùng vào việc gì.' },
 ];
 
-// Lộ trình triển khai 2027–2029
+// Lộ trình phát triển 2026–2029
 export const milestones = [
-  { year: 2027, text: 'Hoàn thiện sản phẩm, triển khai điểm mẫu, khởi động Kể Miền Di Sản.' },
-  { year: 2028, text: 'Mở rộng khách hàng phần mềm và kênh đối tác.' },
-  { year: 2029, text: 'Mở rộng mạng lưới điểm đến và sản phẩm dữ liệu.' },
+  { year: 2026, text: 'Ra mắt cổng di sản số xã Bình Minh và xã Đại Xuyên (Hà Nội), số hóa hơn 140 di tích cùng lễ hội, nghề truyền thống của làng. Đây là những điểm mẫu đầu tiên, kiểm chứng mô hình số hóa điểm đến cấp xã.' },
+  { year: 2027, text: 'Hoàn thiện bộ sản phẩm Điểm Đến Số và Kết Nối Du Lịch, nhân rộng mô hình cổng di sản sang các xã, điểm đến khác. Khởi động Kể Miền Di Sản để đưa câu chuyện di tích, làng nghề đến cộng đồng.' },
+  { year: 2028, text: 'Mở rộng khách hàng dùng phần mềm theo thuê bao: khu du lịch, làng nghề, homestay, nhà hàng. Phát triển kênh đối tác với đơn vị lữ hành, chính quyền địa phương và nhà cung cấp dịch vụ.' },
+  { year: 2029, text: 'Mở rộng mạng lưới điểm đến số ra nhiều tỉnh thành. Ra mắt sản phẩm dữ liệu du lịch giúp cơ quan quản lý và doanh nghiệp theo dõi lượng khách, xu hướng và hiệu quả quảng bá.' },
 ];
 
 export const team = [

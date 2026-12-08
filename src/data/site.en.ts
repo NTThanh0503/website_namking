@@ -23,7 +23,7 @@ export const company: typeof vi.company = {
 export const nav: typeof vi.nav = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/gioi-thieu' },
-  { label: 'Solutions', href: '/dich-vu' },
+  { label: 'Solutions', href: '/giai-phap' },
   { label: 'Projects', href: '/du-an' },
   { label: 'News', href: '/tin-tuc' },
   { label: 'Contact', href: '/lien-he' },
@@ -52,6 +52,7 @@ export const services: Service[] = [
       'Managers update content themselves and see engagement reports',
     ],
     forWho: ['Historic sites, museums, heritage houses', 'Craft villages, cultural spaces, tourist areas', 'Site management boards and local tourism authorities'],
+    proof: 'Delivered: digital heritage portals for Binh Minh and Dai Xuyen communes',
   },
   {
     slug: 'ket-noi-du-lich',
@@ -90,7 +91,7 @@ export const services: Service[] = [
       { title: 'AI travel assistant', text: 'Answers questions and suggests routes in each visitor’s language.' },
       { title: 'AR/VR & advanced 360° tours', text: 'Bring spaces and history to life with AR/VR.' },
       { title: 'Discovery games via QR/NFC', text: 'Quests, checkpoints and badges that keep visitors longer.' },
-      { title: 'Journey maps, 3D models & digital twins', text: 'Journey maps, 3D models and digital twins of the destination.' },
+      { title: 'Journey maps, 3D models & digital twins', text: 'Visit routes suggested by time and interests; a digital twin of the destination for exhibitions, planning and promotion.' },
     ],
     outcomes: [
       'Visitors engage more and stay longer',
@@ -108,9 +109,9 @@ export const tiers: typeof vi.tiers = [
 ];
 
 export const ecosystem: typeof vi.ecosystem = [
-  { icon: 'scan', name: 'Nam Kinh Digital Destination', text: '360° imagery, virtual tours, websites, digital maps, multilingual guides.', status: 'Available now', href: '/dich-vu/diem-den-so' },
-  { icon: 'ticket', name: 'Nam Kinh Travel Connect', text: 'Travellers book; owners manage orders and revenue.', status: 'Core product', href: '/dich-vu/ket-noi-du-lich' },
-  { icon: 'spark', name: 'Smart travel experiences', text: 'AI assistants, AR/VR, discovery games, journey maps.', status: 'Project-based', href: '/dich-vu/trai-nghiem-so' },
+  { icon: 'scan', name: 'Nam Kinh Digital Destination', text: '360° imagery, virtual tours, websites, digital maps, multilingual guides.', status: 'Available now', href: '/giai-phap/diem-den-so' },
+  { icon: 'ticket', name: 'Nam Kinh Travel Connect', text: 'Travellers book; owners manage orders and revenue.', status: 'Core product', href: '/giai-phap/ket-noi-du-lich' },
+  { icon: 'spark', name: 'Smart travel experiences', text: 'AI assistants, AR/VR, discovery games, journey maps.', status: 'Project-based', href: '/giai-phap/trai-nghiem-so' },
   { icon: 'temple', name: 'Ke Mien Di San', text: 'A community for heritage sites, craft villages and local stories.', status: 'Community', href: '/gioi-thieu#hai-thuong-hieu' },
   { icon: 'map', name: 'Travel & night-economy data', text: 'Tourism and night-economy maps, trend reports.', status: 'Long-term direction', href: '/gioi-thieu#chang-duong' },
 ];
@@ -125,9 +126,9 @@ export const audiences: typeof vi.audiences = [
 export const differences: typeof vi.differences = {
   chain: ['Showcase', 'Digital experience', 'Booking', 'Management', 'Data analysis'],
   items: [
-    { vs: 'Not just a web agency', text: 'Not just a website handover, but a full system from showcase to data.' },
-    { vs: 'Not just a booking platform', text: 'We give the technology to providers to run their own business.' },
-    { vs: 'Not just a heritage digitizer', text: 'We don’t stop at handover; we stay with you through the platform.' },
+    { vs: 'Not just a web agency', text: 'A web agency usually hands over a design and moves on. We provide the whole system, with showcase, digital experience, booking, management and reporting working together, so the website actually brings in visitors and revenue.' },
+    { vs: 'Not just a booking platform', text: 'Booking platforms keep the customer and take a commission on every order. We put the technology in the owner’s hands: direct bookings, their own customer and revenue data, and it works with the booking software or POS they already use.' },
+    { vs: 'Not just a heritage digitizer', text: 'Heritage digitization often stops at a set of 360° photos or 3D models. For Binh Minh and Dai Xuyen we also built sourced site profiles, digital maps, festival records and village calendars, and keep updating them on the platform after handover.' },
   ],
 };
 
@@ -216,15 +217,16 @@ export const faqs: typeof vi.faqs = [
 ];
 
 export const values: typeof vi.values = [
-  { title: 'Authentic', text: 'The digital image matches the real experience.' },
-  { title: 'In it for the long run', text: 'Handover is not the end.' },
-  { title: 'Transparent data', text: 'We only use data with a legal basis.' },
+  { title: 'Authentic', text: 'The digital image matches the real experience. Every heritage site we digitize has a sourced profile and 360° and drone imagery shot on location, so visitors find exactly what they saw online.' },
+  { title: 'In it for the long run', text: 'Handover is not the end. We keep updating content, supporting operations and adding features on the platform, so destinations are never left on their own once the project is done.' },
+  { title: 'Transparent data', text: 'We only use data with a legal basis. Each destination’s and traveller’s data is access-controlled separately, and owners know exactly what is collected and what it is used for.' },
 ];
 
 export const milestones: typeof vi.milestones = [
-  { year: 2027, text: 'Finish the products, launch pilot sites, start Ke Mien Di San.' },
-  { year: 2028, text: 'Grow software customers and partner channels.' },
-  { year: 2029, text: 'Expand the destination network and data products.' },
+  { year: 2026, text: 'Launched the digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, digitizing more than 140 heritage sites along with village festivals and crafts. These are our first pilot sites, proving the commune-level destination model.' },
+  { year: 2027, text: 'Complete the Digital Destination and Travel Connect product suite and roll the heritage portal model out to more communes and destinations. Launch Ke Mien Di San to bring the stories of heritage sites and craft villages to the community.' },
+  { year: 2028, text: 'Grow subscription software customers: tourist areas, craft villages, homestays and restaurants. Build partner channels with tour operators, local authorities and service providers.' },
+  { year: 2029, text: 'Extend the digital destination network across more provinces. Launch travel data products that help authorities and businesses track visitor numbers, trends and marketing performance.' },
 ];
 
 export const team: typeof vi.team = [
