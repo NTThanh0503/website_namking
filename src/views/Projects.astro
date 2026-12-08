@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import CaseStudies from '../components/CaseStudies.astro';
 import Testimonials from '../components/Testimonials.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { getLang } from '../i18n';
@@ -9,17 +10,29 @@ const lang = getLang(Astro.url);
 const t = {
   vi: {
     title: 'Dự án',
-    desc: 'Mô hình triển khai mẫu của Nam Kinh Digital cho di tích, bảo tàng, làng nghề, khu du lịch và cơ sở lưu trú.',
-    hero: 'Mô hình triển khai mẫu',
-    lead: 'Các mô hình minh họa cách giải pháp được áp dụng cho từng loại điểm đến trong giai đoạn triển khai điểm mẫu. Dự án thực tế sẽ được cập nhật ngay khi bàn giao. Chọn giải pháp để xem mô hình phù hợp.',
+    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, cùng các mô hình mẫu cho di tích, bảo tàng, làng nghề, khu du lịch và cơ sở lưu trú.',
+    hero: 'Dự án',
+    lead: 'Cổng di sản số cấp xã đã triển khai tại Hà Nội, và các mô hình mẫu cho thấy giải pháp áp dụng cho từng loại điểm đến.',
+    casesLabel: 'Đã triển khai',
+    casesTitle: 'Cổng di sản số cấp xã',
+    casesLead: 'Mỗi xã một website riêng: danh mục di tích có nguồn, bản đồ số, tour 360° và đời sống văn hóa của làng, để người dân và du khách cùng khám phá.',
+    modelsLabel: 'Mô hình mẫu',
+    modelsTitle: 'Giải pháp cho từng loại điểm đến',
+    modelsLead: 'Mô hình minh họa, chưa phải dự án đã bàn giao. Chọn giải pháp để xem mô hình phù hợp.',
     quotes: 'Thông điệp của chúng tôi',
     cta: 'Điểm đến của bạn có thể là điểm mẫu tiếp theo',
   },
   en: {
     title: 'Projects',
-    desc: 'Nam Kinh Digital pilot deployment models for heritage sites, museums, craft villages, tourist areas and accommodation.',
-    hero: 'Pilot deployment models',
-    lead: 'Illustrative models of how our solutions apply to each kind of destination during the pilot phase. Real projects will be added as they are delivered. Pick a solution to see the relevant models.',
+    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, plus pilot models for heritage sites, museums, craft villages, tourist areas and accommodation.',
+    hero: 'Projects',
+    lead: 'Commune-level digital heritage portals delivered in Hanoi, and pilot models showing how our solutions fit each kind of destination.',
+    casesLabel: 'Delivered',
+    casesTitle: 'Commune digital heritage portals',
+    casesLead: 'A dedicated website for each commune: a sourced heritage register, a digital map, 360° tours and village culture, for residents and visitors alike.',
+    modelsLabel: 'Pilot models',
+    modelsTitle: 'Solutions for every kind of destination',
+    modelsLead: 'Illustrative models, not delivered projects. Pick a solution to see the relevant models.',
     quotes: 'Our message',
     cta: 'Your destination could be our next pilot',
   },
@@ -32,8 +45,25 @@ const t = {
     crumbs={[{ label: t.title }]}
     photo="projEco"
   />
-  <section class="section">
-    <div class="container"><ProjectGrid /></div>
+  <section class="section" id="da-trien-khai" aria-labelledby="h-cases">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.casesLabel}</p>
+        <h2 id="h-cases">{t.casesTitle}</h2>
+        <p class="lead">{t.casesLead}</p>
+      </div>
+      <CaseStudies />
+    </div>
+  </section>
+  <section class="section section--tint" id="mo-hinh-mau" aria-labelledby="h-models">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.modelsLabel}</p>
+        <h2 id="h-models">{t.modelsTitle}</h2>
+        <p class="lead">{t.modelsLead}</p>
+      </div>
+      <ProjectGrid />
+    </div>
   </section>
   <section class="section quotes">
     <div class="container" data-reveal>

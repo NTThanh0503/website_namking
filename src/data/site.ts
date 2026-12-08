@@ -202,7 +202,71 @@ export type Project = {
   image?: string; // ảnh: khai báo trong src/data/photos.ts hoặc đường dẫn '/images/du-an/...'
 };
 
-// MÔ HÌNH TRIỂN KHAI MẪU – thay bằng dự án thật khi có điểm mẫu đầu tiên
+// DỰ ÁN ĐÃ TRIỂN KHAI – cổng di sản số cấp xã (số liệu lấy từ chính website của từng dự án)
+export type CaseStudy = {
+  slug: string;
+  name: string;
+  tagline: string;
+  location: string;
+  status: string;
+  live: boolean; // true: đang hoạt động; false: đang hoàn thiện
+  url: string;
+  summary: string;
+  stats: { value: string; label: string }[];
+  features: string[];
+  highlights: string;
+  image: string;
+  imageAlt: string;
+  image2: string;
+  image2Alt: string;
+};
+
+export const caseStudies: CaseStudy[] = [
+  {
+    slug: 'binh-minh',
+    name: 'Miền di sản Bình Minh',
+    tagline: 'Cổng di sản số xã Bình Minh',
+    location: 'Xã Bình Minh, Hà Nội',
+    status: 'Đang hoạt động',
+    live: true,
+    url: 'https://disanbinhminh.com/',
+    summary: 'Số hóa toàn bộ danh mục di tích của xã: hồ sơ từng di tích có nguồn, bản đồ số với ranh giới xã, tour 360° và tư liệu di sản phi vật thể như hội Bình Đà, nghề làm tương Cự Đà.',
+    stats: [
+      { value: '72', label: 'di tích trong danh mục' },
+      { value: '14', label: 'di tích quốc gia' },
+      { value: '5', label: 'tour 360°' },
+    ],
+    features: ['Hồ sơ di tích', 'Bản đồ số', 'Tour 360°', 'Ảnh flycam', 'Lễ hội & nghề truyền thống', 'Cẩm nang'],
+    highlights: 'Tour 360°: Đình Nội, Đình Ngoại, Đền Vĩ, Chùa Khê Tang, Miếu Thượng Thanh',
+    image: '/images/du-an/binh-minh-dinh-noi.webp',
+    imageAlt: 'Đình Nội và ao sen nhìn từ trên cao, giữa những mái nhà làng Bình Đà',
+    image2: '/images/du-an/binh-minh-den-vi.webp',
+    image2Alt: 'Tòa Tiền tế Đền Vĩ nhìn từ sân đền',
+  },
+  {
+    slug: 'dai-xuyen',
+    name: 'Không gian di sản Đại Xuyên',
+    tagline: 'Cổng di sản số xã Đại Xuyên',
+    location: 'Xã Đại Xuyên, Hà Nội',
+    status: 'Đang hoàn thiện',
+    live: false,
+    url: 'https://dai-xuyen-di-san-dev.vercel.app/',
+    summary: 'Không gian di sản của xã bên sông Hồng, hình thành từ bảy miền làng: danh mục 74 di tích, bản đồ, hồ sơ chuyên sâu, tour 360°, hát trống quân Phúc Lâm, lịch hội làng và hành trình du lịch văn hóa tâm linh.',
+    stats: [
+      { value: '74', label: 'di tích trong danh mục' },
+      { value: '14', label: 'di tích quốc gia' },
+      { value: '7', label: 'miền làng' },
+    ],
+    features: ['Hồ sơ di tích', 'Bản đồ số', 'Tour 360°', 'Lịch hội làng', 'Hát trống quân', 'Hành trình trải nghiệm'],
+    highlights: 'Điểm nhấn: Đình Cổ Chế, Đình Kim Quy, chùa Viên Quang, chùa Viên Minh',
+    image: '/images/du-an/dai-xuyen-dinh-co-che.webp',
+    imageAlt: 'Toàn cảnh Đình Cổ Chế bên hồ, mái ngói đỏ giữa làng và đồng ruộng, nhìn từ trên cao',
+    image2: '/images/du-an/dai-xuyen-dinh-kim-quy.webp',
+    image2Alt: 'Mặt chính Đình Kim Quy mái ngói, hai đèn đá trước thềm, lúc hoàng hôn',
+  },
+];
+
+// MÔ HÌNH TRIỂN KHAI MẪU – minh họa cách giải pháp áp dụng cho từng loại điểm đến
 export const projects: Project[] = [
   { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'diem-den-so', year: 2027, summary: 'Tour 360°, bản đồ số và thuyết minh đa ngôn ngữ qua mã QR.', result: 'Mục tiêu: khám phá bằng ngôn ngữ của mình', image: photos.projHeritage.src },
   { slug: 'lang-nghe-dat-lich', title: 'Đặt lịch trải nghiệm làng nghề', client: 'Mô hình mẫu – Xưởng gốm làng nghề', location: 'Bát Tràng', category: 'ket-noi-du-lich', year: 2027, summary: 'Đặt lịch làm gốm theo khung giờ, chủ xưởng xác nhận trên điện thoại.', result: 'Mục tiêu: bán trải nghiệm trực tuyến mỗi ngày', image: photos.projCraft.src },

@@ -145,6 +145,51 @@ export const process: typeof vi.process = [
   { title: 'Manage & report', text: 'Owners confirm, serve and track revenue.' },
 ];
 
+export const caseStudies: typeof vi.caseStudies = [
+  {
+    slug: 'binh-minh',
+    name: 'Binh Minh Heritage',
+    tagline: 'Digital heritage portal for Binh Minh commune',
+    location: 'Binh Minh commune, Hanoi',
+    status: 'Live',
+    live: true,
+    url: 'https://disanbinhminh.com/',
+    summary: 'The commune’s full heritage register, digitized: a sourced profile for every site, a digital map with the commune boundary, 360° tours, and records of intangible heritage such as the Binh Da festival and Cu Da soy-sauce making.',
+    stats: [
+      { value: '72', label: 'listed heritage sites' },
+      { value: '14', label: 'national-level sites' },
+      { value: '5', label: '360° tours' },
+    ],
+    features: ['Site profiles', 'Digital map', '360° tours', 'Drone footage', 'Festivals & crafts', 'Visitor guide'],
+    highlights: '360° tours: Dinh Noi, Dinh Ngoai, Vi Temple, Khe Tang Pagoda, Thuong Thanh Shrine',
+    image: '/images/du-an/binh-minh-dinh-noi.webp',
+    imageAlt: 'Dinh Noi communal house and its lotus pond from above, among the roofs of Binh Da village',
+    image2: '/images/du-an/binh-minh-den-vi.webp',
+    image2Alt: 'The front hall of Vi Temple seen from the courtyard',
+  },
+  {
+    slug: 'dai-xuyen',
+    name: 'Dai Xuyen Heritage Space',
+    tagline: 'Digital heritage portal for Dai Xuyen commune',
+    location: 'Dai Xuyen commune, Hanoi',
+    status: 'In final build',
+    live: false,
+    url: 'https://dai-xuyen-di-san-dev.vercel.app/',
+    summary: 'The heritage of a Red River commune formed from seven villages: a register of 74 sites, a map, in-depth profiles, 360° tours, Phuc Lam trong quan singing, a village festival calendar and a cultural-spiritual day trip.',
+    stats: [
+      { value: '74', label: 'listed heritage sites' },
+      { value: '14', label: 'national-level sites' },
+      { value: '7', label: 'villages' },
+    ],
+    features: ['Site profiles', 'Digital map', '360° tours', 'Festival calendar', 'Trong quan singing', 'Visitor journeys'],
+    highlights: 'Highlights: Co Che and Kim Quy communal houses, Vien Quang and Vien Minh pagodas',
+    image: '/images/du-an/dai-xuyen-dinh-co-che.webp',
+    imageAlt: 'Co Che communal house beside its lake, red tile roofs among the village and fields, from above',
+    image2: '/images/du-an/dai-xuyen-dinh-kim-quy.webp',
+    image2Alt: 'The front of Kim Quy communal house with two stone lanterns, at sunset',
+  },
+];
+
 export const projects: Project[] = [
   { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'diem-den-so', year: 2027, summary: 'A 360° tour, digital map and multilingual QR guides.', result: 'Goal: explore in your own language', image: photos.projHeritage.src },
   { slug: 'lang-nghe-dat-lich', title: 'Craft village experience booking', client: 'Pilot model – Pottery workshop', location: 'Bat Trang', category: 'ket-noi-du-lich', year: 2027, summary: 'Book pottery sessions by time slot; the owner confirms by phone.', result: 'Goal: sell experiences online every day', image: photos.projCraft.src },
