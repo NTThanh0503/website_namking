@@ -161,6 +161,11 @@ const t = {
 </BaseLayout>
 
 <style>
+  /* Khoảng cách giữa các phần lớn + đường kẻ mảnh ngăn cách (theo bề rộng nội dung) */
+  .svc-sec, .about-sec, .model-sec { margin-top: clamp(4rem, 10vw, 5rem); }
+  .svc-sec::before, .about-sec::before { content: ''; position: absolute; top: 0; left: max(var(--gutter), (100% - var(--container)) / 2); right: max(var(--gutter), (100% - var(--container)) / 2); height: 1px; background: var(--line); }
+  @media (min-width: 960px) { .svc-sec, .about-sec, .model-sec { margin-top: clamp(3.5rem, 11vh, 7rem); } }
+
   /* Tiêu đề các phần: chữ mảnh, lớn, thoáng */
   h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.1rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; }
   .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 3rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
@@ -168,7 +173,7 @@ const t = {
   .head-row > .link { margin-bottom: .4rem; }
 
   /* ===== Hệ sinh thái ===== */
-  .eco-sec { padding-top: clamp(4.5rem, 9vw, 8rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+  .eco-sec { padding-top: clamp(5.5rem, 12vw, 8rem); padding-bottom: 0; }
   .eco-intro { display: grid; justify-items: center; gap: .9rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); text-align: center; }
   .eco-intro .eyebrow { margin: 0; }
   .eco-intro h2 { max-width: 24ch; }
@@ -199,7 +204,8 @@ const t = {
   .eco-foot { display: flex; justify-content: center; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
 
   /* ===== Giải pháp: thẻ chọn ===== */
-  .svc-sec { padding-block: clamp(4rem, 8vw, 7rem); }
+  /* Nối sát dưới liên kết "Dành cho ai" của phần trên: khoảng trống trên gọn hơn */
+  .svc-sec { padding-top: clamp(2.75rem, 5vw, 4rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
   .svc-tablist { display: flex; gap: clamp(1.25rem, 3vw, 2.5rem); overflow-x: auto; scrollbar-width: none; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); border-bottom: 1px solid var(--line); }
   .svc-tablist::-webkit-scrollbar { display: none; }
   .svc-tablist button { position: relative; flex: none; padding: 0 0 .9rem; border: 0; background: none; font-family: var(--font-mono); font-size: .76rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; transition: color .25s; }
@@ -233,7 +239,7 @@ const t = {
   .about-art { display: grid; place-items: center; }
   @media (max-width: 959px) { .about-art { max-width: 640px; width: 100%; margin-inline: auto; } }
   @media (min-width: 960px) {
-    .about-sec { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); border-top: 1px solid var(--line); }
+    .about-sec { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); }
     .about-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(3rem, 6vw, 6rem); }
     .about-art { margin-right: calc(var(--gutter) - (100vw - var(--sbw, 0px) - min(100vw - var(--sbw, 0px) - 2 * var(--gutter), var(--container))) / 2); }
   }
@@ -273,5 +279,40 @@ const t = {
     .layer { --on: clamp(0, var(--active) - var(--i) + 1, 1); --now: clamp(0, 1 - (var(--active) - var(--i)), 1); position: relative; display: grid; place-items: center; width: calc(100% - var(--i) * 19%); height: 64px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono); font-size: .64rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: hsl(0 0% calc(42% + var(--on) * 58%)); transition: color .4s; }
     .layer::before { content: ''; position: absolute; inset: 0; background: var(--maroon); opacity: calc(var(--on) * (.42 + .58 * var(--now))); transition: opacity .5s var(--ease-out); }
     .layer span { position: relative; padding-inline: .75rem; text-align: center; }
+  }
+
+  /* ===== Máy tính: mỗi phần vừa đúng một khung hình (chiều cao màn hình trừ thanh menu) ===== */
+  @media (min-width: 960px) and (min-height: 600px) {
+    .eco-sec, .svc-sec, .about-sec, .model-sec { --frame: calc(100svh - var(--header-h) - 1px); min-height: var(--frame); scroll-margin-top: var(--header-h); }
+    h2 { font-size: clamp(1.8rem, .9rem + 1.3vw + 1.5vh, 3rem); }
+    .head-row { margin-bottom: clamp(1.25rem, 3.5vh, 2.5rem); }
+
+    /* Hệ sinh thái: câu mở đầu + dải ảnh co giãn lấp phần còn lại */
+    .eco-sec { display: flex; flex-direction: column; height: var(--frame); margin-top: clamp(2.5rem, 7vh, 5rem); padding-top: clamp(2rem, 6vh, 4.5rem); padding-bottom: clamp(1.25rem, 3vh, 2rem); }
+    .eco-intro { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+    .eco-strip { flex: 1 1 auto; min-height: 280px; }
+    .eco-panel { height: 100%; }
+    .eco-foot { margin-top: clamp(1rem, 2.5vh, 1.75rem); }
+
+    /* Giải pháp: ảnh cao theo màn hình, danh sách tính năng gọn */
+    .svc-sec { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(2.75rem, 7vh, 4.5rem) clamp(2rem, 5vh, 4rem); }
+    .svc-tablist { margin-bottom: clamp(1rem, 3vh, 2rem); }
+    .svc-media { aspect-ratio: auto; height: clamp(260px, calc(var(--frame) - 21.5rem), 540px); }
+    .svc-copy { gap: clamp(.5rem, 1.4vh, .9rem); }
+    .svc-copy ul { gap: clamp(.3rem, .9vh, .55rem); margin-block: 0 clamp(.25rem, 1vh, .75rem); }
+    .svc-copy li { padding-bottom: clamp(.3rem, .9vh, .55rem); }
+
+    /* Về chúng tôi */
+    .about-sec { padding-block: clamp(2rem, 6vh, 4.5rem); }
+    .about-stats { padding-top: clamp(1.75rem, 6vh, 5rem); }
+    .about-art :global(.gate) { max-height: calc(var(--frame) - clamp(4rem, 12vh, 9rem)); }
+
+    /* Mô hình: dải chữ thấp lại, phần nội dung lấp phần còn lại */
+    .model-sec { display: flex; flex-direction: column; }
+    .word-band { flex: none; height: clamp(130px, 22vh, 250px); }
+    .word { font-size: clamp(5rem, min(24vw, 30vh), 24rem); }
+    .model-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(1.75rem, 5vh, 4rem); }
+    .model-panel { gap: clamp(.5rem, 1.2vh, .8rem); }
+    .model-label { margin-top: clamp(.25rem, 1vh, .9rem); }
   }
 </style>
