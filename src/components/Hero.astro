@@ -14,12 +14,12 @@ const t = {
   vi: {
     title: 'Nền tảng số hóa và kết nối kinh doanh du lịch',
     lead: 'Du khách khám phá và đặt trải nghiệm, chủ điểm đến quản lý kinh doanh, tất cả trên một nền tảng.',
-    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', label: 'Giới thiệu Nam Kinh Digital', scroll: 'Cuộn',
+    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', label: 'Giới thiệu Nam Kinh Digital',
   },
   en: {
     title: 'A platform to digitize and connect travel businesses',
     lead: 'Travellers discover and book experiences, owners run their business, all on one platform.',
-    cta: 'Get free advice', more: 'See our solutions', label: 'About Nam Kinh Digital', scroll: 'Scroll',
+    cta: 'Get free advice', more: 'See our solutions', label: 'About Nam Kinh Digital',
   },
 }[lang];
 ---
@@ -40,8 +40,6 @@ const t = {
       </div>
     </div>
   </div>
-
-  <a class="hs-scroll hs-in" style="--d: 4" href="#he-sinh-thai">{t.scroll}<span aria-hidden="true"></span></a>
 </section>
 
 
@@ -65,16 +63,6 @@ const t = {
   .cta-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
   .hs .btn--ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
   .hs .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
-
-  /* Gợi ý cuộn xuống (giữa mép dưới) */
-  .hs-scroll { position: absolute; left: 50%; bottom: clamp(1rem, 3vh, 1.75rem); display: none; justify-items: center; gap: .55rem; translate: -50% 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .85); text-decoration: none; }
-  .hs-scroll span { position: relative; width: 1px; height: 42px; overflow: hidden; background: rgba(255, 255, 255, .3); }
-  .hs-scroll span::after { content: ''; position: absolute; inset: 0; background: #fff; transform: translateY(-100%); }
-  @media (min-width: 900px) { .hs-scroll { display: grid; } }
-  @media (prefers-reduced-motion: no-preference) {
-    .hs-scroll span::after { animation: hs-drop 2.2s var(--ease-out) infinite; }
-    @keyframes hs-drop { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
-  }
 
   /* Hiệu ứng khi tải trang (một lần): ảnh thu về khung, chữ hiện dần lên */
   @media (prefers-reduced-motion: no-preference) {
