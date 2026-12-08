@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Đổi "site" thành tên miền thật của công ty khi deploy (dùng cho sitemap & SEO)
+// Địa chỉ website (dùng cho sitemap & SEO). Khi có tên miền thật: đổi ở đây và trong public/robots.txt
 export default defineConfig({
-  site: 'https://www.example.com',
+  site: 'https://website-namking.vercel.app',
   integrations: [
     sitemap({
       // Sinh thẻ hreflang cho bản tiếng Việt (/) và tiếng Anh (/en)
