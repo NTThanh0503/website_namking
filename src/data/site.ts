@@ -23,9 +23,9 @@ export const company = {
   tagline: 'Đánh thức giá trị di sản bằng công nghệ',
   description:
     'Nam Kinh Digital – thương hiệu công nghệ của NAM KINH GROUP – phát triển giải pháp số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
-  phone: '0900 000 000',
-  phoneHref: 'tel:+84900000000',
-  hotline: '1900 0000',
+  phone: '0946 142 888',
+  phoneHref: 'tel:+84946142888',
+  hotline: '0946 142 888',
   email: 'lienhe@example.com',
   address: '158 Chùa Láng, Quận Ba Đình, TP. Hà Nội',
   hours: 'Thứ 2 – Thứ 7, 8:30 – 17:30',
