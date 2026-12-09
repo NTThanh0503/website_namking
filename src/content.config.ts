@@ -9,7 +9,8 @@ const schema = z.object({
   title: z.string(),
   description: z.string(),
   date: z.coerce.date(),
-  category: z.enum(['diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-so']),
+  // Tạm dùng nhóm giải pháp làm chuyên mục (sẽ thay bằng chuyên mục tin tức riêng)
+  category: z.enum(['so-hoa-di-san', 'co-so-du-lieu', 'trai-nghiem-360-3d', 'ban-sao-so', 'tri-tue-nhan-tao', 'noi-dung-van-hoa', 'du-lich-di-san']),
   author: z.string().default('Ban biên tập'),
   image: z.string().optional(),
 });

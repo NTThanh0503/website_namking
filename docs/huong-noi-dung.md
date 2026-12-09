@@ -1,57 +1,64 @@
 # Hướng nội dung website NAM KINH GROUP
 
-Viết theo tài liệu *Chiến lược thương hiệu và hệ sinh thái sản phẩm Nam Kinh Digital, giai đoạn 2027–2029*.
+Viết theo tài liệu *Kế hoạch định hướng thương hiệu – sản phẩm – truyền thông Nam Kinh Digital, giai đoạn 2027* (thay cho tài liệu chiến lược 2027–2029 trước đây).
 
 ## 1. Định vị
 
 - **Website thuộc**: NAM KINH GROUP. Thương hiệu công nghệ đứng tên giải pháp là **Nam Kinh Digital**.
-- **Định vị**: Nền tảng Số hóa & Kết nối Kinh doanh Du lịch.
-- **Khẩu hiệu**: Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị.
-- **Đọc giả chính**: chủ điểm đến, doanh nghiệp du lịch, cơ quan quản lý, đối tác (B2B). Du khách là người dùng cuối, không phải người trả phí.
-- **Thương hiệu cộng đồng**: Kể Miền Di Sản – "Đánh thức di sản bằng công nghệ", do Nam Kinh Digital phát triển và vận hành. Website doanh nghiệp chỉ giới thiệu, Kể Miền Di Sản có website và Facebook riêng.
+- **Định vị**: Nền tảng công nghệ phát triển giá trị di sản.
+- **Thông điệp**: Đánh thức giá trị di sản bằng công nghệ.
+- **Chuỗi giá trị**: Thu thập và số hóa → Chuẩn hóa, quản lý dữ liệu → Trải nghiệm và trí tuệ nhân tạo → Sáng tạo sản phẩm → Phát huy giá trị văn hóa và du lịch.
+- **Đối tượng** (ngôn ngữ hướng đến tổ chức; trải nghiệm của du khách dùng để minh họa hiệu quả):
+  1. Cơ quan quản lý; xã, phường; ban quản lý di tích; bảo tàng
+  2. Khu du lịch, làng cổ, điểm đến, doanh nghiệp du lịch
+  3. Làng nghề, hợp tác xã, đơn vị văn hóa
+  4. Du khách, học sinh, cộng đồng
 
-## 2. Thông điệp cốt lõi
+## 2. Bảy nhóm giải pháp (dữ liệu: `services` trong `src/data/site.ts`)
 
-Nam Kinh Digital không chỉ làm website hay số hóa rồi bàn giao. Đây là **một hệ thống tích hợp**:
+| # | Nhóm | Đường dẫn |
+|---|---|---|
+| 1 | Số hóa di sản | `/giai-phap/so-hoa-di-san` |
+| 2 | Cơ sở dữ liệu và quản trị dữ liệu di sản | `/giai-phap/co-so-du-lieu` |
+| 3 | Trải nghiệm thực tế ảo 360° và mô hình 3D | `/giai-phap/trai-nghiem-360-3d` |
+| 4 | Bản sao số công trình và hiện vật | `/giai-phap/ban-sao-so` |
+| 5 | Tích hợp trí tuệ nhân tạo | `/giai-phap/tri-tue-nhan-tao` |
+| 6 | Sáng tạo nội dung và sản phẩm văn hóa | `/giai-phap/noi-dung-van-hoa` |
+| 7 | Phát triển du lịch và kinh tế di sản | `/giai-phap/du-lich-di-san` |
 
-> Giới thiệu điểm đến → Trải nghiệm số → Đặt dịch vụ → Quản trị → Phân tích dữ liệu
+Mỗi trang giải pháp trả lời đủ bảy câu: vấn đề (`problem`), cách vận hành (`how`), chức năng (`features`), ai sử dụng (`forWho`) và đầu ra (`outputs`), hình ảnh/demo (`demo`), phạm vi và giới hạn (`limits`), tình trạng triển khai (`status`).
 
-Mô hình **ba tầng**: Số hóa → Kết nối thương mại → Dữ liệu & hệ sinh thái.
+**Tình trạng** chỉ dùng bốn mức: `live` Đã triển khai · `pilot` Bản thử nghiệm · `dev` Đang phát triển · `custom` Theo yêu cầu. Ghi cho cả nhóm và từng chức năng; bộ phận Công nghệ/Sản phẩm xác nhận trước khi đổi.
+
+Đường dẫn ba giải pháp cũ (`diem-den-so`, `ket-noi-du-lich`, `trai-nghiem-so`) được chuyển hướng sang nhóm gần nhất trong `astro.config.mjs`.
 
 ## 3. Cấu trúc trang
 
 | Trang | Nội dung chính |
 |---|---|
-| Trang chủ | Khẩu hiệu · 3 giải pháp chính · 3 tầng giá trị + quy trình vận hành · hệ sinh thái 5 sản phẩm · 4 nhóm khách hàng + du khách · điểm khác biệt · mô hình triển khai mẫu · thông điệp cho từng nhóm · tin tức · hỏi đáp |
-| Giới thiệu | Chúng tôi là ai · tầm nhìn, sứ mệnh · hai thương hiệu · giá trị cốt lõi · lộ trình 2027–2029 · đội ngũ |
-| Giải pháp | Điểm Đến Số · Kết Nối Du Lịch · Trải nghiệm thông minh · hệ sinh thái · quy trình |
-| Dự án | Mô hình triển khai mẫu, ghi rõ là minh họa, thay dần bằng dự án thật |
-| Tin tức | Số hóa điểm đến, kinh doanh du lịch trực tuyến, cộng đồng Kể Miền Di Sản |
+| Trang chủ | Ảnh di tích thật + thông điệp · giới thiệu ngắn và con số · hệ thẻ 7 giải pháp · chuỗi giá trị 5 bước · dự án nổi bật |
+| Giới thiệu | Chúng tôi là ai · tầm nhìn, sứ mệnh · khác biệt · hai thương hiệu · giá trị cốt lõi · lộ trình · đội ngũ |
+| Giải pháp | Cách đọc tình trạng · 7 thẻ giải pháp · phân biệt 360°/3D/bản sao số · chuỗi giá trị · khách hàng |
+| Dự án | Cổng di sản số Bình Minh, Đại Xuyên · mô hình mẫu (ghi rõ là minh họa) |
+| Tin tức | Bài viết (chuyên mục tạm dùng nhóm giải pháp) |
 
-## 4. Ba giải pháp thương mại (trang chi tiết)
+## 4. Nguyên tắc viết
 
-1. **Nam Kinh Điểm Đến Số** (`/giai-phap/diem-den-so`): ảnh 360°, tour ảo, website và bản đồ số, thuyết minh đa ngôn ngữ, QR/NFC, mô hình 3D. Dành cho di tích, bảo tàng, làng nghề, khu du lịch, cơ quan quản lý.
-2. **Nam Kinh Kết Nối Du Lịch** (`/giai-phap/ket-noi-du-lich`): sản phẩm cốt lõi, phần mềm thuê bao. Có giao diện cho du khách và giao diện quản trị cho nhà cung cấp. Ưu tiên tích hợp với phần mềm đặt phòng/POS sẵn có.
-3. **Trải nghiệm du lịch thông minh** (`/giai-phap/trai-nghiem-so`): trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình, bản sao số. Triển khai theo dự án, phần 3D chuyên sâu làm cùng đối tác.
+- **Chính xác, không phóng đại**: không dùng con số, kết quả hay tên đối tác khi chưa xác minh. Mô hình mẫu không phải dự án đã nghiệm thu.
+- **Ngoài phạm vi**: không đưa bán hàng, giá, chi phí, doanh thu, thuê bao, chỉ tiêu hợp đồng lên website.
+- **AI và công nghệ đang phát triển**: không trình bày như năng lực đã hoàn tất; AI chỉ trả lời trên dữ liệu đã duyệt, có người kiểm duyệt.
+- **Dữ liệu**: nói rõ quyền sở hữu, quyền sử dụng, sao lưu, xuất dữ liệu; không dùng dữ liệu di sản của cơ quan khác khi chưa được phép. Lượt quét QR không phải lượt khách thực tế.
+- **Nội dung văn hóa**: phân biệt dữ kiện lịch sử, truyền tích và sáng tạo.
+- **Giọng văn**: xưng "chúng tôi", rõ ràng, tôn trọng di sản, ưu tiên hình ảnh thật.
 
-Hai sản phẩm còn lại chỉ xuất hiện trong phần hệ sinh thái: **Kể Miền Di Sản** (cộng đồng) và **Dữ liệu du lịch & kinh tế đêm** (định hướng dài hạn).
+## 5. Hình ảnh và hiệu ứng
 
-## 5. Nguyên tắc viết
+- Hướng "Sơn mài": đỏ đô #680A12, son đen #2B0A0D, vàng lá #A8834A (rất ít), nền trắng và ngà #F3EFEC. Chi tiết: docs/danh-gia-va-thiet-ke-lai.md.
+- Ảnh khai báo tập trung ở `src/data/photos.ts`. Ảnh đầu trang chủ và một số ảnh giải pháp là ảnh thật từ dự án Bình Minh, Đại Xuyên; phần còn lại là ảnh Unsplash, thay dần bằng ảnh thật có ghi nguồn và quyền sử dụng.
 
-- **Trung thực**: không đưa số liệu kinh doanh, số khách hàng hay lời khách hàng khi chưa có. Các con số trên web là con số về mô hình (3 tầng, 5 nhóm giải pháp, 4 nhóm khách hàng, 2 thương hiệu). Dự án ghi "Mô hình mẫu", kết quả ghi "Mục tiêu: …".
-- **Không công bố giá**: tài liệu nêu giá chỉ để kiểm chứng (Điểm Đến Số khoảng 60–150 triệu đồng; Kết Nối: phí triển khai 15–30 triệu đồng, thuê bao 1–2 triệu đồng/tháng). Trên web chỉ mô tả cách tính phí và mời liên hệ báo giá.
-- **Dữ liệu**: luôn nói rõ "trong phạm vi được phép", "có căn cứ pháp lý và quyền sử dụng".
-- **Giọng văn**: xưng "chúng tôi", gọi khách là "anh chị" hoặc "bạn", rõ ràng, tôn trọng di sản, không phóng đại.
+## 6. Việc cần làm khi có dữ liệu thật
 
-## 6. Hình ảnh và hiệu ứng
-
-- Hướng "Sơn mài": đỏ đô #680A12, son đen #2B0A0D, vàng lá #A8834A (rất ít), nền trắng và ngà #F3EFEC. Chi tiết và lý do: docs/danh-gia-va-thiet-ke-lai.md.
-- Ảnh người thật là chất liệu chính, khai báo tập trung ở `src/data/photos.ts` (hiện là ảnh Unsplash, thay dần bằng ảnh thật).
-- Phần đầu trang chủ: ba ô ảnh theo khẩu hiệu, ô được rê chuột sẽ mở rộng. Không dùng mô hình 3D hay hiệu ứng tự chạy.
-
-## 7. Việc cần làm khi có dữ liệu thật
-
-- Thay số điện thoại, email, mã số thuế, tên pháp lý trong `src/data/site.ts`.
-- Thay đội ngũ (hiện là tên mẫu) và ảnh trong `public/images/`.
-- Khi bàn giao điểm mẫu đầu tiên: thêm vào `projects`, đổi "Mô hình mẫu" thành tên khách hàng và "Mục tiêu" thành kết quả đo được. Khi có phản hồi thật, có thể thêm lời khách hàng bên cạnh phần thông điệp.
-- Gắn link website và Facebook của Kể Miền Di Sản khi đã có.
+- Thay số điện thoại, email, mã số thuế, tên pháp lý, đội ngũ trong `src/data/site.ts`.
+- Xác nhận tình trạng từng chức năng và các con số (140+ di tích, 72/74 di tích, 14 di tích quốc gia).
+- Bổ sung demo: sơ đồ kho dữ liệu, màn hình quản trị, demo AI có kiểm duyệt, mô hình 3D, bản sao số mẫu.
+- Quyết định giữ, thu gọn hay bỏ phần Kể Miền Di Sản (tài liệu 2027 chỉ vận hành nội dung dưới thương hiệu Nam Kinh Digital).

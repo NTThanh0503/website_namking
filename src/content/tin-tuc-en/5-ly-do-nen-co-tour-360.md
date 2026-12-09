@@ -2,7 +2,7 @@
 title: 5 reasons every destination needs a 360° virtual tour
 description: For heritage sites, craft villages and homestays alike, a 360° tour is the fastest way for travellers to understand and trust a place before they set off.
 date: 2026-10-28
-category: diem-den-so
+category: trai-nghiem-360-3d
 author: Le Van C
 image: https://images.unsplash.com/photo-1573911932098-5e3e90f59f15
 ---

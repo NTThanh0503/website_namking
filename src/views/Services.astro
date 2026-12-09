@@ -1,50 +1,79 @@
 ---
+// Trang Giải pháp: bảy nhóm giải pháp, cách đọc tình trạng, phân biệt 360°/3D/bản sao số,
+// chuỗi giá trị và nhóm khách hàng
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import ArtTile from '../components/ArtTile.astro';
 import Process from '../components/Process.astro';
-import Ecosystem from '../components/Ecosystem.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
-import { photos, pic, type PhotoKey } from '../data/photos';
+import StatusTag from '../components/StatusTag.astro';
+import { pic, type PhotoKey } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
-import { getData } from '../data';
+import { getData, type Status } from '../data';
 const lang = getLang(Astro.url);
+const L = (href: string) => localizePath(href, lang);
 const { services, audiences } = getData(lang);
-const audPhotos: PhotoKey[] = ['audHeritage', 'audCraft', 'audStay', 'audAuthority'];
+const audPhotos: PhotoKey[] = ['audAuthority', 'audHeritage', 'audCraft', 'travellers'];
+const statuses: Status[] = ['live', 'pilot', 'dev', 'custom'];
 const t = {
   vi: {
     title: 'Giải pháp',
-    desc: 'Số hóa điểm đến, nền tảng kinh doanh điểm đến và trải nghiệm du lịch thông minh của Nam Kinh Digital.',
-    hero: 'Giải pháp của Nam Kinh Digital',
-    lead: 'Ba giải pháp bổ trợ nhau, dùng riêng hoặc kết hợp. Số hóa để du khách biết đến, kết nối để du khách đặt chỗ, trải nghiệm thông minh để du khách ở lại lâu hơn.',
-    eco: 'Hệ sinh thái sản phẩm',
-    ecoLead: 'Năm nhóm sản phẩm trên cùng một nền tảng, có cái dùng được ngay, có cái phát triển theo lộ trình.',
+    desc: 'Bảy nhóm giải pháp của Nam Kinh Digital: số hóa di sản, cơ sở dữ liệu, trải nghiệm 360° và 3D, bản sao số, trí tuệ nhân tạo, nội dung và sản phẩm văn hóa, du lịch và kinh tế di sản.',
+    hero: 'Bảy nhóm giải pháp',
+    lead: 'Từ số hóa hồ sơ di tích đến dữ liệu, trải nghiệm, sản phẩm văn hóa và du lịch. Mỗi nhóm dùng riêng được, và cùng dựa trên một nền dữ liệu di sản đã được duyệt.',
+    list: 'Danh sách giải pháp',
+    legend: 'Cách đọc tình trạng triển khai',
+    notes: {
+      live: 'Đang chạy tại dự án thật',
+      pilot: 'Đã có bản chạy thử, đang hoàn thiện',
+      dev: 'Đang xây dựng, chưa đưa vào sử dụng',
+      custom: 'Làm theo từng dự án khi có yêu cầu',
+    } as Record<Status, string>,
     more: 'Xem chi tiết',
-    aud: 'Khách hàng',
-    audLead: 'Bốn nhóm doanh nghiệp, và du khách là người dùng cuối.',
-    audFit: 'Phù hợp', travellers: 'Du khách',
-    travellersText: 'Tìm điểm đến, xem trước, đọc bằng ngôn ngữ của mình, đặt và thanh toán dễ dàng.',
+    cmp: 'Tour 360°, mô hình 3D và bản sao số khác nhau thế nào?',
+    cmpLead: 'Ba thứ thường bị gọi chung là "số hóa 3D", nhưng phục vụ mục đích khác nhau.',
+    cmpRows: ['Dùng để', 'Đầu ra', 'Độ chính xác'],
+    cmpCols: [
+      { name: 'Tour 360°', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Mô hình 3D', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Bản sao số', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu và mô tả tiêu chuẩn', 'Theo yêu cầu đo đạc đã thống nhất'], href: '/giai-phap/ban-sao-so' },
+    ],
+    chain: 'Chuỗi giá trị',
+    chainLead: 'Thu thập và số hóa → chuẩn hóa dữ liệu → trải nghiệm và AI → sáng tạo sản phẩm → phát huy giá trị văn hóa và du lịch.',
+    aud: 'Khách hàng và người sử dụng',
+    audLead: 'Website hướng đến các tổ chức; trải nghiệm của du khách, học sinh và cộng đồng là thước đo hiệu quả của giải pháp.',
+    audFit: 'Giải pháp liên quan',
     prev: 'Trước', next: 'Tiếp',
-    process: 'Điểm đến vận hành trên nền tảng',
-    processLead: 'Từ số hóa đến đặt chỗ và báo cáo.',
   },
   en: {
     title: 'Solutions',
-    desc: 'Destination digitization, a destination business platform and smart travel experiences from Nam Kinh Digital.',
-    hero: 'Nam Kinh Digital solutions',
-    lead: 'Three complementary solutions, alone or combined. Digitize so travellers find you, connect so they book, and add smart experiences so they stay longer.',
-    eco: 'Product ecosystem',
-    ecoLead: 'Five product groups on one platform: some ready to use today, others growing along our roadmap.',
+    desc: 'Nam Kinh Digital’s seven solution groups: heritage digitization, heritage database, 360° and 3D experiences, digital twins, AI, cultural content and products, heritage tourism and economy.',
+    hero: 'Seven solution groups',
+    lead: 'From digitizing site records to data, experiences, cultural products and tourism. Each group works on its own, and all share one base of approved heritage data.',
+    list: 'Solutions',
+    legend: 'How to read the deployment status',
+    notes: {
+      live: 'Running in a real project',
+      pilot: 'A trial version exists and is being completed',
+      dev: 'Being built, not yet in use',
+      custom: 'Delivered project by project on request',
+    } as Record<Status, string>,
     more: 'Learn more',
-    aud: 'Customers',
-    audLead: 'Four business groups, with travellers as end users.',
-    audFit: 'Best fit', travellers: 'Travellers',
-    travellersText: 'Find destinations, preview them, read in their own language, book and pay with ease.',
+    cmp: 'How do 360° tours, 3D models and digital twins differ?',
+    cmpLead: 'All three are often lumped together as "3D digitization", but they serve different purposes.',
+    cmpRows: ['Used for', 'Output', 'Accuracy'],
+    cmpCols: [
+      { name: '360° tour', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: '3D model', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Digital twin', cells: ['Research, management, restoration', 'A model with data layers and a standards description', 'To agreed measurement requirements'], href: '/giai-phap/ban-sao-so' },
+    ],
+    chain: 'Value chain',
+    chainLead: 'Gather and digitize → standardize data → experiences and AI → create products → promote culture and tourism.',
+    aud: 'Customers and users',
+    audLead: 'The site speaks to organizations; the experience of visitors, students and communities is how our solutions are measured.',
+    audFit: 'Related solutions',
     prev: 'Previous', next: 'Next',
-    process: 'How it works',
-    processLead: 'From digitizing to booking and reporting.',
   },
 }[lang];
 ---
@@ -53,43 +82,73 @@ const t = {
     title={t.hero}
     lead={t.lead}
     crumbs={[{ label: t.title }]}
-    photo="team"
+    photo="heroPlace"
   />
 
-  <section class="section">
-    <div class="container list">
-      {services.map((s, i) => (
-        <article class:list={['svc', `tone-${s.tone}`, { flip: i % 2 === 1 }]} id={s.slug}>
-          <div data-reveal><ArtTile image={photos[s.slug].src} alt={photos[s.slug][lang]} pos={photos[s.slug].pos} ratio="4 / 3" sizes="(min-width: 900px) 42vw, 100vw" /></div>
-          <div class="svc-copy" data-reveal style="--d:120ms">
-            <span class="chip"><Icon name={s.icon} size={16} /> {s.name}</span>
-            <h2>{s.title}</h2>
-            <p>{s.short}</p>
-            {s.proof && <a class="proof" href={localizePath('/du-an#da-trien-khai', lang)}><Icon name="check" size={16} /> {s.proof}</a>}
-            <ul>
-              {s.features.map((f) => <li><Icon name="check" size={18} /> {f.title}</li>)}
-            </ul>
-            <a class="btn" href={localizePath(`/giai-phap/${s.slug}`, lang)}>{t.more} <Icon name="arrow" size={18} /></a>
-          </div>
-        </article>
-      ))}
+  <section class="section" aria-labelledby="h-list">
+    <div class="container">
+      <h2 id="h-list" class="sr-only">{t.list}</h2>
+      <div class="legend" data-reveal>
+        <p class="legend-title">{t.legend}</p>
+        <ul>
+          {statuses.map((s) => <li><StatusTag status={s} /> <span>{t.notes[s]}</span></li>)}
+        </ul>
+      </div>
+      <ol class="cards">
+        {services.map((s, i) => (
+          <li class:list={['card', `tone-${s.tone}`]} id={s.slug} data-reveal style={`--d:${(i % 3) * 90}ms`}>
+            <a class="card-link" href={L(`/giai-phap/${s.slug}`)}>
+              <div class="card-img"><Photo {...pic(s.slug, lang)} sizes="(min-width: 1080px) 30vw, (min-width: 720px) 45vw, 100vw" /></div>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                  <StatusTag status={s.status} />
+                </div>
+                <h3>{s.title}</h3>
+                <p>{s.short}</p>
+                <span class="more">{t.more} <Icon name="arrow" size={16} /></span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section class="section section--tint">
+  <section class="section section--tint" id="phan-biet" aria-labelledby="h-cmp">
     <div class="container">
       <div class="section-head section-head--split" data-reveal>
-        <h2>{t.eco}</h2>
-        <p class="lead">{t.ecoLead}</p>
+        <h2 id="h-cmp">{t.cmp}</h2>
+        <p class="lead">{t.cmpLead}</p>
       </div>
-      <Ecosystem />
+      <div class="cmp">
+        {t.cmpCols.map((c, i) => (
+          <article data-reveal style={`--d:${i * 90}ms`}>
+            <h3>{c.name}</h3>
+            <dl>
+              {t.cmpRows.map((r, j) => <div><dt>{r}</dt><dd>{c.cells[j]}</dd></div>)}
+            </dl>
+            <a class="link" href={L(c.href)}>{t.more} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section" id="khach-hang">
+  <section class="section section--dark" id="van-hanh" aria-labelledby="h-chain">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="h-chain">{t.chain}</h2>
+        <p class="lead">{t.chainLead}</p>
+      </div>
+      <Process />
+    </div>
+  </section>
+
+  <section class="section" id="khach-hang" aria-labelledby="h-aud">
     <div class="container">
       <div class="section-head section-head--split">
-        <h2>{t.aud}</h2>
+        <h2 id="h-aud">{t.aud}</h2>
         <p class="lead">{t.audLead}</p>
       </div>
       <div class="car" data-carousel>
@@ -98,20 +157,12 @@ const t = {
             <article class="aud-card">
               <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 900px) 30vw, 80vw" />
               <div class="aud-copy">
-                <span class="aud-fit">{t.audFit}: {a.product}</span>
+                <span class="aud-fit">{a.product}</span>
                 <h3>{a.title}</h3>
                 <p>{a.text}</p>
               </div>
             </article>
           ))}
-          <article class="aud-card">
-            <Photo {...pic('travellers', lang)} sizes="(min-width: 900px) 30vw, 80vw" />
-            <div class="aud-copy">
-              <span class="aud-fit">B2C</span>
-              <h3>{t.travellers}</h3>
-              <p>{t.travellersText}</p>
-            </div>
-          </article>
         </div>
         <div class="car-ctl">
           <span class="car-prog"><i data-car-prog></i></span>
@@ -124,43 +175,53 @@ const t = {
     </div>
   </section>
 
-  <section class="section section--dark" id="van-hanh">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <h2>{t.process}</h2>
-        <p class="lead">{t.processLead}</p>
-      </div>
-      <Process />
-    </div>
-  </section>
-
   <CtaBand />
 </BaseLayout>
 
 <style>
+  /* Chú thích tình trạng */
+  .legend { display: grid; gap: .8rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem); padding: 1rem 1.2rem; background: var(--ivory); }
+  .legend-title { font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem 1.5rem; }
+  @media (min-width: 720px) { .legend ul { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .legend ul { grid-template-columns: repeat(4, 1fr); } }
+  .legend li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .86rem; color: var(--ink-soft); }
+
+  /* Thẻ giải pháp */
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; }
+  @media (min-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  .card-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+  .card-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory); }
+  .card-img :global(.photo) { transition: transform 1s var(--ease-out); }
+  .card-link:hover .card-img :global(.photo) { transform: scale(1.04); }
+  .card-body { display: flex; flex-direction: column; flex: 1; gap: .55rem; padding-top: 1rem; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .num { font-family: var(--font-mono); font-size: .9rem; font-weight: 500; color: var(--tone); }
+  .card h3 { font-size: 1.15rem; line-height: 1.3; }
+  .card p { color: var(--ink-soft); font-size: .93rem; }
+  .more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .4rem; font-size: .9rem; font-weight: 600; color: var(--tone); }
+  .more :global(svg) { transition: transform .25s var(--ease-out); }
+  .card-link:hover .more :global(svg) { transform: translateX(4px); }
+
+  /* So sánh 360° / 3D / bản sao số */
+  .cmp { display: grid; gap: 1.25rem; }
+  @media (min-width: 860px) { .cmp { grid-template-columns: repeat(3, 1fr); } }
+  .cmp article { display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+  .cmp article:last-child { box-shadow: inset 0 0 0 1px var(--maroon); }
+  .cmp h3 { font-size: 1.2rem; }
+  .cmp dl { display: grid; gap: .8rem; margin: 0; }
+  .cmp dt { font-family: var(--font-mono); font-size: .68rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+  .cmp dd { margin: .2rem 0 0; font-size: .95rem; }
+  .cmp .link { margin-top: auto; }
+
   /* Khách hàng: thẻ ảnh dọc trong dải trượt */
-  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(250px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
+  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(260px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
   .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
   .aud-card:hover :global(.photo) { transform: scale(1.04); }
-  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .9) 0%, rgba(8, 9, 12, .2) 55%, rgba(8, 9, 12, 0) 75%); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .92) 0%, rgba(8, 9, 12, .3) 60%, rgba(8, 9, 12, .05) 85%); }
   .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
   .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-family: var(--font-mono); font-size: .66rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
-  .aud-card h3 { font-size: 1.2rem; color: #fff; }
-  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .8); }
-  .list { display: grid; gap: clamp(1.75rem, 3.5vw, 2.75rem); }
-  .svc { display: grid; gap: 1.2rem; align-items: center; }
-  @media (min-width: 900px) {
-    /* Ảnh luôn ở cột hẹp (kể cả khi đảo bên) để không chiếm quá nhiều chiều cao */
-    .svc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; }
-    .svc.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-    .svc.flip > :first-child { order: 2; }
-  }
-  .svc-copy h2 { margin-top: .5rem; font-size: clamp(1.15rem, 1rem + .5vw, 1.4rem); }
-  .svc-copy > p { margin-top: .45rem; color: var(--ink-soft); font-size: .95rem; }
-  .proof { display: inline-flex; align-items: center; gap: .45rem; margin-top: .7rem; font-size: .86rem; font-weight: 600; color: var(--tone); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
-  .proof:hover { text-decoration-color: currentColor; }
-  .svc-copy ul { list-style: none; padding: 0; margin: .8rem 0 1.1rem; display: grid; gap: .35rem .9rem; }
-  @media (min-width: 640px) { .svc-copy ul { grid-template-columns: 1fr 1fr; } }
-  .svc-copy li { display: flex; gap: .5rem; align-items: center; font-weight: 500; font-size: .93rem; }
-  .svc-copy li :global(svg) { color: var(--tone); flex: none; }
+  .aud-card h3 { font-size: 1.1rem; line-height: 1.3; color: #fff; }
+  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .82); }
 </style>

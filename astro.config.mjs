@@ -18,5 +18,14 @@ export default defineConfig({
     '/dich-vu/[slug]': '/giai-phap/[slug]',
     '/en/dich-vu': '/en/giai-phap',
     '/en/dich-vu/[slug]': '/en/giai-phap/[slug]',
+    // Ba giải pháp cũ đã thay bằng bảy nhóm giải pháp (định hướng 2027): chuyển sang nhóm gần nhất
+    ...Object.fromEntries(
+      Object.entries({ 'diem-den-so': 'so-hoa-di-san', 'ket-noi-du-lich': 'du-lich-di-san', 'trai-nghiem-so': 'trai-nghiem-360-3d' }).flatMap(([from, to]) =>
+        ['', '/en'].flatMap((p) => [
+          [`${p}/giai-phap/${from}`, `${p}/giai-phap/${to}`],
+          [`${p}/dich-vu/${from}`, `${p}/giai-phap/${to}`],
+        ]),
+      ),
+    ),
   },
 });

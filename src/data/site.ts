@@ -1,9 +1,10 @@
 // =============================================================
 //  TOÀN BỘ THÔNG TIN CÔNG TY NẰM Ở FILE NÀY
-//  Sửa tên, số điện thoại, dịch vụ, dự án... tại đây là cả website
-//  tự cập nhật. Nội dung bám theo tài liệu "Chiến lược thương hiệu và
-//  hệ sinh thái sản phẩm Nam Kinh Digital 2027–2029".
-//  Dự án hiện là MÔ HÌNH TRIỂN KHAI MẪU (minh họa), chưa phải dự án đã bàn giao.
+//  Sửa tên, số điện thoại, giải pháp, dự án... tại đây là cả website
+//  tự cập nhật. Nội dung bám theo tài liệu "Kế hoạch định hướng thương hiệu
+//  – sản phẩm – truyền thông Nam Kinh Digital, giai đoạn 2027".
+//  Nguyên tắc: mọi chức năng ghi đúng tình trạng (đã triển khai, bản thử
+//  nghiệm, đang phát triển, theo yêu cầu); không đưa giá, doanh thu, bán hàng.
 // =============================================================
 import { photos } from './photos';
 
@@ -12,16 +13,16 @@ const mapQuery = '158 P. Chùa Láng, Láng, Hà Nội';
 
 export const company = {
   name: 'NAM KINH GROUP',
-  // Thương hiệu công nghệ du lịch của tập đoàn
+  // Thương hiệu công nghệ của tập đoàn
   brand: 'Nam Kinh Digital',
   // Thương hiệu cộng đồng do Nam Kinh Digital phát triển và vận hành
   community: 'Kể Miền Di Sản',
   // Tên pháp lý đầy đủ (hiện ở chân trang): sửa đúng theo giấy phép kinh doanh, vd: 'Công ty TNHH ...'
   legalName: 'NAM KINH GROUP',
-  positioning: 'Nền tảng Số hóa & Kết nối Kinh doanh Du lịch',
-  tagline: 'Số hóa điểm đến – Kết nối trải nghiệm – Gia tăng giá trị',
+  positioning: 'Nền tảng công nghệ phát triển giá trị di sản',
+  tagline: 'Đánh thức giá trị di sản bằng công nghệ',
   description:
-    'Nam Kinh Digital – thương hiệu công nghệ du lịch của NAM KINH GROUP – đưa điểm đến và dịch vụ du lịch lên môi trường số.',
+    'Nam Kinh Digital – thương hiệu công nghệ của NAM KINH GROUP – phát triển giải pháp số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
   phone: '0900 000 000',
   phoneHref: 'tel:+84900000000',
   hotline: '1900 0000',
@@ -54,142 +55,317 @@ export const nav = [
   { label: 'Liên hệ', href: '/lien-he' },
 ];
 
+// Tình trạng triển khai: mỗi giải pháp và từng chức năng phải ghi đúng một trong bốn mức.
+// Bộ phận Công nghệ/Sản phẩm xác nhận trước khi sửa.
+export type Status = 'live' | 'pilot' | 'dev' | 'custom';
+export const statusLabels: Record<Status, string> = {
+  live: 'Đã triển khai',
+  pilot: 'Bản thử nghiệm',
+  dev: 'Đang phát triển',
+  custom: 'Theo yêu cầu',
+};
+
+export type ServiceSlug =
+  | 'so-hoa-di-san'
+  | 'co-so-du-lieu'
+  | 'trai-nghiem-360-3d'
+  | 'ban-sao-so'
+  | 'tri-tue-nhan-tao'
+  | 'noi-dung-van-hoa'
+  | 'du-lich-di-san';
+
+// Mỗi trang giải pháp trả lời đủ bảy câu hỏi: vấn đề, cách vận hành, chức năng,
+// ai sử dụng, hình ảnh/demo, phạm vi và giới hạn, tình trạng triển khai.
 export type Service = {
-  slug: 'diem-den-so' | 'ket-noi-du-lich' | 'trai-nghiem-so';
-  name: string;
-  title: string;
-  short: string;
+  slug: ServiceSlug;
+  name: string; // tên ngắn (thẻ, menu, bộ lọc)
+  title: string; // tên đầy đủ
+  short: string; // một câu giải thích
   intro: string;
   icon: string;
   tone: 'lagoon' | 'jade' | 'lantern';
-  features: { title: string; text: string }[];
-  outcomes: string[];
+  status: Status;
+  problem: string; // vấn đề cần giải quyết
+  how: string[]; // giải pháp vận hành như thế nào (các bước)
+  features: { title: string; text: string; status: Status }[];
+  outputs: string[]; // sản phẩm đầu ra
   forWho: string[];
-  proof?: string; // dự án thật đã dùng giải pháp này (hiện dưới mô tả, dẫn sang trang Dự án)
+  demo: string; // hình ảnh/demo hiện có
+  limits: string[]; // phạm vi và giới hạn
+  proof?: string; // dự án thật đã dùng giải pháp này (dẫn sang trang Dự án)
 };
 
-// Ba giải pháp thương mại chính (mỗi giải pháp có trang chi tiết /giai-phap/<slug>)
+// Bảy nhóm giải pháp (mỗi nhóm có trang chi tiết /giai-phap/<slug>)
 export const services: Service[] = [
   {
-    slug: 'diem-den-so',
-    name: 'Điểm Đến Số',
-    title: 'Nam Kinh Điểm Đến Số – Số hóa điểm đến',
-    short:
-      'Đưa hình ảnh, không gian và câu chuyện của điểm đến lên môi trường số.',
+    slug: 'so-hoa-di-san',
+    name: 'Số hóa di sản',
+    title: 'Số hóa di sản',
+    short: 'Chuyển tư liệu, thông tin, hình ảnh và hồ sơ di tích sang môi trường số.',
     intro:
-      'Chúng tôi số hóa không gian, tư liệu và câu chuyện của điểm đến thành ảnh 360°, website, bản đồ số và thuyết minh đa ngôn ngữ. Du khách khám phá được trước chuyến đi, ngay tại chỗ hay sau khi về; ban quản lý có một kênh chính thức để giới thiệu và tự cập nhật nội dung.',
+      'Mỗi di tích hoặc hiện vật có một bản ghi số có tổ chức: tên gọi, vị trí, nguồn tư liệu, hình ảnh, video, câu chuyện và thông tin liên quan. Bản ghi này dùng để quản lý hồ sơ, giới thiệu với cộng đồng và làm nền cho các giải pháp dữ liệu, trải nghiệm và trí tuệ nhân tạo.',
     icon: 'scan',
     tone: 'lagoon',
+    status: 'live',
+    problem:
+      'Hồ sơ di tích thường nằm rải rác ở bản giấy, ảnh chụp riêng lẻ và trí nhớ của người trông coi. Thông tin khó tra cứu, dễ thất lạc và chưa đến được với người dân, học sinh hay du khách.',
+    how: [
+      'Khảo sát, thống nhất phạm vi tư liệu và đơn vị duyệt nội dung',
+      'Thu thập tư liệu, chụp ảnh, quay video, ghi chép câu chuyện tại di tích',
+      'Đối chiếu nguồn, biên tập và chuyển thành hồ sơ số',
+      'Đưa lên trang di tích, bản đồ số và gắn mã QR tại chỗ',
+    ],
     features: [
-      { title: 'Ảnh 360° & tham quan ảo', text: 'Chụp và dựng tour ảo toàn bộ không gian, từ cổng vào đến từng gian thờ, kèm điểm chú thích trên ảnh. Tour nhúng được vào website, Google Maps và mạng xã hội, để du khách xem trước rồi quyết định đến.' },
-      { title: 'Website & bản đồ số điểm đến', text: 'Website riêng của điểm đến, chạy tốt trên điện thoại, kèm bản đồ tương tác chỉ lối đi, điểm tham quan và tiện ích. Ban quản lý tự sửa nội dung, thêm tin bài và sự kiện mà không cần đến lập trình viên.' },
-      { title: 'Thuyết minh đa ngôn ngữ qua QR/NFC', text: 'Đặt mã QR hoặc thẻ NFC tại từng điểm; du khách quét bằng điện thoại để nghe hoặc đọc thuyết minh bằng ngôn ngữ của mình. Không cần cài ứng dụng, không cần thuê thêm thuyết minh viên cho mỗi đoàn khách.' },
-      { title: 'Số hóa tư liệu & mô hình 3D', text: 'Chụp, quét và hệ thống hóa sắc phong, văn bia, hiện vật thành kho tư liệu số dễ tra cứu. Với hiện vật hay công trình quan trọng, chúng tôi dựng mô hình 3D để trưng bày trực tuyến và lưu giữ lâu dài.' },
+      { title: 'Hồ sơ số di tích, hiện vật', text: 'Tên gọi, vị trí, niên đại, cấp xếp hạng, nguồn tư liệu, hình ảnh và câu chuyện; mỗi hồ sơ ghi rõ nguồn và người duyệt.', status: 'live' },
+      { title: 'Trang giới thiệu di tích', text: 'Mỗi di tích có một trang riêng, xem tốt trên điện thoại, để người dân, học sinh và du khách tìm hiểu.', status: 'live' },
+      { title: 'Bản đồ số', text: 'Vị trí các di tích trên bản đồ, lọc theo loại hình và cấp xếp hạng, kèm ranh giới địa phương.', status: 'live' },
+      { title: 'Mã QR tại di tích', text: 'Quét mã ngay tại di tích để mở trang giới thiệu, không cần cài ứng dụng.', status: 'custom' },
     ],
-    outcomes: [
-      'Du khách tìm hiểu, trải nghiệm điểm đến từ xa hoặc ngay tại chỗ',
-      'Lịch sử, văn hóa được kể đầy đủ bằng nhiều ngôn ngữ',
-      'Ban quản lý chủ động cập nhật nội dung và xem báo cáo tương tác',
+    outputs: ['Hồ sơ số cho từng di tích, hiện vật', 'Trang giới thiệu di tích', 'Bản đồ số', 'Mã QR đặt tại di tích'],
+    forWho: ['UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị văn hóa', 'Làng nghề, khu du lịch có di tích'],
+    demo: 'Hồ sơ di tích và bản đồ số trên cổng di sản số xã Bình Minh và xã Đại Xuyên.',
+    limits: [
+      'Nội dung chỉ đưa lên khi đã đối chiếu nguồn và được đơn vị quản lý duyệt',
+      'Tư liệu do đơn vị quản lý cung cấp vẫn thuộc quyền của đơn vị đó',
+      'Đo đạc chính xác phục vụ nghiên cứu, tu bổ thuộc giải pháp Bản sao số',
     ],
-    forWho: ['Di tích lịch sử, bảo tàng, nhà cổ', 'Làng nghề, không gian văn hóa, khu du lịch', 'Ban quản lý và cơ quan quản lý du lịch địa phương'],
     proof: 'Đã triển khai: cổng di sản số xã Bình Minh và xã Đại Xuyên',
   },
   {
-    slug: 'ket-noi-du-lich',
-    name: 'Kết Nối Du Lịch',
-    title: 'Nam Kinh Kết Nối Du Lịch – Nền tảng kinh doanh điểm đến',
-    short:
-      'Phần mềm thuê bao: du khách đặt dịch vụ trực tuyến, chủ điểm đến quản lý đơn và doanh thu.',
+    slug: 'co-so-du-lieu',
+    name: 'Cơ sở dữ liệu di sản',
+    title: 'Cơ sở dữ liệu và quản trị dữ liệu di sản',
+    short: 'Chuẩn hóa, lưu trữ, phân quyền, tìm kiếm, liên kết, cập nhật và phân tích dữ liệu di sản.',
     intro:
-      'Biến sự quan tâm của du khách thành đơn đặt chỗ: du khách xem, chọn và đặt ngay trên trang của điểm đến, đơn tự chuyển đến chủ điểm đến. Chủ điểm đến quản lý dịch vụ, khách và doanh thu trên một màn hình, trả phí thuê bao theo tháng thay vì đầu tư phần mềm riêng.',
-    icon: 'ticket',
+      'Giá trị của dữ liệu nằm ở chỗ nó được tổ chức, dùng được, cập nhật và kiểm soát theo thời gian. Đây là nhóm giải pháp riêng, không phải dịch vụ chụp ảnh hay làm website: chúng tôi xây kho dữ liệu có cấu trúc cho di tích, hiện vật, lễ hội, nhân vật và tư liệu, kèm quy trình duyệt và phân quyền cập nhật.',
+    icon: 'database',
     tone: 'jade',
+    status: 'dev',
+    problem:
+      'Sau khi số hóa, dữ liệu thường nằm trong nhiều tệp và nhiều website, mỗi nơi một cách ghi. Không rõ bản nào mới nhất, ai được sửa, nguồn từ đâu, nên dữ liệu khó dùng lại, khó bàn giao và không đủ tin cậy để làm nền cho AI.',
+    how: [
+      'Xác định cấu trúc dữ liệu và danh mục thống nhất cùng đơn vị quản lý',
+      'Nhập và chuẩn hóa hồ sơ, gắn nguồn gốc và phiên bản',
+      'Thiết lập quy trình duyệt và phân quyền cập nhật',
+      'Mở tra cứu, liên kết dữ liệu và báo cáo tương tác',
+    ],
     features: [
-      { title: 'Trang đặt dịch vụ cho du khách', text: 'Du khách xem ảnh, tour 360°, giá và lịch còn trống, chọn ngày giờ và số người rồi gửi đặt chỗ trong vài bước. Trang hiển thị tốt trên điện thoại và có nhiều ngôn ngữ cho khách quốc tế.' },
-      { title: 'Tài khoản quản trị cho nhà cung cấp', text: 'Mỗi nhà cung cấp có tài khoản riêng để quản lý dịch vụ, giá, lịch và sức chứa. Đơn mới báo về ngay; chủ điểm đến xác nhận hoặc từ chối chỉ bằng một lần bấm.' },
-      { title: 'Thanh toán, khách đến & doanh thu', text: 'Du khách đặt cọc hoặc thanh toán trực tuyến; tại điểm đến, nhân viên quét mã để ghi nhận khách đến. Báo cáo doanh thu, lượng khách và dịch vụ bán chạy được cập nhật theo ngày.' },
-      { title: 'Tích hợp hệ thống sẵn có', text: 'Kết nối với phần mềm đặt phòng, máy bán hàng (POS) hay kênh bán đang dùng, nên không phải bỏ đi hệ thống cũ. Dữ liệu đồng bộ hai chiều, tránh trùng lịch và nhập liệu hai lần.' },
+      { title: 'Kho hồ sơ có cấu trúc', text: 'Tập hợp di tích, hiện vật, lễ hội, nhân vật, tài liệu, tọa độ và tư liệu đa phương tiện theo một cấu trúc thống nhất.', status: 'live' },
+      { title: 'Chuẩn hóa và quản trị', text: 'Danh mục thống nhất, thông tin nguồn gốc, lịch sử phiên bản, quy trình duyệt và phân quyền ai được cập nhật nội dung nào.', status: 'dev' },
+      { title: 'Tra cứu và liên kết', text: 'Tìm theo địa điểm, thời kỳ, chủ đề; liên kết dữ liệu giữa các di tích khi đơn vị quản lý cho phép.', status: 'dev' },
+      { title: 'Phân tích tương tác', text: 'Báo cáo lượt truy cập, lượt quét QR, ngôn ngữ và nội dung được quan tâm. Lượt quét QR không được tính là số khách thực tế.', status: 'dev' },
+      { title: 'Dữ liệu hỗ trợ du lịch', text: 'Tổng hợp điểm đến, tuyến trải nghiệm, sản phẩm và thông tin sử dụng để hỗ trợ hoạch định và giới thiệu.', status: 'custom' },
+      { title: 'Kho tri thức cho AI', text: 'Dữ liệu đã được phân loại và phê duyệt, làm nguồn cho hỏi đáp, tìm kiếm và thuyết minh.', status: 'dev' },
     ],
-    outcomes: [
-      'Nhận đặt lịch, bán vé và trải nghiệm trực tuyến mọi lúc',
-      'Đơn đặt chỗ tự động chuyển đến chủ điểm đến',
-      'Quản lý khách hàng, đơn hàng và doanh thu trên một màn hình',
+    outputs: ['Cấu trúc dữ liệu và danh mục thống nhất', 'Màn hình quản trị có phân quyền', 'Quy trình duyệt và cập nhật', 'Báo cáo tương tác mẫu', 'Dữ liệu xuất được khi bàn giao'],
+    forWho: ['Cơ quan quản lý văn hóa, du lịch', 'UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị lưu trữ tư liệu'],
+    demo: 'Danh mục di tích có cấu trúc trên cổng di sản số Bình Minh và Đại Xuyên. Sơ đồ kho dữ liệu, màn hình quản trị và báo cáo mẫu đang được chuẩn bị để giới thiệu.',
+    limits: [
+      'Quyền sở hữu, quyền sử dụng, sao lưu và xuất dữ liệu được thống nhất bằng văn bản trước khi triển khai',
+      'Không sử dụng hay thương mại hóa dữ liệu di sản thuộc quản lý của cơ quan khác khi chưa được phép',
+      'Dữ liệu cá nhân (nếu có) được xử lý theo quy định về bảo vệ dữ liệu cá nhân',
     ],
-    forWho: ['Xưởng trải nghiệm làng nghề, trang trại giáo dục', 'Khu du lịch sinh thái, khu vui chơi, điểm có bán vé', 'Homestay, villa, nhà hàng phục vụ khách du lịch'],
   },
   {
-    slug: 'trai-nghiem-so',
-    name: 'Trải Nghiệm Thông Minh',
-    title: 'Trải nghiệm du lịch thông minh',
-    short:
-      'Trợ lý AI, AR/VR, trò chơi khám phá và bản đồ hành trình thông minh.',
+    slug: 'trai-nghiem-360-3d',
+    name: 'Trải nghiệm 360° và 3D',
+    title: 'Trải nghiệm thực tế ảo 360° và mô hình 3D',
+    short: 'Giới thiệu không gian qua ảnh 360°; dựng mô hình hình học của công trình, hiện vật.',
     intro:
-      'Giúp du khách không chỉ xem mà còn tương tác với điểm đến: hỏi đáp với trợ lý AI, bước vào không gian lịch sử bằng AR/VR, chơi trò khám phá và đi theo lộ trình gợi ý. Mỗi dự án được thiết kế riêng theo câu chuyện, quy mô và ngân sách của điểm đến.',
-    icon: 'spark',
+      'Ảnh 360° cho phép tham quan không gian di tích từ xa, như đang đứng tại chỗ. Mô hình 3D mô tả hình khối của công trình hoặc hiện vật để xem từ mọi góc. Cả hai phục vụ giới thiệu và học tập; khi cần số liệu đo đạc cho nghiên cứu, quản lý, đó là giải pháp Bản sao số.',
+    icon: 'compass',
     tone: 'lantern',
+    status: 'live',
+    problem:
+      'Nhiều người chưa thể đến tận nơi, nhiều gian thờ và hiện vật không mở cửa thường xuyên. Ảnh chụp thông thường không cho thấy được không gian và bố cục của cả công trình.',
+    how: [
+      'Khảo sát, chọn điểm chụp và những chi tiết cần chú thích',
+      'Chụp ảnh 360°, flycam; chụp hoặc quét hiện vật cần dựng 3D',
+      'Dựng tour, gắn chú thích lấy từ hồ sơ đã duyệt',
+      'Nhúng vào trang di tích, bản đồ số và màn hình trưng bày',
+    ],
     features: [
-      { title: 'Trợ lý AI du lịch', text: 'Trợ lý được huấn luyện trên tư liệu của chính điểm đến, trả lời câu hỏi của du khách bằng nhiều ngôn ngữ, mọi lúc. Trợ lý cũng gợi ý lộ trình, món ăn và dịch vụ quanh đó theo thời gian và sở thích của từng người.' },
-      { title: 'AR/VR & tour 360° nâng cao', text: 'Tái hiện những công trình, lễ hội hay sự kiện lịch sử không còn nhìn thấy được, bằng thực tế tăng cường (AR) và thực tế ảo (VR). Tour 360° nâng cao thêm âm thanh, phim tư liệu và lớp thông tin, phù hợp để trưng bày tại chỗ.' },
-      { title: 'Trò chơi khám phá qua QR/NFC', text: 'Biến chuyến tham quan thành hành trình có nhiệm vụ: quét mã tại từng điểm, trả lời câu đố, sưu tầm huy hiệu và nhận quà. Du khách, nhất là gia đình và học sinh, ở lại lâu hơn và nhớ nhiều hơn.' },
-      { title: 'Bản đồ hành trình, mô hình 3D & bản sao số', text: 'Gợi ý lộ trình tham quan theo thời gian và sở thích của từng du khách. Dựng mô hình 3D và bản sao số của cả điểm đến để trưng bày, phục vụ quy hoạch và quảng bá.' },
+      { title: 'Tour ảnh 360°', text: 'Đi qua từng không gian, từ cổng vào đến các gian thờ, kèm điểm chú thích trên ảnh.', status: 'live' },
+      { title: 'Ảnh flycam', text: 'Toàn cảnh di tích và cảnh quan làng nhìn từ trên cao.', status: 'live' },
+      { title: 'Mô hình 3D công trình, hiện vật', text: 'Dựng hình khối để xoay xem mọi góc, trưng bày trực tuyến, có ghi chú.', status: 'custom' },
+      { title: 'Nhúng đa kênh', text: 'Đưa tour và mô hình vào trang di tích, bản đồ số và màn hình trưng bày tại chỗ.', status: 'live' },
     ],
-    outcomes: [
-      'Du khách tương tác nhiều hơn, ở lại lâu hơn',
-      'Điểm đến có sản phẩm trải nghiệm khác biệt',
-      'Triển khai theo dự án, linh hoạt theo quy mô',
+    outputs: ['Tour 360° có chú thích', 'Ảnh flycam', 'Mô hình 3D có ghi chú (theo yêu cầu)'],
+    forWho: ['Ban quản lý di tích, bảo tàng', 'Khu du lịch, làng cổ, điểm đến', 'Trường học dùng làm học liệu'],
+    demo: 'Tour 360° Đình Nội, Đình Ngoại, Đền Vĩ, Chùa Khê Tang, Miếu Thượng Thanh trên cổng di sản số Bình Minh.',
+    limits: [
+      'Tour 360° và mô hình 3D dùng để giới thiệu, không thay cho hồ sơ đo đạc',
+      'Tour ảo không phải là bản sao số',
+      'Chụp ảnh trong khu vực thờ tự cần sự đồng ý của đơn vị quản lý',
     ],
-    forWho: ['Khu du lịch lớn', 'Bảo tàng, di tích có lượng khách lớn', 'Tổ hợp du lịch – văn hóa – thương mại'],
+    proof: 'Đã triển khai: tour 360° trên cổng di sản số xã Bình Minh và xã Đại Xuyên',
+  },
+  {
+    slug: 'ban-sao-so',
+    name: 'Bản sao số',
+    title: 'Bản sao số công trình và hiện vật',
+    short: 'Mô hình số theo yêu cầu đo đạc, gắn hồ sơ và dữ liệu phục vụ nghiên cứu, quản lý.',
+    intro:
+      'Bản sao số khác tour 360° và mô hình 3D trình diễn: mô hình được dựng theo yêu cầu đo đạc, có cấu trúc dữ liệu và tiêu chuẩn tương ứng với mục đích sử dụng, gắn với hồ sơ di tích để phục vụ nghiên cứu, quản lý và tu bổ.',
+    icon: 'cube',
+    tone: 'lagoon',
+    status: 'custom',
+    problem:
+      'Khi tu bổ, nghiên cứu hay theo dõi xuống cấp, đơn vị quản lý cần số liệu kích thước và hiện trạng đáng tin cậy, lưu được lâu và so sánh được qua từng thời điểm.',
+    how: [
+      'Thống nhất mục đích sử dụng và yêu cầu độ chính xác',
+      'Đo đạc, quét hiện trạng công trình hoặc hiện vật',
+      'Dựng mô hình và gắn các lớp dữ liệu: hồ sơ, hiện trạng, tư liệu',
+      'Bàn giao mô hình, dữ liệu và bản mô tả tiêu chuẩn',
+    ],
+    features: [
+      { title: 'Mô hình theo yêu cầu đo đạc', text: 'Độ chính xác được thống nhất theo mục đích: lưu trữ, nghiên cứu hay phục vụ tu bổ.', status: 'custom' },
+      { title: 'Lớp dữ liệu gắn với mô hình', text: 'Hồ sơ, hiện trạng, tư liệu lịch sử và ghi chú gắn vào từng bộ phận công trình.', status: 'custom' },
+      { title: 'Mô tả tiêu chuẩn', text: 'Ghi rõ phương pháp đo, độ chính xác và định dạng dữ liệu để dùng lại về sau.', status: 'custom' },
+    ],
+    outputs: ['Mô hình số và các lớp dữ liệu', 'Bản mô tả tiêu chuẩn, phương pháp', 'Dữ liệu ở định dạng lưu trữ lâu dài'],
+    forWho: ['Cơ quan quản lý di tích', 'Đơn vị nghiên cứu, tu bổ', 'Bảo tàng'],
+    demo: 'Chưa có dự án bản sao số được công bố. Mô hình mẫu và bản mô tả tiêu chuẩn sẽ được bổ sung khi đủ điều kiện.',
+    limits: [
+      'Triển khai theo từng dự án; phạm vi và độ chính xác được thống nhất trước',
+      'Phần đo đạc chuyên sâu có thể phối hợp với đơn vị chuyên môn',
+      'Mô hình trình diễn không được coi là bản sao số',
+    ],
+  },
+  {
+    slug: 'tri-tue-nhan-tao',
+    name: 'Trí tuệ nhân tạo',
+    title: 'Tích hợp trí tuệ nhân tạo',
+    short: 'Hỏi đáp theo tư liệu, tìm kiếm thông minh, thuyết minh đa ngôn ngữ, hỗ trợ biên tập.',
+    intro:
+      'Trí tuệ nhân tạo (AI) là lớp chức năng đặt trên nền dữ liệu di sản đã được duyệt, không phải sản phẩm riêng phải triển khai ngay. Khi dữ liệu đủ tin cậy, AI giúp người dùng hỏi đáp, tìm kiếm và nghe thuyết minh bằng ngôn ngữ của mình, đồng thời giúp đội biên tập làm việc nhanh hơn.',
+    icon: 'spark',
+    tone: 'jade',
+    status: 'dev',
+    problem:
+      'Người dùng muốn hỏi một câu và nhận câu trả lời, thay vì đọc hết hồ sơ. Nhưng AI trả lời từ nguồn không kiểm chứng có thể sai lệch lịch sử, điều không chấp nhận được với di sản.',
+    how: [
+      'Chuẩn bị kho tri thức từ dữ liệu đã được duyệt',
+      'Xác định phạm vi dữ liệu và danh sách câu hỏi kiểm thử',
+      'Kiểm thử cả tình huống thiếu nguồn và câu hỏi ngoài phạm vi',
+      'Người chịu trách nhiệm kiểm duyệt trước khi mở cho người dùng',
+    ],
+    features: [
+      { title: 'Trợ lý hỏi đáp', text: 'Trả lời về di tích dựa trên tư liệu được duyệt, dẫn nguồn khi có thể và nói rõ khi không đủ dữ liệu.', status: 'dev' },
+      { title: 'Thuyết minh đa ngôn ngữ', text: 'Tạo bản thuyết minh văn bản, âm thanh từ nội dung đã thẩm định; bản dịch quan trọng được người kiểm tra.', status: 'dev' },
+      { title: 'Tìm kiếm thông minh', text: 'Tra cứu di tích, hiện vật, nhân vật, lễ hội bằng câu hỏi tự nhiên.', status: 'dev' },
+      { title: 'Hỗ trợ sản xuất nội dung', text: 'Tạo bản nháp câu chuyện, kịch bản, bài giới thiệu để nhân sự biên tập và phê duyệt.', status: 'dev' },
+    ],
+    outputs: ['Kho tri thức và phạm vi dữ liệu', 'Bộ câu hỏi kiểm thử', 'Bản demo có kiểm duyệt', 'Thuyết minh đa ngôn ngữ đã được người kiểm tra'],
+    forWho: ['Ban quản lý di tích, bảo tàng', 'Điểm đến đón khách quốc tế', 'Đội biên tập nội dung văn hóa'],
+    demo: 'Đang chuẩn bị bản demo hỏi đáp trên dữ liệu di tích đã duyệt, kèm danh sách câu hỏi kiểm thử và người kiểm duyệt.',
+    limits: [
+      'AI chỉ trả lời trong phạm vi dữ liệu đã được duyệt',
+      'AI có thể sai; mọi nội dung công bố đều qua người kiểm duyệt',
+      'Đây là chức năng đang phát triển, chưa phải năng lực đã hoàn tất',
+    ],
+  },
+  {
+    slug: 'noi-dung-van-hoa',
+    name: 'Nội dung & sản phẩm văn hóa',
+    title: 'Sáng tạo nội dung và sản phẩm văn hóa',
+    short: 'Phim, hoạt hình, thuyết minh, bộ nhận diện, ấn phẩm và quà lưu niệm gắn bản sắc địa phương.',
+    intro:
+      'Từ tư liệu đã số hóa, chúng tôi kể lại câu chuyện di sản bằng hình ảnh, phim, thuyết minh và các sản phẩm văn hóa mang bản sắc địa phương. Mỗi sản phẩm ghi rõ đâu là dữ kiện lịch sử, đâu là truyền tích và đâu là ý tưởng sáng tạo.',
+    icon: 'film',
+    tone: 'lantern',
+    status: 'custom',
+    problem:
+      'Làng nghề, di tích có nhiều câu chuyện hay nhưng thiếu hình ảnh, video và sản phẩm để giới thiệu. Nội dung tự làm thường thiếu nhất quán, lẫn giữa sử liệu và truyền thuyết.',
+    how: [
+      'Chọn câu chuyện từ hồ sơ và tư liệu đã duyệt',
+      'Viết kịch bản, thiết kế; ghi rõ nguồn và tính chất nội dung',
+      'Sản xuất hình ảnh, phim, ấn phẩm hoặc sản phẩm mẫu',
+      'Duyệt cùng đơn vị quản lý trước khi phát hành',
+    ],
+    features: [
+      { title: 'Câu chuyện và bài giới thiệu', text: 'Câu chuyện di tích, lễ hội, nghề truyền thống, viết dễ hiểu và có nguồn.', status: 'live' },
+      { title: 'Phim, hoạt hình, thuyết minh', text: 'Phim giới thiệu, hoạt hình kể chuyện và bản thuyết minh cho di tích, làng nghề.', status: 'custom' },
+      { title: 'Bộ nhận diện', text: 'Logo, màu sắc, mẫu đồ họa cho làng nghề, điểm đến, sự kiện văn hóa.', status: 'custom' },
+      { title: 'Ấn phẩm và quà lưu niệm', text: 'Cẩm nang, bản đồ in, quà lưu niệm lấy cảm hứng từ hoa văn và câu chuyện địa phương.', status: 'dev' },
+    ],
+    outputs: ['Câu chuyện, bài giới thiệu có nguồn', 'Video, hoạt hình, thuyết minh', 'Bộ nhận diện, ấn phẩm, sản phẩm mẫu'],
+    forWho: ['Làng nghề, hợp tác xã', 'Đơn vị văn hóa, ban quản lý di tích', 'Điểm đến, khu du lịch'],
+    demo: 'Câu chuyện lễ hội và nghề truyền thống trên cổng di sản Bình Minh (hội Bình Đà, nghề làm tương Cự Đà) và Đại Xuyên (hát trống quân Phúc Lâm).',
+    limits: [
+      'Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo',
+      'Dùng hình ảnh, hoa văn di sản cần sự đồng ý của đơn vị quản lý',
+      'Sản phẩm văn hóa đang nghiên cứu được ghi là định hướng, thử nghiệm',
+    ],
+  },
+  {
+    slug: 'du-lich-di-san',
+    name: 'Du lịch & kinh tế di sản',
+    title: 'Phát triển du lịch và kinh tế di sản',
+    short: 'Thiết kế trải nghiệm, tuyến tham quan và kết nối thông tin, sản phẩm, dịch vụ địa phương.',
+    intro:
+      'Khi di sản đã được số hóa và có dữ liệu, bước tiếp theo là giúp người dân, du khách đến và trải nghiệm. Chúng tôi thiết kế tuyến tham quan, bản đồ hành trình và kết nối thông tin về sản phẩm, dịch vụ địa phương, để giá trị văn hóa đến được với cộng đồng.',
+    icon: 'map',
+    tone: 'lagoon',
+    status: 'custom',
+    problem:
+      'Nhiều di tích, làng nghề ở gần nhau nhưng chưa được kết nối thành hành trình. Du khách không biết nên đi đâu, xem gì; sản phẩm và dịch vụ địa phương khó đến được với khách.',
+    how: [
+      'Khảo sát tài nguyên di sản, sản phẩm và dịch vụ địa phương',
+      'Thiết kế tuyến tham quan và trải nghiệm theo chủ đề',
+      'Dựng bản đồ hành trình và thông tin điểm đến',
+      'Kết nối thông tin với đối tác địa phương khi được đồng ý',
+    ],
+    features: [
+      { title: 'Bản đồ hành trình', text: 'Tuyến tham quan theo chủ đề và thời lượng, xem trên điện thoại.', status: 'pilot' },
+      { title: 'Giới thiệu điểm đến', text: 'Thông tin điểm đến, lịch lễ hội, cẩm nang tham quan.', status: 'live' },
+      { title: 'Thiết kế trải nghiệm', text: 'Hoạt động trải nghiệm gắn với nghề truyền thống, lễ hội, ẩm thực địa phương.', status: 'custom' },
+      { title: 'Kết nối sản phẩm, dịch vụ địa phương', text: 'Giới thiệu sản phẩm làng nghề, nơi ăn nghỉ và dịch vụ quanh điểm đến.', status: 'dev' },
+    ],
+    outputs: ['Bản đồ hành trình', 'Sơ đồ trải nghiệm', 'Thông tin điểm đến và lịch lễ hội'],
+    forWho: ['Khu du lịch, làng cổ, điểm đến', 'Doanh nghiệp lữ hành', 'UBND xã, phường có tiềm năng du lịch'],
+    demo: 'Lịch hội làng và hành trình du lịch văn hóa tâm linh trên cổng di sản Đại Xuyên (đang hoàn thiện).',
+    limits: [
+      'Không thay đơn vị lữ hành trong việc tổ chức tour',
+      'Thông tin dịch vụ địa phương chỉ đăng khi đơn vị cung cấp đồng ý',
+      'Các mô hình đang nghiên cứu được ghi là định hướng, thử nghiệm',
+    ],
   },
 ];
 
-// Mô hình kinh doanh ba tầng
-export const tiers = [
-  { icon: 'scan', title: 'Số hóa', text: 'Đưa điểm đến lên môi trường trực tuyến.' },
-  { icon: 'ticket', title: 'Kết nối thương mại', text: 'Du khách đặt dịch vụ, nhà cung cấp quản lý kinh doanh.' },
-  { icon: 'chart', title: 'Dữ liệu & hệ sinh thái', text: 'Mạng lưới điểm đến và sản phẩm dữ liệu hợp pháp.' },
+// Chuỗi giá trị: số hóa → dữ liệu → trải nghiệm & AI → sáng tạo → phát huy
+export const valueChain: { icon: string; title: string; text: string; solutions: ServiceSlug[] }[] = [
+  { icon: 'scan', title: 'Thu thập và số hóa', text: 'Khảo sát, chụp ảnh, ghi chép và chuyển tư liệu di tích sang môi trường số.', solutions: ['so-hoa-di-san', 'trai-nghiem-360-3d'] },
+  { icon: 'database', title: 'Chuẩn hóa, quản lý dữ liệu', text: 'Tổ chức dữ liệu theo cấu trúc thống nhất, có nguồn, phiên bản, quy trình duyệt và phân quyền.', solutions: ['co-so-du-lieu', 'ban-sao-so'] },
+  { icon: 'spark', title: 'Trải nghiệm và trí tuệ nhân tạo', text: 'Đưa dữ liệu đã duyệt thành tour 360°, mô hình 3D, hỏi đáp và thuyết minh đa ngôn ngữ.', solutions: ['trai-nghiem-360-3d', 'tri-tue-nhan-tao'] },
+  { icon: 'film', title: 'Sáng tạo sản phẩm', text: 'Kể lại câu chuyện di sản bằng phim, hình ảnh, ấn phẩm và sản phẩm văn hóa.', solutions: ['noi-dung-van-hoa'] },
+  { icon: 'map', title: 'Phát huy giá trị văn hóa và du lịch', text: 'Kết nối di sản với hành trình tham quan, trải nghiệm và sản phẩm địa phương.', solutions: ['du-lich-di-san'] },
 ];
 
-// Hệ sinh thái năm nhóm sản phẩm (triển khai theo mức độ ưu tiên thương mại)
-export const ecosystem = [
-  { icon: 'scan', name: 'Nam Kinh Điểm Đến Số', text: 'Ảnh 360°, tour ảo, website, bản đồ số, thuyết minh đa ngôn ngữ.', status: 'Triển khai ngay', href: '/giai-phap/diem-den-so' },
-  { icon: 'ticket', name: 'Nam Kinh Kết Nối Du Lịch', text: 'Du khách đặt dịch vụ, chủ điểm đến quản lý đơn và doanh thu.', status: 'Sản phẩm cốt lõi', href: '/giai-phap/ket-noi-du-lich' },
-  { icon: 'spark', name: 'Trải nghiệm du lịch thông minh', text: 'Trợ lý AI, AR/VR, trò chơi khám phá, bản đồ hành trình.', status: 'Theo dự án', href: '/giai-phap/trai-nghiem-so' },
-  { icon: 'temple', name: 'Kể Miền Di Sản', text: 'Cộng đồng khám phá di tích, làng nghề, câu chuyện địa phương.', status: 'Cộng đồng', href: '/gioi-thieu#hai-thuong-hieu' },
-  { icon: 'map', name: 'Dữ liệu du lịch & kinh tế đêm', text: 'Bản đồ du lịch, kinh tế đêm và báo cáo xu hướng.', status: 'Định hướng dài hạn', href: '/gioi-thieu#chang-duong' },
-];
-
-// Bốn nhóm khách hàng doanh nghiệp (B2B)
+// Bốn nhóm khách hàng và người sử dụng
 export const audiences = [
-  { icon: 'temple', title: 'Điểm đến văn hóa và di sản', text: 'Di tích, bảo tàng, làng nghề cần tham quan ảo và thuyết minh đa ngôn ngữ.', product: 'Điểm Đến Số' },
-  { icon: 'ticket', title: 'Doanh nghiệp cung cấp trải nghiệm', text: 'Xưởng làng nghề, khu sinh thái, khu vui chơi cần nhận đặt lịch và bán vé.', product: 'Kết Nối Du Lịch' },
-  { icon: 'bed', title: 'Lưu trú và dịch vụ du lịch', text: 'Homestay, khách sạn nhỏ, nhà hàng cần ảnh 360° và kết nối đặt chỗ.', product: 'Điểm Đến Số + Kết Nối' },
-  { icon: 'map', title: 'Cơ quan quản lý điểm đến', text: 'Cơ quan du lịch, ban quản lý cần bản đồ số và báo cáo dữ liệu.', product: 'Giải pháp theo dự án' },
+  { icon: 'temple', title: 'Cơ quan quản lý, xã phường, ban quản lý di tích, bảo tàng', text: 'Cần hồ sơ, dữ liệu đáng tin cậy để quản trị và bảo tồn: kho dữ liệu có cấu trúc, tra cứu, phân quyền, cập nhật và bàn giao được.', product: 'Số hóa · Cơ sở dữ liệu · Bản sao số' },
+  { icon: 'compass', title: 'Khu du lịch, làng cổ, điểm đến, doanh nghiệp du lịch', text: 'Cần giới thiệu điểm đến và trải nghiệm: dễ dùng trên điện thoại, tham quan 360°/3D, thuyết minh và thông tin đa ngôn ngữ.', product: '360°/3D · AI · Du lịch di sản' },
+  { icon: 'leaf', title: 'Làng nghề, hợp tác xã, đơn vị văn hóa', text: 'Cần câu chuyện, hình ảnh, nhận diện và nội dung giới thiệu, kết nối bản sắc địa phương với sản phẩm văn hóa.', product: 'Nội dung & sản phẩm văn hóa' },
+  { icon: 'users', title: 'Du khách, học sinh, cộng đồng', text: 'Khám phá, hỏi đáp, học tập: thông tin dễ hiểu, có nguồn, thân thiện và dễ truy cập.', product: 'Người sử dụng' },
 ];
 
 // Nam Kinh Digital khác gì
 export const differences = {
-  chain: ['Giới thiệu điểm đến', 'Trải nghiệm số', 'Đặt dịch vụ', 'Quản trị', 'Phân tích dữ liệu'],
+  chain: valueChain.map((v) => v.title),
   items: [
-    { vs: 'Khác một công ty làm website', text: 'Công ty làm website thường bàn giao giao diện rồi kết thúc. Chúng tôi cung cấp cả hệ thống: trang giới thiệu, trải nghiệm số, đặt dịch vụ, quản trị và báo cáo, liên kết với nhau, để website thực sự mang về khách và doanh thu.' },
-    { vs: 'Khác một nền tảng đặt dịch vụ', text: 'Nền tảng đặt dịch vụ giữ khách hàng và thu hoa hồng trên từng đơn. Chúng tôi trao công nghệ cho chính chủ điểm đến: tự nhận đặt chỗ trực tiếp, tự quản lý khách hàng và doanh thu, và vẫn dùng được phần mềm đặt phòng, POS đang có.' },
-    { vs: 'Khác một công ty số hóa di sản', text: 'Số hóa di sản thường dừng ở bộ ảnh 360° hay mô hình 3D. Với Bình Minh và Đại Xuyên, chúng tôi làm cả hồ sơ di tích có nguồn, bản đồ số, lễ hội và lịch hội làng, rồi tiếp tục cập nhật trên nền tảng sau bàn giao.' },
+    { vs: 'Khác một công ty làm website', text: 'Website chỉ là nơi hiển thị. Chúng tôi bắt đầu từ dữ liệu: hồ sơ có nguồn, cấu trúc thống nhất, quy trình duyệt, để nội dung dùng lại được cho bản đồ, tour 360°, AI và ấn phẩm, và vẫn cập nhật được sau bàn giao.' },
+    { vs: 'Khác một đơn vị chụp ảnh 360°', text: 'Tour 360° là một phần của trải nghiệm, không phải đích đến. Mỗi chú thích trong tour lấy từ hồ sơ đã được duyệt và gắn với bản đồ, cơ sở dữ liệu của di tích.' },
+    { vs: 'Khác một sản phẩm AI đơn lẻ', text: 'AI chỉ đáng tin khi dữ liệu đáng tin. Chúng tôi chuẩn bị kho tri thức đã duyệt trước; AI trả lời trong phạm vi đó, dẫn nguồn và nói rõ khi không đủ dữ liệu.' },
   ],
 };
 
-// Các con số về mô hình (không phải số liệu kinh doanh đã đạt được)
+// Các con số (cần người kiểm duyệt xác nhận trước khi công bố)
 export const stats = [
-  { value: 3, suffix: '', label: 'Tầng giá trị' },
-  { value: 5, suffix: '', label: 'Nhóm giải pháp' },
-  { value: 4, suffix: '', label: 'Nhóm khách hàng' },
-  { value: 2, suffix: '', label: 'Thương hiệu' },
-];
-
-// Quy trình vận hành (là một chuỗi bước nên được đánh số)
-export const process = [
-  { title: 'Số hóa điểm đến', text: 'Khảo sát, chụp 360°, số hóa thông tin và câu chuyện.' },
-  { title: 'Đưa lên nền tảng', text: 'Website, trang đặt chỗ và tài khoản quản trị riêng.' },
-  { title: 'Du khách đặt chỗ', text: 'Du khách đặt qua Google, Facebook, website; đơn tự chuyển đến chủ.' },
-  { title: 'Quản trị & báo cáo', text: 'Chủ điểm đến xác nhận, phục vụ, theo dõi doanh thu.' },
+  { value: 7, suffix: '', label: 'Nhóm giải pháp' },
+  { value: 5, suffix: '', label: 'Bước chuỗi giá trị' },
+  { value: 2, suffix: '', label: 'Cổng di sản số cấp xã' },
+  { value: 140, suffix: '+', label: 'Di tích đã số hóa' },
 ];
 
 export type Project = {
@@ -197,7 +373,7 @@ export type Project = {
   title: string;
   client: string;
   location: string;
-  category: Service['slug'];
+  category: ServiceSlug;
   year: number;
   summary: string;
   result: string; // mục tiêu của mô hình (chưa phải kết quả đã đạt)
@@ -268,53 +444,53 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-// MÔ HÌNH TRIỂN KHAI MẪU – minh họa cách giải pháp áp dụng cho từng loại điểm đến
+// MÔ HÌNH TRIỂN KHAI MẪU – minh họa cách giải pháp áp dụng cho từng loại đơn vị (chưa phải dự án)
 export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'diem-den-so', year: 2027, summary: 'Tour 360°, bản đồ số và thuyết minh đa ngôn ngữ qua mã QR.', result: 'Mục tiêu: khám phá bằng ngôn ngữ của mình', image: photos.projHeritage.src },
-  { slug: 'lang-nghe-dat-lich', title: 'Đặt lịch trải nghiệm làng nghề', client: 'Mô hình mẫu – Xưởng gốm làng nghề', location: 'Bát Tràng', category: 'ket-noi-du-lich', year: 2027, summary: 'Đặt lịch làm gốm theo khung giờ, chủ xưởng xác nhận trên điện thoại.', result: 'Mục tiêu: bán trải nghiệm trực tuyến mỗi ngày', image: photos.projCraft.src },
-  { slug: 'bao-tang-3d', title: 'Bảo tàng số và hiện vật 3D', client: 'Mô hình mẫu – Bảo tàng', location: 'Huế', category: 'trai-nghiem-so', year: 2027, summary: 'Hiện vật 3D kèm trợ lý AI thuyết minh.', result: 'Mục tiêu: mở cửa trưng bày trực tuyến', image: photos.projMuseum.src },
-  { slug: 'homestay-360-dat-phong', title: 'Homestay 360° kết nối đặt phòng', client: 'Mô hình mẫu – Homestay', location: 'Đà Lạt', category: 'ket-noi-du-lich', year: 2027, summary: 'Ảnh 360° kết nối phần mềm đặt phòng sẵn có.', result: 'Mục tiêu: tăng đặt phòng trực tiếp', image: photos.projStay.src },
-  { slug: 'khu-sinh-thai-kham-pha', title: 'Hành trình khám phá khu sinh thái', client: 'Mô hình mẫu – Khu du lịch sinh thái', location: 'Ninh Bình', category: 'trai-nghiem-so', year: 2028, summary: 'Trò chơi khám phá QR/NFC và bản đồ hành trình.', result: 'Mục tiêu: du khách ở lại lâu hơn', image: photos.projEco.src },
-  { slug: 'ban-do-so-dia-phuong', title: 'Bản đồ số du lịch địa phương', client: 'Mô hình mẫu – Cơ quan quản lý du lịch', location: 'Cấp tỉnh', category: 'diem-den-so', year: 2028, summary: 'Bản đồ số các điểm đến kèm báo cáo cho quản lý.', result: 'Mục tiêu: quản lý bằng dữ liệu', image: photos.projMap.src },
+  { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'trai-nghiem-360-3d', year: 2027, summary: 'Tour 360° có chú thích lấy từ hồ sơ đã duyệt, gắn với bản đồ số của di tích.', result: 'Mục tiêu: tham quan không gian di tích từ xa', image: photos.projHeritage.src },
+  { slug: 'csdl-di-tich-xa', title: 'Cơ sở dữ liệu di tích cấp xã', client: 'Mô hình mẫu – UBND xã', location: 'Hà Nội', category: 'co-so-du-lieu', year: 2027, summary: 'Hồ sơ di tích, lễ hội, nhân vật và tọa độ trong một kho dữ liệu có quy trình duyệt và phân quyền cập nhật.', result: 'Mục tiêu: dữ liệu được quản lý, cập nhật theo thời gian', image: photos.audAuthority.src },
+  { slug: 'lang-nghe-cau-chuyen', title: 'Kể chuyện làng nghề', client: 'Mô hình mẫu – Làng nghề gốm', location: 'Bát Tràng', category: 'noi-dung-van-hoa', year: 2027, summary: 'Hồ sơ nghề, nghệ nhân, quy trình làm gốm, video giới thiệu và bộ nhận diện.', result: 'Mục tiêu: lưu giữ và giới thiệu bản sắc làng nghề', image: photos.projCraft.src },
+  { slug: 'bao-tang-ai', title: 'Hỏi đáp hiện vật bảo tàng', client: 'Mô hình mẫu – Bảo tàng', location: 'Huế', category: 'tri-tue-nhan-tao', year: 2027, summary: 'Trợ lý hỏi đáp và thuyết minh đa ngôn ngữ dựa trên tư liệu hiện vật đã được bảo tàng duyệt.', result: 'Mục tiêu: hỏi đáp có nguồn, có người kiểm duyệt', image: photos.projMuseum.src },
+  { slug: 'hanh-trinh-di-san', title: 'Hành trình trải nghiệm di sản', client: 'Mô hình mẫu – Khu du lịch', location: 'Ninh Bình', category: 'du-lich-di-san', year: 2028, summary: 'Bản đồ hành trình theo chủ đề, điểm dừng có mã QR và thông tin sản phẩm địa phương.', result: 'Mục tiêu: kết nối điểm đến với trải nghiệm địa phương', image: photos.projEco.src },
+  { slug: 'so-hoa-ho-so-tinh', title: 'Số hóa hồ sơ di tích địa phương', client: 'Mô hình mẫu – Cơ quan quản lý văn hóa', location: 'Cấp tỉnh', category: 'so-hoa-di-san', year: 2028, summary: 'Hồ sơ số các di tích trên địa bàn, trang giới thiệu và bản đồ số dùng chung.', result: 'Mục tiêu: hồ sơ di tích tập trung, tra cứu được', image: photos.projMap.src },
 ];
 
-// Thông điệp dành cho từng nhóm (hiển thị ở khung trượt trên trang chủ và trang Dự án)
+// Thông điệp dành cho từng nhóm (hiển thị ở khung trượt trên trang Dự án)
 export const testimonials = [
-  { quote: 'Đưa điểm đến lên môi trường số, để du khách đặt trải nghiệm và anh chị quản lý kinh doanh dễ hơn.', name: 'Với chủ điểm đến', role: 'Số hóa và kinh doanh trên một nền tảng' },
-  { quote: 'Số hóa, quảng bá và quản lý điểm đến bằng dữ liệu.', name: 'Với cơ quan quản lý', role: 'Quản lý điểm đến bằng dữ liệu' },
-  { quote: 'Kết nối điểm đến, nhà cung cấp và du khách trong một hệ sinh thái số.', name: 'Với đối tác', role: 'Cùng xây hệ sinh thái du lịch số' },
-  { quote: 'Doanh thu triển khai kết hợp phần mềm thuê bao, hình thành tài sản công nghệ dài hạn.', name: 'Với nhà đầu tư', role: 'Doanh thu định kỳ, tài sản công nghệ dài hạn' },
+  { quote: 'Hồ sơ di sản có nguồn, có cấu trúc, cập nhật và bàn giao được.', name: 'Với cơ quan quản lý', role: 'Dữ liệu di sản đáng tin cậy' },
+  { quote: 'Giới thiệu điểm đến bằng hình ảnh thật, tham quan 360° và thông tin dễ dùng trên điện thoại.', name: 'Với điểm đến, khu du lịch', role: 'Trải nghiệm từ dữ liệu thật' },
+  { quote: 'Kể câu chuyện làng nghề bằng hình ảnh, nhận diện và sản phẩm mang bản sắc.', name: 'Với làng nghề, đơn vị văn hóa', role: 'Bản sắc thành nội dung và sản phẩm' },
+  { quote: 'Khám phá di sản dễ hiểu, có nguồn, bằng ngôn ngữ của mình.', name: 'Với cộng đồng', role: 'Di sản gần hơn với mọi người' },
 ];
 
 export const faqs = [
-  { q: 'Nam Kinh Digital khác gì một công ty làm website?', a: 'Chúng tôi không chỉ bàn giao website, mà cung cấp cả hệ thống: giới thiệu, đặt dịch vụ, quản trị, dữ liệu, và đồng hành lâu dài.' },
-  { q: 'Tôi đang dùng phần mềm đặt phòng hoặc POS, có phải thay không?', a: 'Không. Chúng tôi tích hợp với phần mềm đặt phòng, POS bạn đang dùng.' },
-  { q: 'Chi phí được tính như thế nào?', a: 'Số hóa: gói triển khai và phí duy trì. Kết Nối Du Lịch: phí khởi tạo và thuê bao tháng. Giải pháp nâng cao: báo giá theo dự án.' },
-  { q: 'Du khách thanh toán qua đâu?', a: 'Qua cổng thanh toán tích hợp trên trang đặt dịch vụ; chủ điểm đến theo dõi doanh thu trong tài khoản quản trị.' },
-  { q: 'Dữ liệu của điểm đến và du khách được sử dụng ra sao?', a: 'Chỉ trong phạm vi được phép và có căn cứ pháp lý. Dữ liệu từng điểm đến được phân quyền riêng.' },
+  { q: 'Nam Kinh Digital khác gì một công ty làm website hay chụp ảnh 360°?', a: 'Chúng tôi bắt đầu từ dữ liệu di sản: hồ sơ có nguồn, cấu trúc thống nhất, quy trình duyệt. Website, tour 360°, bản đồ hay AI đều dùng chung nguồn dữ liệu đó và cập nhật được sau bàn giao.' },
+  { q: 'Tour 360°, mô hình 3D và bản sao số khác nhau thế nào?', a: 'Tour 360° giúp tham quan không gian từ xa. Mô hình 3D mô tả hình khối công trình, hiện vật. Bản sao số được dựng theo yêu cầu đo đạc, có cấu trúc dữ liệu và tiêu chuẩn phục vụ nghiên cứu, quản lý.' },
+  { q: 'Dữ liệu di sản sau khi số hóa thuộc về ai?', a: 'Quyền sở hữu, quyền sử dụng, sao lưu và xuất dữ liệu được thống nhất bằng văn bản với đơn vị quản lý trước khi triển khai. Chúng tôi không sử dụng hay thương mại hóa dữ liệu di sản khi chưa được phép.' },
+  { q: 'Trợ lý AI có trả lời sai không?', a: 'Có thể. Vì vậy AI chỉ trả lời trong phạm vi tư liệu đã được duyệt, dẫn nguồn khi có thể, nói rõ khi không đủ dữ liệu, và mọi bản demo đều có người kiểm duyệt. Chức năng AI hiện đang phát triển.' },
+  { q: 'Có thể triển khai từng phần không?', a: 'Có. Mỗi nhóm giải pháp dùng riêng được. Nhiều đơn vị bắt đầu từ số hóa hồ sơ di tích, sau đó mới mở rộng sang cơ sở dữ liệu, trải nghiệm 360° hay AI.' },
   { q: 'Kể Miền Di Sản là gì?', a: 'Cộng đồng do Nam Kinh Digital vận hành để khám phá di tích, làng nghề và câu chuyện địa phương.' },
 ];
 
 export const values = [
-  { title: 'Chân thực', text: 'Hình ảnh số đúng với trải nghiệm thật. Mỗi di tích chúng tôi số hóa đều có hồ sơ ghi rõ nguồn, ảnh 360° và flycam chụp tại chỗ, để du khách đến nơi thấy đúng như những gì đã xem.' },
-  { title: 'Đồng hành lâu dài', text: 'Bàn giao xong không phải là hết. Chúng tôi tiếp tục cập nhật nội dung, hỗ trợ vận hành và bổ sung tính năng trên nền tảng, để điểm đến không phải tự xoay xở sau khi dự án kết thúc.' },
-  { title: 'Dữ liệu minh bạch', text: 'Chỉ dùng dữ liệu có căn cứ pháp lý. Dữ liệu của từng điểm đến và du khách được phân quyền riêng, chủ điểm đến biết rõ dữ liệu nào được thu thập và dùng vào việc gì.' },
+  { title: 'Chân thực', text: 'Dùng tư liệu và hình ảnh di tích thật, ghi đúng nguồn và đúng tình trạng triển khai. Ảnh 360° và flycam chụp tại chỗ, để người xem đến nơi thấy đúng như những gì đã xem.' },
+  { title: 'Tôn trọng văn hóa', text: 'Công nghệ phục vụ di sản, không lấn át di sản. Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo; mọi bài viết đều có người kiểm duyệt.' },
+  { title: 'Dữ liệu minh bạch', text: 'Chỉ dùng dữ liệu đã rõ nguồn và quyền sử dụng. Quyền sở hữu, sao lưu và xuất dữ liệu được thống nhất với đơn vị quản lý; dữ liệu của từng đơn vị được phân quyền riêng.' },
 ];
 
-// Lộ trình phát triển 2026–2029
+// Lộ trình phát triển 2026–2029 (từ 2028 là định hướng)
 export const milestones = [
-  { year: 2026, text: 'Ra mắt cổng di sản số xã Bình Minh và xã Đại Xuyên (Hà Nội), số hóa hơn 140 di tích cùng lễ hội, nghề truyền thống của làng. Đây là những điểm mẫu đầu tiên, kiểm chứng mô hình số hóa điểm đến cấp xã.' },
-  { year: 2027, text: 'Hoàn thiện bộ sản phẩm Điểm Đến Số và Kết Nối Du Lịch, nhân rộng mô hình cổng di sản sang các xã, điểm đến khác. Khởi động Kể Miền Di Sản để đưa câu chuyện di tích, làng nghề đến cộng đồng.' },
-  { year: 2028, text: 'Mở rộng khách hàng dùng phần mềm theo thuê bao: khu du lịch, làng nghề, homestay, nhà hàng. Phát triển kênh đối tác với đơn vị lữ hành, chính quyền địa phương và nhà cung cấp dịch vụ.' },
-  { year: 2029, text: 'Mở rộng mạng lưới điểm đến số ra nhiều tỉnh thành. Ra mắt sản phẩm dữ liệu du lịch giúp cơ quan quản lý và doanh nghiệp theo dõi lượng khách, xu hướng và hiệu quả quảng bá.' },
+  { year: 2026, text: 'Ra mắt cổng di sản số xã Bình Minh và xã Đại Xuyên (Hà Nội), số hóa hơn 140 di tích cùng lễ hội, nghề truyền thống của làng. Đây là những điểm đầu tiên, kiểm chứng mô hình số hóa di sản cấp xã.' },
+  { year: 2027, text: 'Hoàn thiện cơ sở dữ liệu di sản cùng quy trình duyệt, cập nhật dữ liệu với đơn vị quản lý. Nhân rộng mô hình cổng di sản số sang các xã, điểm đến khác; thử nghiệm trợ lý hỏi đáp trên dữ liệu đã duyệt.' },
+  { year: 2028, text: 'Định hướng: mở rộng sang bảo tàng, làng nghề và khu du lịch với trải nghiệm 360°/3D, thuyết minh đa ngôn ngữ, nội dung và sản phẩm văn hóa.' },
+  { year: 2029, text: 'Định hướng: kết nối dữ liệu giữa các điểm đến khi được phép, hỗ trợ thiết kế tuyến tham quan và phát triển kinh tế di sản địa phương.' },
 ];
 
 export const team = [
-  { name: 'Nguyễn Văn A', role: 'Giám đốc điều hành', bio: 'Định hướng chiến lược và phát triển quan hệ đối tác của Nam Kinh Digital.' },
-  { name: 'Trần Thị B', role: 'Giám đốc công nghệ', bio: 'Phụ trách nền tảng Kết Nối Du Lịch và các tích hợp hệ thống.' },
-  { name: 'Lê Văn C', role: 'Trưởng bộ phận số hóa điểm đến', bio: 'Phụ trách chụp 360°, tour ảo, bản đồ số và thuyết minh đa ngôn ngữ.' },
-  { name: 'Phạm Thị D', role: 'Trưởng bộ phận cộng đồng', bio: 'Phát triển cộng đồng và nội dung Kể Miền Di Sản.' },
+  { name: 'Nguyễn Văn A', role: 'Giám đốc điều hành', bio: 'Định hướng chiến lược và quan hệ hợp tác của Nam Kinh Digital.' },
+  { name: 'Trần Thị B', role: 'Giám đốc công nghệ', bio: 'Phụ trách nền tảng dữ liệu di sản và các tích hợp hệ thống.' },
+  { name: 'Lê Văn C', role: 'Trưởng bộ phận số hóa di sản', bio: 'Phụ trách số hóa hồ sơ, chụp 360°, flycam và bản đồ số.' },
+  { name: 'Phạm Thị D', role: 'Trưởng bộ phận nội dung', bio: 'Phụ trách biên tập nội dung văn hóa và cộng đồng Kể Miền Di Sản.' },
 ];
 
-// Dải chữ chạy dưới phần đầu trang chủ: các loại điểm đến mà giải pháp phục vụ
-export const partners = ['Di tích lịch sử', 'Bảo tàng', 'Làng nghề', 'Nhà cổ', 'Khu du lịch sinh thái', 'Trang trại giáo dục', 'Khu vui chơi trải nghiệm', 'Homestay', 'Villa & khu nghỉ dưỡng', 'Nhà hàng du lịch', 'Ban quản lý điểm đến'];
+// Dải chữ chạy: các loại di sản và đơn vị mà giải pháp phục vụ
+export const partners = ['Di tích lịch sử', 'Đình, đền, chùa', 'Bảo tàng', 'Làng nghề', 'Làng cổ', 'Lễ hội truyền thống', 'Hợp tác xã', 'Đơn vị văn hóa', 'Khu du lịch', 'UBND xã, phường', 'Ban quản lý di tích'];

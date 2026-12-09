@@ -2,7 +2,7 @@
 title: Từ lượt xem đến lượt đặt – vì sao điểm đến cần nền tảng đặt dịch vụ riêng
 description: Du khách đã thích điểm đến của bạn trên mạng. Bước tiếp theo là để họ đặt trải nghiệm ngay, và để bạn quản lý đơn hàng dễ dàng.
 date: 2026-09-15
-category: ket-noi-du-lich
+category: du-lich-di-san
 author: Trần Thị B
 image: https://images.unsplash.com/photo-1747717863908-2fa2af36c88b
 ---

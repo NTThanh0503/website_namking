@@ -2,7 +2,7 @@
 title: Kể Miền Di Sản – đánh thức di sản bằng công nghệ
 description: Giới thiệu nền tảng cộng đồng Kể Miền Di Sản do Nam Kinh Digital phát triển, nơi mọi người cùng khám phá và kể lại câu chuyện của di tích, làng nghề, điểm đến văn hóa.
 date: 2026-11-10
-category: diem-den-so
+category: noi-dung-van-hoa
 author: Phạm Thị D
 image: https://images.unsplash.com/photo-1772210512850-8e22b3e523ea
 ---

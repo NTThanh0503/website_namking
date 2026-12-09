@@ -1,5 +1,5 @@
 ---
-// Phần đầu trang chủ: một ảnh tông sáng toàn màn hình (vịnh biển xanh ngọc), chữ ở góc dưới bên trái.
+// Phần đầu trang chủ: ảnh di tích thật toàn màn hình (Đình Cổ Chế, Đại Xuyên), chữ ở góc dưới bên trái.
 // Khi tải trang: ảnh thu nhẹ về khung, chữ hiện dần lên (một lần).
 // Thanh menu nằm trong suốt đè lên ảnh (xem lớp html.has-hero trong Header.astro).
 import Photo from './Photo.astro';
@@ -12,14 +12,14 @@ const { company } = getData(lang);
 
 const t = {
   vi: {
-    title: 'Nền tảng số hóa và kết nối kinh doanh du lịch',
-    lead: 'Du khách khám phá và đặt trải nghiệm, chủ điểm đến quản lý kinh doanh, tất cả trên một nền tảng.',
-    cta: 'Nhận tư vấn miễn phí', more: 'Xem các giải pháp', label: 'Giới thiệu Nam Kinh Digital',
+    title: 'Đánh thức giá trị di sản bằng công nghệ',
+    lead: 'Nền tảng công nghệ phát triển giá trị di sản: số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di tích, làng nghề, bảo tàng và điểm đến.',
+    cta: 'Liên hệ trao đổi', more: 'Xem bảy nhóm giải pháp', label: 'Giới thiệu Nam Kinh Digital',
   },
   en: {
-    title: 'A platform to digitize and connect travel businesses',
-    lead: 'Travellers discover and book experiences, owners run their business, all on one platform.',
-    cta: 'Get free advice', more: 'See our solutions', label: 'About Nam Kinh Digital',
+    title: 'Awakening the value of heritage through technology',
+    lead: 'The technology platform for developing heritage value: digitizing, managing data, preserving and promoting heritage sites, craft villages, museums and destinations.',
+    cta: 'Talk to us', more: 'See our seven solutions', label: 'About Nam Kinh Digital',
   },
 }[lang];
 ---

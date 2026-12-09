@@ -10,8 +10,8 @@ type Pic = { src: string; vi: string; en: string; pos?: string };
 const u = (id: string) => `https://images.unsplash.com/photo-${id}`;
 
 export const photos = {
-  // Ba ô ảnh phần đầu trang chủ (theo khẩu hiệu)
-  heroPlace: { src: u('1748102289437-ce4aa1888675'), vi: 'Vịnh biển Việt Nam xanh ngọc với những đảo đá vôi nhìn từ trên cao', en: 'A turquoise Vietnamese bay with limestone islands, seen from above', pos: '50% 60%' },
+  // Ảnh phần đầu trang chủ: ảnh di tích thật (Đình Cổ Chế, Đại Xuyên)
+  heroPlace: { src: '/images/du-an/dai-xuyen-dinh-co-che.webp', vi: 'Toàn cảnh Đình Cổ Chế bên hồ, mái ngói đỏ giữa làng và đồng ruộng, nhìn từ trên cao', en: 'Co Che communal house beside its lake, red tile roofs among the village and fields, from above', pos: '50% 50%' },
   heroGuest: { src: u('1595986630530-969786b19b4d'), vi: 'Một du khách mỉm cười khi xem điện thoại', en: 'A traveller smiling at her phone', pos: '50% 30%' },
   heroCraft: { src: u('1760894192884-37a7037200ba'), vi: 'Nghệ nhân làng gốm đang tạo hình trên bàn xoay', en: 'A potter shaping clay on a wheel', pos: '50% 50%' },
 
@@ -27,10 +27,14 @@ export const photos = {
   meeting: { src: u('1758691737278-3af15b37af48'), vi: 'Buổi làm việc với đối tác', en: 'A working session with a partner' },
   laptop: { src: u('1531538606174-0f90ff5dce83'), vi: 'Hai người cùng làm việc trên máy tính', en: 'Two people working on a laptop' },
 
-  // Ba giải pháp
-  'diem-den-so': { src: u('1767603087616-b7620d39a42f'), vi: 'Nhóm du khách mặc áo dài trước một công trình cổ', en: 'Visitors in ao dai in front of a historic building', pos: '50% 35%' },
-  'ket-noi-du-lich': { src: u('1683014645709-947d8b0a2b54'), vi: 'Du khách đội nón dùng điện thoại để đặt trải nghiệm', en: 'A traveller in a hat booking on her phone', pos: '50% 30%' },
-  'trai-nghiem-so': { src: u('1637578035851-c5b169722de1'), vi: 'Khách tham quan trong một bảo tàng', en: 'Visitors inside a museum' },
+  // Bảy nhóm giải pháp (khóa = slug của giải pháp). Ảnh trong /images là ảnh thật từ dự án.
+  'so-hoa-di-san': { src: u('1767603087616-b7620d39a42f'), vi: 'Nhóm người mặc áo dài trước một công trình cổ', en: 'People in ao dai in front of a historic building', pos: '50% 35%' },
+  'co-so-du-lieu': { src: u('1785902082866-384f1df89285'), vi: 'Đồng nghiệp cùng rà soát tài liệu', en: 'Colleagues reviewing documents together' },
+  'trai-nghiem-360-3d': { src: '/images/du-an/binh-minh-dinh-noi.webp', vi: 'Đình Nội và ao sen nhìn từ trên cao, giữa những mái nhà làng Bình Đà', en: 'Dinh Noi communal house and its lotus pond from above, among the roofs of Binh Da village' },
+  'ban-sao-so': { src: '/images/du-an/binh-minh-den-vi.webp', vi: 'Tòa Tiền tế Đền Vĩ nhìn từ sân đền', en: 'The front hall of Vi Temple seen from the courtyard' },
+  'tri-tue-nhan-tao': { src: u('1595986630530-969786b19b4d'), vi: 'Một người mỉm cười khi xem điện thoại', en: 'A person smiling at her phone', pos: '50% 30%' },
+  'noi-dung-van-hoa': { src: u('1760894192884-37a7037200ba'), vi: 'Nghệ nhân làng gốm đang tạo hình trên bàn xoay', en: 'A potter shaping clay on a wheel' },
+  'du-lich-di-san': { src: u('1722987170598-556327f43fc7'), vi: 'Du khách trải nghiệm thuyền thúng trên sông', en: 'Visitors riding basket boats on a river' },
 
   // Bốn nhóm khách hàng
   audHeritage: { src: u('1744364488201-8c4f61482814'), vi: 'Du khách đi vào cổng một ngôi đền', en: 'Visitors walking towards a temple entrance' },

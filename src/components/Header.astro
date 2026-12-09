@@ -10,13 +10,13 @@ import Photo from './Photo.astro';
 import { pic, type PhotoKey } from '../data/photos';
 
 const lang = getLang(Astro.url);
-const { nav, company, services } = getData(lang);
+const { nav, company, services, projects } = getData(lang);
 const L = (href: string) => localizePath(href, lang);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
 const t = {
   vi: {
-    main: 'Điều hướng chính', mobile: 'Điều hướng di động', cta: 'Nhận tư vấn', ctaMobile: 'Nhận tư vấn miễn phí', menu: 'Mở menu',
+    main: 'Điều hướng chính', mobile: 'Điều hướng di động', cta: 'Liên hệ', ctaMobile: 'Liên hệ trao đổi', menu: 'Mở menu',
     search: 'Tìm kiếm', sub: (l: string) => `Mở mục ${l}`,
     about: [
       { label: 'Chúng tôi là ai', desc: `${company.brand} làm gì`, hash: 'cau-chuyen' },
@@ -28,7 +28,7 @@ const t = {
     allNews: 'Xem tất cả bài viết',
   },
   en: {
-    main: 'Main navigation', mobile: 'Mobile navigation', cta: 'Get advice', ctaMobile: 'Get free advice', menu: 'Open menu',
+    main: 'Main navigation', mobile: 'Mobile navigation', cta: 'Contact', ctaMobile: 'Talk to us', menu: 'Open menu',
     search: 'Search', sub: (l: string) => `Open ${l} submenu`,
     about: [
       { label: 'Who we are', desc: `What ${company.brand} does`, hash: 'cau-chuyen' },
@@ -50,7 +50,7 @@ const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'projH
 const subs: Record<string, SubItem[]> = {
   '/gioi-thieu': t.about.map((a) => ({ label: a.label, desc: a.desc, href: L(`/gioi-thieu#${a.hash}`) })),
   '/du-an': [
-    ...services.map((s) => ({ label: s.name, desc: s.title, href: L(`/du-an?linh-vuc=${s.slug}`) })),
+    ...services.filter((s) => projects.some((p) => p.category === s.slug)).map((s) => ({ label: s.name, desc: s.title, href: L(`/du-an?linh-vuc=${s.slug}`) })),
     { label: t.allProjects, href: L('/du-an'), all: true },
   ],
   '/tin-tuc': [

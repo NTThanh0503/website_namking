@@ -1,7 +1,7 @@
 # Website giới thiệu công ty – NAM KINH GROUP
 
 Website tĩnh xây bằng **Astro 7**, không cần backend hay database.
-Thương hiệu công nghệ: Nam Kinh Digital – Nền tảng Số hóa & Kết nối Kinh doanh Du lịch (kèm thương hiệu cộng đồng Kể Miền Di Sản). Hướng nội dung: xem docs/huong-noi-dung.md.
+Thương hiệu công nghệ: Nam Kinh Digital – Nền tảng công nghệ phát triển giá trị di sản (kèm thương hiệu cộng đồng Kể Miền Di Sản). Hướng nội dung: xem docs/huong-noi-dung.md.
 
 ## Chạy thử trên máy
 

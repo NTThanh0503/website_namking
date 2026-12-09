@@ -5,8 +5,8 @@ const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company, nav, services } = getData(lang);
 const t = {
-  vi: { services: 'Dịch vụ', company: 'Công ty', contact: 'Liên hệ', tax: 'MST', top: 'Lên đầu trang', directions: 'Chỉ đường trên Google Maps' },
-  en: { services: 'Services', company: 'Company', contact: 'Contact', tax: 'Tax ID', top: 'Back to top', directions: 'Get directions on Google Maps' },
+  vi: { services: 'Giải pháp', company: 'Công ty', contact: 'Liên hệ', tax: 'MST', top: 'Lên đầu trang', directions: 'Chỉ đường trên Google Maps' },
+  en: { services: 'Solutions', company: 'Company', contact: 'Contact', tax: 'Tax ID', top: 'Back to top', directions: 'Get directions on Google Maps' },
 }[lang];
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
     <div>
       <h2 class="f-title">{t.services}</h2>
       <ul class="f-list">
-        {services.map((s) => <li><a href={L(`/giai-phap/${s.slug}`)}>{s.title}</a></li>)}
+        {services.map((s) => <li><a href={L(`/giai-phap/${s.slug}`)}>{s.name}</a></li>)}
       </ul>
     </div>
     <div>

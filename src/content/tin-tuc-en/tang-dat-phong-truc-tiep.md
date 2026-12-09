@@ -2,7 +2,7 @@
 title: From views to bookings – why destinations need their own booking platform
 description: Travellers already like your destination online. The next step is letting them book an experience right away, and letting you manage orders with ease.
 date: 2026-09-15
-category: ket-noi-du-lich
+category: du-lich-di-san
 author: Tran Thi B
 image: https://images.unsplash.com/photo-1747717863908-2fa2af36c88b
 ---

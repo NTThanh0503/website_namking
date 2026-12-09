@@ -2,7 +2,7 @@
 title: 5 lý do điểm đến nên có tham quan ảo 360°
 description: Với di tích, làng nghề hay homestay, tour 360° là cách nhanh nhất để du khách hiểu và tin tưởng điểm đến trước khi lên đường.
 date: 2026-10-28
-category: diem-den-so
+category: trai-nghiem-360-3d
 author: Lê Văn C
 image: https://images.unsplash.com/photo-1573911932098-5e3e90f59f15
 ---

@@ -1,62 +1,114 @@
 ---
+// Trang chi tiết một giải pháp. Theo mẫu chung, trang trả lời đủ bảy câu hỏi:
+// vấn đề → cách vận hành → chức năng → ai sử dụng (và đầu ra) → hình ảnh/demo
+// → phạm vi và giới hạn → tình trạng triển khai.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
+import StatusTag from '../components/StatusTag.astro';
 import { getLang, localizePath } from '../i18n';
-import { getData, type Service } from '../data';
+import { getData, type ServiceSlug, type Status } from '../data';
 
-interface Props { slug: Service['slug'] }
+interface Props { slug: ServiceSlug }
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, projects, caseStudies } = getData(lang);
-const s = services.find((x) => x.slug === Astro.props.slug)!;
+const { services, projects, caseStudies, statusLabels } = getData(lang);
+const idx = services.findIndex((x) => x.slug === Astro.props.slug);
+const s = services[idx];
 const related = projects.filter((p) => p.category === s.slug).slice(0, 3);
 const others = services.filter((x) => x.slug !== s.slug);
-const name = s.name.toLowerCase();
+// Đếm số chức năng theo từng tình trạng (hiện ở mục Tình trạng triển khai)
+const order: Status[] = ['live', 'pilot', 'dev', 'custom'];
+const counts = order.map((st) => ({ st, n: s.features.filter((f) => f.status === st).length })).filter((c) => c.n > 0);
 const t = {
   vi: {
     services: 'Giải pháp',
-    quote: 'Nhận tư vấn và báo giá',
-    what: 'Chúng tôi làm gì',
-    get: 'Bạn nhận được gì',
-    forWho: 'Phù hợp với',
-    delivered: 'Dự án đã triển khai',
+    contact: 'Liên hệ trao đổi',
+    group: 'Nhóm giải pháp',
+    problem: 'Vấn đề cần giải quyết',
+    how: 'Giải pháp vận hành như thế nào',
+    features: 'Chức năng',
+    featuresLead: 'Mỗi chức năng ghi rõ tình trạng triển khai hiện nay.',
+    outputs: 'Sản phẩm đầu ra',
+    forWho: 'Ai sử dụng',
+    demo: 'Hình ảnh và demo',
     visit: 'Xem website dự án',
     newTab: '(mở tab mới)',
+    limits: 'Phạm vi và giới hạn',
+    status: 'Tình trạng triển khai',
+    statusText: (label: string) => `Tình trạng chung của nhóm giải pháp: ${label.toLowerCase()}.`,
+    unit: 'chức năng',
     related: 'Mô hình triển khai mẫu',
-    others: 'Giải pháp khác',
+    relatedNote: 'Mô hình minh họa, chưa phải dự án đã bàn giao.',
+    others: 'Các nhóm giải pháp khác',
   },
   en: {
     services: 'Solutions',
-    quote: 'Get advice and a quote',
-    what: 'What we do',
-    get: 'What you get',
-    forWho: 'Ideal for',
-    delivered: 'Delivered projects',
+    contact: 'Talk to us',
+    group: 'Solution group',
+    problem: 'The problem',
+    how: 'How it works',
+    features: 'Capabilities',
+    featuresLead: 'Each capability shows its current deployment status.',
+    outputs: 'Outputs',
+    forWho: 'Who uses it',
+    demo: 'Images and demos',
     visit: 'Visit the project site',
     newTab: '(opens in a new tab)',
+    limits: 'Scope and limits',
+    status: 'Deployment status',
+    statusText: (label: string) => `Overall status of this solution group: ${label.toLowerCase()}.`,
+    unit: 'capabilities',
     related: 'Pilot deployment models',
-    others: 'Other solutions',
+    relatedNote: 'Illustrative models, not delivered projects.',
+    others: 'Other solution groups',
   },
 }[lang];
 ---
 <BaseLayout title={s.title} description={s.short}>
   <PageHero title={s.title} lead={s.intro} crumbs={[{ label: t.services, href: L('/giai-phap') }, { label: s.name }]} photo={s.slug}>
+    <div class="hero-meta">
+      <span class="hero-num">{t.group} {String(idx + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+      <StatusTag status={s.status} />
+    </div>
     <div class="hero-cta">
-      <a class="btn btn--primary" href={L('/lien-he')}>{t.quote}</a>
+      <a class="btn btn--primary" href={L('/lien-he')}>{t.contact}</a>
     </div>
   </PageHero>
 
+  <!-- 1–2. Vấn đề và cách vận hành -->
   <section class:list={['section', `tone-${s.tone}`]}>
+    <div class="container two">
+      <div data-reveal>
+        <h2>{t.problem}</h2>
+        <p class="problem">{s.problem}</p>
+      </div>
+      <div data-reveal style="--d:120ms">
+        <h2>{t.how}</h2>
+        <ol class="steps">
+          {s.how.map((h, i) => <li><span class="step-num">{String(i + 1).padStart(2, '0')}</span><span>{h}</span></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Chức năng -->
+  <section class:list={['section', 'section--tint', `tone-${s.tone}`]}>
     <div class="container">
-      <div class="section-head" data-reveal><h2>{t.what}</h2></div>
+      <div class="section-head" data-reveal>
+        <h2>{t.features}</h2>
+        <p class="lead">{t.featuresLead}</p>
+      </div>
       <div class="features">
         {s.features.map((f, i) => (
-          <article data-reveal style={`--d:${i * 90}ms`}>
-            <span class="f-icon"><Icon name={s.icon} size={24} /></span>
+          <article data-reveal style={`--d:${(i % 2) * 90}ms`}>
+            <div class="f-top">
+              <span class="f-icon"><Icon name={s.icon} size={22} /></span>
+              <StatusTag status={f.status} />
+            </div>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
           </article>
@@ -65,11 +117,12 @@ const t = {
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="container two" >
+  <!-- 4. Đầu ra và người sử dụng -->
+  <section class:list={['section', `tone-${s.tone}`]}>
+    <div class="container two">
       <div data-reveal>
-        <h2>{t.get}</h2>
-        <ul class="ticks">{s.outcomes.map((o) => <li><Icon name="check" size={20} /> {o}</li>)}</ul>
+        <h2>{t.outputs}</h2>
+        <ul class="ticks">{s.outputs.map((o) => <li><Icon name="check" size={20} /> {o}</li>)}</ul>
       </div>
       <div data-reveal style="--d:120ms">
         <h2>{t.forWho}</h2>
@@ -78,10 +131,14 @@ const t = {
     </div>
   </section>
 
-  {s.proof && (
-    <section class="section" id="da-trien-khai">
-      <div class="container">
-        <div class="section-head" data-reveal><h2>{t.delivered}</h2></div>
+  <!-- 5. Hình ảnh và demo -->
+  <section class="section section--tint" id="demo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{t.demo}</h2>
+        <p class="lead">{s.demo}</p>
+      </div>
+      {s.proof && (
         <div class="cases">
           {caseStudies.map((c, i) => (
             <article class="case" data-reveal style={`--d:${i * 90}ms`}>
@@ -93,14 +150,34 @@ const t = {
             </article>
           ))}
         </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 6–7. Phạm vi, giới hạn và tình trạng triển khai -->
+  <section class:list={['section', `tone-${s.tone}`]}>
+    <div class="container two">
+      <div data-reveal>
+        <h2>{t.limits}</h2>
+        <ul class="ticks limits">{s.limits.map((o) => <li><Icon name="help" size={20} /> {o}</li>)}</ul>
       </div>
-    </section>
-  )}
+      <div data-reveal style="--d:120ms">
+        <h2>{t.status}</h2>
+        <p class="status-text">{t.statusText(statusLabels[s.status])}</p>
+        <ul class="counts">
+          {counts.map((c) => <li><StatusTag status={c.st} /> <span>{c.n} {t.unit}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
 
   {related.length > 0 && (
-    <section class="section">
+    <section class="section section--tint">
       <div class="container">
-        <div class="section-head" data-reveal><h2>{t.related}</h2></div>
+        <div class="section-head" data-reveal>
+          <h2>{t.related}</h2>
+          <p class="lead">{t.relatedNote}</p>
+        </div>
         <div class="grid">
           {related.map((p, i) => <div data-reveal style={`--d:${i * 90}ms`}><ProjectCard project={p} index={i} /></div>)}
         </div>
@@ -108,13 +185,13 @@ const t = {
     </section>
   )}
 
-  <section class="section section--tint">
+  <section class="section">
     <div class="container">
       <div class="section-head" data-reveal><h2>{t.others}</h2></div>
       <div class="others">
         {others.map((o) => (
           <a href={L(`/giai-phap/${o.slug}`)} class:list={['other', `tone-${o.tone}`]} data-reveal>
-            <span class="f-icon"><Icon name={o.icon} size={24} /></span>
+            <span class="f-icon"><Icon name={o.icon} size={22} /></span>
             <span><strong>{o.title}</strong><small>{o.short}</small></span>
           </a>
         ))}
@@ -126,19 +203,29 @@ const t = {
 </BaseLayout>
 
 <style>
+  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.1rem; }
+  .hero-num { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
   .hero-cta { margin-top: 1.25rem; }
-  .features { display: grid; gap: 2rem; }
-  @media (min-width: 760px) { .features { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; } }
-  .features article { padding: 1.3rem 1.4rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .4s var(--ease-out), transform .4s var(--ease-out); }
-  .features article:hover { background: var(--ivory); }
-  .f-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--tone-soft); color: var(--tone); margin-bottom: .8rem; flex: none; }
-  .features p { margin-top: .6rem; color: var(--ink-soft); }
-  .two { display: grid; gap: 2rem; }
-  @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  .two { display: grid; gap: 2.5rem; }
+  @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; gap: 3.5rem; } }
   .two h2 { font-size: var(--fs-xl); }
+  .problem { margin-top: 1rem; font-size: 1.05rem; color: var(--ink-soft); }
+  .steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .1rem; }
+  .steps li { display: flex; gap: .9rem; align-items: baseline; padding: .7rem 0; border-bottom: 1px solid var(--line); font-size: .97rem; }
+  .step-num { flex: none; font-family: var(--font-mono); font-size: .85rem; font-weight: 500; color: var(--tone); }
+  .features { display: grid; gap: 1.2rem; }
+  @media (min-width: 760px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  .features article { padding: 1.3rem 1.4rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+  .f-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+  .f-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--tone-soft); color: var(--tone); flex: none; }
+  .features p { margin-top: .5rem; color: var(--ink-soft); }
   .ticks { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .6rem; }
-  .ticks li { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; }
-  .ticks :global(svg) { flex: none; margin-top: .2rem; color: var(--tone, var(--accent)); }
+  .ticks li { display: flex; gap: .6rem; align-items: flex-start; font-size: .97rem; }
+  .ticks :global(svg) { flex: none; margin-top: .15rem; color: var(--tone, var(--accent)); }
+  .limits :global(svg) { color: var(--ink-soft); }
+  .status-text { margin-top: 1rem; color: var(--ink-soft); }
+  .counts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+  .counts li { display: flex; align-items: center; gap: .8rem; font-size: .95rem; }
   .cases { display: grid; gap: 2rem 1.6rem; }
   @media (min-width: 760px) { .cases { grid-template-columns: 1fr 1fr; } }
   .case-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory); }
@@ -150,11 +237,11 @@ const t = {
   .case-stats strong { color: var(--maroon); font-size: 1.05rem; }
   .grid { display: grid; gap: 1.8rem 1.4rem; }
   @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .others { display: grid; gap: 1.2rem; }
-  @media (min-width: 760px) { .others { grid-template-columns: 1fr 1fr; } }
-  .other { display: flex; gap: 1rem; padding: 1.2rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out); }
+  .others { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .others { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .others { grid-template-columns: repeat(3, 1fr); } }
+  .other { display: flex; gap: 1rem; padding: 1.1rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; color: inherit; transition: background-color .3s; }
   .other:hover { background: var(--ivory); }
-  .other .f-icon { margin: 0; }
-  .other strong { display: block; font-size: 1.02rem; }
-  .other small { display: block; margin-top: .25rem; color: var(--ink-soft); font-size: .88rem; }
+  .other strong { display: block; font-size: 1rem; }
+  .other small { display: block; margin-top: .25rem; color: var(--ink-soft); font-size: .86rem; }
 </style>

@@ -7,4 +7,4 @@ export type SiteData = typeof vi;
 export function getData(lang: Lang): SiteData {
   return lang === 'en' ? en : vi;
 }
-export type { Service, Project } from './site';
+export type { Service, ServiceSlug, Status, Project } from './site';

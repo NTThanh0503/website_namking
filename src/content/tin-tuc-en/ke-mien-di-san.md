@@ -2,7 +2,7 @@
 title: Ke Mien Di San – awakening heritage with technology
 description: Meet Ke Mien Di San, the community platform developed by Nam Kinh Digital where people explore and retell the stories of heritage sites, craft villages and cultural destinations.
 date: 2026-11-10
-category: diem-den-so
+category: noi-dung-van-hoa
 author: Pham Thi D
 image: https://images.unsplash.com/photo-1772210512850-8e22b3e523ea
 ---

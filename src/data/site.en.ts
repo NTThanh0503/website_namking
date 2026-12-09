@@ -6,15 +6,15 @@
 // =============================================================
 import { photos } from './photos';
 import * as vi from './site';
-import type { Service, Project } from './site';
+import type { Service, Project, Status } from './site';
 
 export const company: typeof vi.company = {
   ...vi.company,
   community: 'Ke Mien Di San',
-  positioning: 'The platform for digitizing and connecting travel businesses',
-  tagline: 'Digitize destinations – Connect experiences – Add value',
+  positioning: 'The technology platform for developing heritage value',
+  tagline: 'Awakening the value of heritage through technology',
   description:
-    'Nam Kinh Digital, the travel technology brand of NAM KINH GROUP, takes destinations and travel services online.',
+    'Nam Kinh Digital, the technology brand of NAM KINH GROUP, builds solutions to digitize, manage, preserve and promote cultural heritage, craft villages, museums and destinations.',
   address: '158 Chua Lang, Ba Dinh District, Hanoi, Vietnam',
   hours: 'Mon – Sat, 8:30 AM – 5:30 PM',
   mapEmbed: vi.company.mapEmbed.replaceAll('!1svi!2s', '!1sen!2s'), // bản đồ hiển thị tiếng Anh
@@ -29,121 +29,279 @@ export const nav: typeof vi.nav = [
   { label: 'Contact', href: '/lien-he' },
 ];
 
+export const statusLabels: Record<Status, string> = {
+  live: 'Deployed',
+  pilot: 'Pilot',
+  dev: 'In development',
+  custom: 'On request',
+};
+
 export const services: Service[] = [
   {
-    slug: 'diem-den-so',
-    name: 'Digital Destination',
-    title: 'Nam Kinh Digital Destination – destination digitization',
-    short:
-      'Bring a destination’s images, spaces and stories online.',
+    slug: 'so-hoa-di-san',
+    name: 'Heritage digitization',
+    title: 'Heritage digitization',
+    short: 'Move archives, information, images and site records into digital form.',
     intro:
-      'We turn a destination’s spaces, archives and stories into 360° imagery, a website, a digital map and multilingual guides. Travellers can explore before they come, on site and after they leave, and managers get an official channel they can update themselves.',
+      'Every heritage site or artefact gets an organized digital record: its name, location, sources, images, video, stories and related information. The record is used to manage files, introduce the site to the public and serve as the base for our data, experience and AI solutions.',
     icon: 'scan',
     tone: 'lagoon',
+    status: 'live',
+    problem:
+      'Heritage records are often scattered across paper files, one-off photos and the memory of caretakers. They are hard to look up, easily lost and rarely reach residents, students or visitors.',
+    how: [
+      'Survey the site and agree on the scope of records and who approves content',
+      'Gather documents, take photos and video, record stories on site',
+      'Check sources, edit and turn everything into digital records',
+      'Publish site pages and a digital map, and place QR codes on site',
+    ],
     features: [
-      { title: '360° imagery & virtual tours', text: 'We shoot and build a virtual tour of the whole site, from the gate to each hall, with annotated hotspots. Tours embed on websites, Google Maps and social media, so visitors can look around before deciding to come.' },
-      { title: 'Destination website & digital map', text: 'A dedicated, mobile-first website with an interactive map of routes, sights and amenities. Managers edit content and post news and events themselves, with no developer needed.' },
-      { title: 'Multilingual guides via QR/NFC', text: 'QR codes or NFC tags at each point let visitors hear or read the story in their own language on their phone. No app to install and no extra guide needed for every group.' },
-      { title: 'Archive digitization & 3D models', text: 'We photograph, scan and catalogue royal decrees, steles and artefacts into a searchable digital archive. Key objects and buildings get 3D models for online display and long-term preservation.' },
+      { title: 'Digital site and artefact records', text: 'Name, location, period, heritage ranking, sources, images and stories; each record names its sources and its reviewer.', status: 'live' },
+      { title: 'Heritage site pages', text: 'Every site has its own mobile-friendly page for residents, students and visitors to explore.', status: 'live' },
+      { title: 'Digital map', text: 'Sites on a map, filterable by type and ranking, with local boundaries.', status: 'live' },
+      { title: 'On-site QR codes', text: 'Scan a code at the site to open its page, with no app to install.', status: 'custom' },
     ],
-    outcomes: [
-      'Travellers explore the destination remotely or on site',
-      'History and culture told in full, in many languages',
-      'Managers update content themselves and see engagement reports',
+    outputs: ['A digital record for each site or artefact', 'Heritage site pages', 'A digital map', 'QR codes placed on site'],
+    forWho: ['Commune and ward authorities; site management boards', 'Museums and cultural organizations', 'Craft villages and tourist areas with heritage sites'],
+    demo: 'Site records and digital maps on the Binh Minh and Dai Xuyen commune heritage portals.',
+    limits: [
+      'Content is published only after sources are checked and the managing body approves it',
+      'Materials supplied by the managing body remain its property',
+      'Precise measurement for research or restoration belongs to the Digital twin solution',
     ],
-    forWho: ['Historic sites, museums, heritage houses', 'Craft villages, cultural spaces, tourist areas', 'Site management boards and local tourism authorities'],
     proof: 'Delivered: digital heritage portals for Binh Minh and Dai Xuyen communes',
   },
   {
-    slug: 'ket-noi-du-lich',
-    name: 'Travel Connect',
-    title: 'Nam Kinh Travel Connect – the destination business platform',
-    short:
-      'Subscription software: travellers book online, owners manage orders and revenue.',
+    slug: 'co-so-du-lieu',
+    name: 'Heritage database',
+    title: 'Heritage database and data management',
+    short: 'Standardize, store, control access to, search, link, update and analyse heritage data.',
     intro:
-      'Turn traveller interest into bookings: visitors browse, choose and book on the destination’s own page, and orders go straight to the owner. Owners manage services, guests and revenue on one screen, for a monthly subscription instead of building their own software.',
-    icon: 'ticket',
+      'Data is valuable when it is organized, usable, kept up to date and controlled over time. This is a solution in its own right, not a photography or website service: we build structured databases of sites, artefacts, festivals, people and documents, with review workflows and update permissions.',
+    icon: 'database',
     tone: 'jade',
+    status: 'dev',
+    problem:
+      'After digitization, data often sits in many files and websites, each recorded differently. Nobody knows which version is current, who may edit it or where it came from, so it is hard to reuse, hard to hand over and not reliable enough to support AI.',
+    how: [
+      'Define the data structure and shared categories with the managing body',
+      'Import and standardize records, tagging their origin and version',
+      'Set up review workflows and update permissions',
+      'Open up search, data linking and engagement reports',
+    ],
     features: [
-      { title: 'Booking page for travellers', text: 'Visitors see photos, 360° tours, prices and open slots, pick a date, time and party size, and book in a few steps. The page works well on phones and in several languages for international guests.' },
-      { title: 'Admin account for providers', text: 'Each provider gets an account to manage services, prices, schedules and capacity. New orders arrive instantly and can be confirmed or declined with one tap.' },
-      { title: 'Payments, arrivals & revenue', text: 'Guests pay a deposit or in full online; on site, staff scan a code to check them in. Reports on revenue, visitor numbers and best-selling services update daily.' },
-      { title: 'Works with existing systems', text: 'Connects to the booking software, POS or sales channels you already use, so nothing has to be replaced. Data syncs both ways, avoiding double bookings and double entry.' },
+      { title: 'Structured records', text: 'Sites, artefacts, festivals, people, documents, coordinates and media gathered under one consistent structure.', status: 'live' },
+      { title: 'Standards and governance', text: 'Shared categories, provenance, version history, review workflows and permissions for who may update what.', status: 'dev' },
+      { title: 'Search and linking', text: 'Search by place, period and theme; link data across sites where the managing body allows it.', status: 'dev' },
+      { title: 'Engagement analytics', text: 'Reports on visits, QR scans, languages and popular content. QR scans are never reported as actual visitor numbers.', status: 'dev' },
+      { title: 'Data for tourism', text: 'Destinations, routes, products and usage information compiled to support planning and promotion.', status: 'custom' },
+      { title: 'Knowledge base for AI', text: 'Classified, approved data that serves as the source for Q&A, search and guides.', status: 'dev' },
     ],
-    outcomes: [
-      'Take bookings, sell tickets and experiences online around the clock',
-      'Booking requests reach the owner automatically',
-      'Customers, orders and revenue on a single screen',
+    outputs: ['A data structure and shared categories', 'An admin screen with access control', 'Review and update workflows', 'Sample engagement reports', 'Data that can be exported at handover'],
+    forWho: ['Culture and tourism authorities', 'Commune and ward authorities; site management boards', 'Museums and archives'],
+    demo: 'The structured heritage registers on the Binh Minh and Dai Xuyen portals. A database diagram, admin screens and sample reports are being prepared for presentation.',
+    limits: [
+      'Ownership, usage rights, backup and data export are agreed in writing before work starts',
+      'We never use or commercialize heritage data managed by another body without permission',
+      'Any personal data is handled under personal data protection rules',
     ],
-    forWho: ['Craft workshops, educational farms', 'Eco-tourism sites, attractions, ticketed venues', 'Homestays, villas, restaurants serving travellers'],
   },
   {
-    slug: 'trai-nghiem-so',
-    name: 'Smart Experiences',
-    title: 'Smart travel experiences',
-    short:
-      'AI assistants, AR/VR, discovery games and smart journey maps.',
+    slug: 'trai-nghiem-360-3d',
+    name: '360° and 3D experiences',
+    title: '360° virtual tours and 3D models',
+    short: 'Show spaces through 360° imagery; model the geometry of buildings and artefacts.',
     intro:
-      'Help visitors interact with a destination, not just look at it: ask an AI assistant, step into history with AR/VR, play discovery games and follow suggested routes. Each project is designed around the destination’s story, scale and budget.',
-    icon: 'spark',
+      '360° imagery lets people visit a heritage site remotely, as if standing there. 3D models show the form of a building or artefact from every angle. Both serve presentation and learning; when measured data is needed for research or management, that is our Digital twin solution.',
+    icon: 'compass',
     tone: 'lantern',
+    status: 'live',
+    problem:
+      'Many people cannot visit in person, and many shrines and artefacts are not open regularly. Ordinary photos cannot show the space and layout of a whole building.',
+    how: [
+      'Survey the site and choose capture points and details to annotate',
+      'Shoot 360° and drone imagery; photograph or scan artefacts for 3D',
+      'Build the tour with annotations drawn from approved records',
+      'Embed it in site pages, the digital map and on-site displays',
+    ],
     features: [
-      { title: 'AI travel assistant', text: 'An assistant trained on the destination’s own material answers visitors’ questions in many languages, at any hour. It also suggests routes, food and nearby services based on each person’s time and interests.' },
-      { title: 'AR/VR & advanced 360° tours', text: 'Augmented and virtual reality bring back buildings, festivals and historical events that can no longer be seen. Advanced 360° tours add sound, archive film and information layers, ideal for on-site exhibits.' },
-      { title: 'Discovery games via QR/NFC', text: 'Turn a visit into a quest: scan codes at each point, solve puzzles, collect badges and win rewards. Visitors, especially families and students, stay longer and remember more.' },
-      { title: 'Journey maps, 3D models & digital twins', text: 'Visit routes suggested by each traveller’s time and interests. 3D models and a digital twin of the whole destination for exhibitions, planning and promotion.' },
+      { title: '360° photo tours', text: 'Move through each space, from the gate to every hall, with annotated hotspots.', status: 'live' },
+      { title: 'Drone imagery', text: 'Aerial views of the site and the surrounding village landscape.', status: 'live' },
+      { title: '3D models of buildings and artefacts', text: 'Models you can rotate and view from any angle, displayed online with notes.', status: 'custom' },
+      { title: 'Multi-channel embedding', text: 'Tours and models placed in site pages, the digital map and on-site display screens.', status: 'live' },
     ],
-    outcomes: [
-      'Visitors engage more and stay longer',
-      'A distinctive experience product for the destination',
-      'Delivered project by project, scaled to fit',
+    outputs: ['Annotated 360° tours', 'Drone imagery', 'Annotated 3D models (on request)'],
+    forWho: ['Site management boards and museums', 'Tourist areas, ancient villages and destinations', 'Schools, as learning material'],
+    demo: '360° tours of Dinh Noi, Dinh Ngoai, Vi Temple, Khe Tang Pagoda and Thuong Thanh Shrine on the Binh Minh heritage portal.',
+    limits: [
+      '360° tours and 3D models are for presentation, not a substitute for survey records',
+      'A virtual tour is not a digital twin',
+      'Photography in places of worship requires the managing body’s consent',
     ],
-    forWho: ['Large tourist areas', 'Museums and heritage sites with high visitor numbers', 'Tourism, culture and retail complexes'],
+    proof: 'Delivered: 360° tours on the Binh Minh and Dai Xuyen commune heritage portals',
+  },
+  {
+    slug: 'ban-sao-so',
+    name: 'Digital twins',
+    title: 'Digital twins of buildings and artefacts',
+    short: 'Measured digital models linked to records and data for research and management.',
+    intro:
+      'A digital twin differs from a 360° tour or a presentation 3D model: it is built to measured requirements, with a data structure and standards matched to its purpose, and linked to the site’s records to support research, management and restoration.',
+    icon: 'cube',
+    tone: 'lagoon',
+    status: 'custom',
+    problem:
+      'For restoration, research or monitoring deterioration, managing bodies need reliable dimensions and condition data that last and can be compared over time.',
+    how: [
+      'Agree on the intended use and the accuracy required',
+      'Measure and scan the current state of the building or artefact',
+      'Build the model and attach data layers: records, condition, archives',
+      'Hand over the model, the data and a description of the standards used',
+    ],
+    features: [
+      { title: 'Models built to measured requirements', text: 'Accuracy agreed according to purpose: archiving, research or restoration.', status: 'custom' },
+      { title: 'Data layers on the model', text: 'Records, condition, historical documents and notes attached to each part of the building.', status: 'custom' },
+      { title: 'Standards description', text: 'Measurement method, accuracy and data formats documented for future reuse.', status: 'custom' },
+    ],
+    outputs: ['A digital model with data layers', 'A description of standards and methods', 'Data in long-term archival formats'],
+    forWho: ['Heritage management authorities', 'Research and restoration units', 'Museums'],
+    demo: 'No digital twin project has been published yet. A sample model and standards description will be added when ready.',
+    limits: [
+      'Delivered project by project; scope and accuracy are agreed up front',
+      'Specialist measurement may be carried out with expert partners',
+      'A presentation model is never called a digital twin',
+    ],
+  },
+  {
+    slug: 'tri-tue-nhan-tao',
+    name: 'Artificial intelligence',
+    title: 'AI integration',
+    short: 'Q&A from sources, smart search, multilingual guides and editorial support.',
+    intro:
+      'Artificial intelligence (AI) is a layer on top of approved heritage data, not a standalone product that must be deployed straight away. Once the data is reliable, AI helps people ask questions, search and listen to guides in their own language, and helps editors work faster.',
+    icon: 'spark',
+    tone: 'jade',
+    status: 'dev',
+    problem:
+      'People want to ask a question and get an answer rather than read a whole file. But AI answering from unverified sources can distort history, which is unacceptable for heritage.',
+    how: [
+      'Prepare a knowledge base from approved data',
+      'Define the data scope and a list of test questions',
+      'Test missing-source cases and out-of-scope questions too',
+      'A named reviewer signs off before anything opens to users',
+    ],
+    features: [
+      { title: 'Q&A assistant', text: 'Answers questions about sites from approved sources, cites them where possible and says so when the data is not enough.', status: 'dev' },
+      { title: 'Multilingual guides', text: 'Text and audio guides generated from verified content; important translations are checked by people.', status: 'dev' },
+      { title: 'Smart search', text: 'Find sites, artefacts, people and festivals with natural-language questions.', status: 'dev' },
+      { title: 'Content production support', text: 'Drafts of stories, scripts and introductions for staff to edit and approve.', status: 'dev' },
+    ],
+    outputs: ['A knowledge base and data scope', 'A test question set', 'A reviewed demo', 'Multilingual guides checked by people'],
+    forWho: ['Site management boards and museums', 'Destinations welcoming international visitors', 'Cultural content editorial teams'],
+    demo: 'A Q&A demo on approved heritage data is being prepared, with a test question list and a named reviewer.',
+    limits: [
+      'AI only answers within approved data',
+      'AI can be wrong; everything published is reviewed by people',
+      'This is a capability in development, not a finished one',
+    ],
+  },
+  {
+    slug: 'noi-dung-van-hoa',
+    name: 'Cultural content & products',
+    title: 'Cultural content and product creation',
+    short: 'Films, animation, guides, visual identities, publications and souvenirs rooted in local identity.',
+    intro:
+      'From digitized archives we retell heritage stories through images, film, guides and cultural products with a local identity. Every piece states clearly what is historical fact, what is legend and what is creative interpretation.',
+    icon: 'film',
+    tone: 'lantern',
+    status: 'custom',
+    problem:
+      'Craft villages and heritage sites have great stories but lack images, video and products to share them. Home-made content is often inconsistent and mixes history with legend.',
+    how: [
+      'Choose stories from approved records and archives',
+      'Write scripts and design, stating sources and the nature of the content',
+      'Produce images, film, publications or sample products',
+      'Review with the managing body before release',
+    ],
+    features: [
+      { title: 'Stories and introductions', text: 'Stories of sites, festivals and traditional crafts, written clearly and sourced.', status: 'live' },
+      { title: 'Film, animation, guides', text: 'Introductory films, storytelling animation and guides for sites and craft villages.', status: 'custom' },
+      { title: 'Visual identity', text: 'Logos, colours and graphic templates for craft villages, destinations and cultural events.', status: 'custom' },
+      { title: 'Publications and souvenirs', text: 'Guidebooks, printed maps and souvenirs inspired by local motifs and stories.', status: 'dev' },
+    ],
+    outputs: ['Sourced stories and introductions', 'Video, animation and guides', 'Visual identity, publications, sample products'],
+    forWho: ['Craft villages and cooperatives', 'Cultural organizations and site management boards', 'Destinations and tourist areas'],
+    demo: 'Festival and craft stories on the Binh Minh portal (Binh Da festival, Cu Da soy-sauce making) and the Dai Xuyen portal (Phuc Lam trong quan singing).',
+    limits: [
+      'Content clearly separates historical fact, legend and creative work',
+      'Using heritage images and motifs requires the managing body’s consent',
+      'Cultural products under research are labelled as direction or pilot',
+    ],
+  },
+  {
+    slug: 'du-lich-di-san',
+    name: 'Heritage tourism & economy',
+    title: 'Heritage tourism and economy',
+    short: 'Design experiences and routes, and connect local information, products and services.',
+    intro:
+      'Once heritage is digitized and its data organized, the next step is helping residents and visitors come and experience it. We design routes and journey maps and connect information on local products and services, so cultural value reaches the community.',
+    icon: 'map',
+    tone: 'lagoon',
+    status: 'custom',
+    problem:
+      'Many heritage sites and craft villages sit close together but are not linked into journeys. Visitors do not know where to go or what to see, and local products and services struggle to reach them.',
+    how: [
+      'Survey heritage resources, local products and services',
+      'Design themed routes and experiences',
+      'Build journey maps and destination information',
+      'Connect information with local partners where they agree',
+    ],
+    features: [
+      { title: 'Journey maps', text: 'Themed routes by length of visit, viewable on a phone.', status: 'pilot' },
+      { title: 'Destination information', text: 'Destination details, festival calendars and visitor guides.', status: 'live' },
+      { title: 'Experience design', text: 'Activities tied to traditional crafts, festivals and local food.', status: 'custom' },
+      { title: 'Local products and services', text: 'Craft products, places to eat and stay, and services around the destination.', status: 'dev' },
+    ],
+    outputs: ['Journey maps', 'Experience diagrams', 'Destination information and festival calendars'],
+    forWho: ['Tourist areas, ancient villages and destinations', 'Tour operators', 'Communes and wards with tourism potential'],
+    demo: 'The village festival calendar and cultural-spiritual journey on the Dai Xuyen heritage portal (in final build).',
+    limits: [
+      'We do not replace tour operators in running tours',
+      'Local service information is published only with the provider’s consent',
+      'Models under research are labelled as direction or pilot',
+    ],
   },
 ];
 
-export const tiers: typeof vi.tiers = [
-  { icon: 'scan', title: 'Digitize', text: 'Put destinations online.' },
-  { icon: 'ticket', title: 'Commercial connection', text: 'Travellers book; providers run their business.' },
-  { icon: 'chart', title: 'Data & ecosystem', text: 'A destination network and lawful data products.' },
-];
-
-export const ecosystem: typeof vi.ecosystem = [
-  { icon: 'scan', name: 'Nam Kinh Digital Destination', text: '360° imagery, virtual tours, websites, digital maps, multilingual guides.', status: 'Available now', href: '/giai-phap/diem-den-so' },
-  { icon: 'ticket', name: 'Nam Kinh Travel Connect', text: 'Travellers book; owners manage orders and revenue.', status: 'Core product', href: '/giai-phap/ket-noi-du-lich' },
-  { icon: 'spark', name: 'Smart travel experiences', text: 'AI assistants, AR/VR, discovery games, journey maps.', status: 'Project-based', href: '/giai-phap/trai-nghiem-so' },
-  { icon: 'temple', name: 'Ke Mien Di San', text: 'A community for heritage sites, craft villages and local stories.', status: 'Community', href: '/gioi-thieu#hai-thuong-hieu' },
-  { icon: 'map', name: 'Travel & night-economy data', text: 'Tourism and night-economy maps, trend reports.', status: 'Long-term direction', href: '/gioi-thieu#chang-duong' },
+export const valueChain: typeof vi.valueChain = [
+  { icon: 'scan', title: 'Gather and digitize', text: 'Survey, photograph, record and move heritage archives into digital form.', solutions: ['so-hoa-di-san', 'trai-nghiem-360-3d'] },
+  { icon: 'database', title: 'Standardize and manage data', text: 'Organize data in one structure, with sources, versions, review workflows and permissions.', solutions: ['co-so-du-lieu', 'ban-sao-so'] },
+  { icon: 'spark', title: 'Experiences and AI', text: 'Turn approved data into 360° tours, 3D models, Q&A and multilingual guides.', solutions: ['trai-nghiem-360-3d', 'tri-tue-nhan-tao'] },
+  { icon: 'film', title: 'Create products', text: 'Retell heritage stories through film, images, publications and cultural products.', solutions: ['noi-dung-van-hoa'] },
+  { icon: 'map', title: 'Promote culture and tourism', text: 'Link heritage to routes, experiences and local products.', solutions: ['du-lich-di-san'] },
 ];
 
 export const audiences: typeof vi.audiences = [
-  { icon: 'temple', title: 'Cultural & heritage destinations', text: 'Historic sites, museums and craft villages needing virtual tours and multilingual guides.', product: 'Digital Destination' },
-  { icon: 'ticket', title: 'Experience providers', text: 'Workshops, eco-sites and attractions needing bookings and ticketing.', product: 'Travel Connect' },
-  { icon: 'bed', title: 'Hospitality & local services', text: 'Homestays, small hotels and restaurants needing 360° showcases and bookings.', product: 'Digital Destination + Connect' },
-  { icon: 'map', title: 'Destination authorities', text: 'Tourism authorities and boards needing digital maps and data reports.', product: 'Project-based solutions' },
+  { icon: 'temple', title: 'Authorities, communes, site boards and museums', text: 'Need reliable records and data to manage and preserve heritage: a structured database with search, permissions, updates and clean handover.', product: 'Digitization · Database · Digital twins' },
+  { icon: 'compass', title: 'Tourist areas, ancient villages, destinations, travel businesses', text: 'Need to present destinations and experiences: mobile-friendly, 360°/3D visits, guides and multilingual information.', product: '360°/3D · AI · Heritage tourism' },
+  { icon: 'leaf', title: 'Craft villages, cooperatives, cultural organizations', text: 'Need stories, images, identity and introductions that link local character to cultural products.', product: 'Cultural content & products' },
+  { icon: 'users', title: 'Visitors, students, communities', text: 'Explore, ask and learn: information that is clear, sourced, friendly and easy to reach.', product: 'End users' },
 ];
 
 export const differences: typeof vi.differences = {
-  chain: ['Showcase', 'Digital experience', 'Booking', 'Management', 'Data analysis'],
+  chain: valueChain.map((v) => v.title),
   items: [
-    { vs: 'Not just a web agency', text: 'A web agency usually hands over a design and moves on. We provide the whole system, with showcase, digital experience, booking, management and reporting working together, so the website actually brings in visitors and revenue.' },
-    { vs: 'Not just a booking platform', text: 'Booking platforms keep the customer and take a commission on every order. We put the technology in the owner’s hands: direct bookings, their own customer and revenue data, and it works with the booking software or POS they already use.' },
-    { vs: 'Not just a heritage digitizer', text: 'Heritage digitization often stops at a set of 360° photos or 3D models. For Binh Minh and Dai Xuyen we also built sourced site profiles, digital maps, festival records and village calendars, and keep updating them on the platform after handover.' },
+    { vs: 'Unlike a web agency', text: 'A website is only a display. We start from data: sourced records, a consistent structure and review workflows, so content can be reused for maps, 360° tours, AI and publications, and stays up to date after handover.' },
+    { vs: 'Unlike a 360° photography studio', text: 'A 360° tour is part of the experience, not the goal. Every annotation in the tour comes from an approved record and links to the site’s map and database.' },
+    { vs: 'Unlike a standalone AI product', text: 'AI is only as trustworthy as its data. We prepare an approved knowledge base first; AI answers within it, cites sources and says so when the data is not enough.' },
   ],
 };
 
 export const stats: typeof vi.stats = [
-  { value: 3, suffix: '', label: 'Value tiers' },
-  { value: 5, suffix: '', label: 'Solution groups' },
-  { value: 4, suffix: '', label: 'Customer groups' },
-  { value: 2, suffix: '', label: 'Brands' },
-];
-
-export const process: typeof vi.process = [
-  { title: 'Digitize the destination', text: 'Survey, 360° capture, digitize information and stories.' },
-  { title: 'Go live on the platform', text: 'Its own website, booking page and admin account.' },
-  { title: 'Travellers book', text: 'Travellers book via Google, Facebook or the website; orders go to the owner.' },
-  { title: 'Manage & report', text: 'Owners confirm, serve and track revenue.' },
+  { value: 7, suffix: '', label: 'Solution groups' },
+  { value: 5, suffix: '', label: 'Value chain steps' },
+  { value: 2, suffix: '', label: 'Commune heritage portals' },
+  { value: 140, suffix: '+', label: 'Heritage sites digitized' },
 ];
 
 export const caseStudies: typeof vi.caseStudies = [
@@ -192,48 +350,48 @@ export const caseStudies: typeof vi.caseStudies = [
 ];
 
 export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'diem-den-so', year: 2027, summary: 'A 360° tour, digital map and multilingual QR guides.', result: 'Goal: explore in your own language', image: photos.projHeritage.src },
-  { slug: 'lang-nghe-dat-lich', title: 'Craft village experience booking', client: 'Pilot model – Pottery workshop', location: 'Bat Trang', category: 'ket-noi-du-lich', year: 2027, summary: 'Book pottery sessions by time slot; the owner confirms by phone.', result: 'Goal: sell experiences online every day', image: photos.projCraft.src },
-  { slug: 'bao-tang-3d', title: 'Digital museum and 3D artefacts', client: 'Pilot model – Museum', location: 'Hue', category: 'trai-nghiem-so', year: 2027, summary: '3D artefacts with an AI guide.', result: 'Goal: an exhibition open online', image: photos.projMuseum.src },
-  { slug: 'homestay-360-dat-phong', title: '360° homestay with connected booking', client: 'Pilot model – Homestay', location: 'Da Lat', category: 'ket-noi-du-lich', year: 2027, summary: '360° showcase linked to existing booking software.', result: 'Goal: more direct bookings', image: photos.projStay.src },
-  { slug: 'khu-sinh-thai-kham-pha', title: 'Eco-site discovery journey', client: 'Pilot model – Eco-tourism site', location: 'Ninh Binh', category: 'trai-nghiem-so', year: 2028, summary: 'A QR/NFC discovery game and journey map.', result: 'Goal: visitors stay longer', image: photos.projEco.src },
-  { slug: 'ban-do-so-dia-phuong', title: 'Local digital tourism map', client: 'Pilot model – Tourism authority', location: 'Provincial', category: 'diem-den-so', year: 2028, summary: 'A digital map of local destinations with management reports.', result: 'Goal: data-driven management', image: photos.projMap.src },
+  { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'trai-nghiem-360-3d', year: 2027, summary: 'A 360° tour annotated from approved records and linked to the site’s digital map.', result: 'Goal: visit the site’s spaces remotely', image: photos.projHeritage.src },
+  { slug: 'csdl-di-tich-xa', title: 'Commune heritage database', client: 'Pilot model – Commune authority', location: 'Hanoi', category: 'co-so-du-lieu', year: 2027, summary: 'Site, festival, people and coordinate records in one database with review workflows and update permissions.', result: 'Goal: data managed and kept current over time', image: photos.audAuthority.src },
+  { slug: 'lang-nghe-cau-chuyen', title: 'Telling a craft village’s story', client: 'Pilot model – Pottery village', location: 'Bat Trang', category: 'noi-dung-van-hoa', year: 2027, summary: 'Records of the craft, its artisans and pottery process, an introductory video and a visual identity.', result: 'Goal: preserve and share the village’s identity', image: photos.projCraft.src },
+  { slug: 'bao-tang-ai', title: 'Museum artefact Q&A', client: 'Pilot model – Museum', location: 'Hue', category: 'tri-tue-nhan-tao', year: 2027, summary: 'A Q&A assistant and multilingual guides based on artefact records approved by the museum.', result: 'Goal: sourced answers, reviewed by people', image: photos.projMuseum.src },
+  { slug: 'hanh-trinh-di-san', title: 'Heritage experience journey', client: 'Pilot model – Tourist area', location: 'Ninh Binh', category: 'du-lich-di-san', year: 2028, summary: 'A themed journey map, stops with QR codes and information on local products.', result: 'Goal: link the destination to local experiences', image: photos.projEco.src },
+  { slug: 'so-hoa-ho-so-tinh', title: 'Digitizing local heritage records', client: 'Pilot model – Culture authority', location: 'Provincial', category: 'so-hoa-di-san', year: 2028, summary: 'Digital records of local heritage sites, site pages and a shared digital map.', result: 'Goal: centralized, searchable site records', image: photos.projMap.src },
 ];
 
 export const testimonials: typeof vi.testimonials = [
-  { quote: 'Take your destination online so travellers can book and you can run your business more easily.', name: 'For destination owners', role: 'Digitize and sell on one platform' },
-  { quote: 'Digitize, promote and manage destinations with data.', name: 'For authorities', role: 'Data-driven destination management' },
-  { quote: 'Connecting destinations, providers and travellers in one digital ecosystem.', name: 'For partners', role: 'Building a digital travel ecosystem together' },
-  { quote: 'Project revenue plus subscription software, building long-term technology assets.', name: 'For investors', role: 'Recurring revenue, long-term technology assets' },
+  { quote: 'Heritage records that are sourced, structured, kept current and ready to hand over.', name: 'For authorities', role: 'Reliable heritage data' },
+  { quote: 'Present your destination with real imagery, 360° visits and information that works on a phone.', name: 'For destinations', role: 'Experiences built on real data' },
+  { quote: 'Tell your craft village’s story through images, identity and products with character.', name: 'For craft villages and cultural groups', role: 'Identity into content and products' },
+  { quote: 'Explore heritage that is clear, sourced and in your own language.', name: 'For communities', role: 'Bringing heritage closer to everyone' },
 ];
 
 export const faqs: typeof vi.faqs = [
-  { q: 'How is Nam Kinh Digital different from a web agency?', a: 'We don’t just hand over a website; we provide the full system: showcase, booking, management and data, and stay with you.' },
-  { q: 'I already use booking software or a POS. Do I have to replace it?', a: 'No. We integrate with the booking software or POS you already use.' },
-  { q: 'How is pricing structured?', a: 'Digitization: package plus maintenance. Travel Connect: setup fee plus monthly subscription. Advanced solutions: quoted per project.' },
-  { q: 'How do travellers pay?', a: 'Through a payment gateway on the booking page; owners track revenue in their admin account.' },
-  { q: 'How is destination and traveller data used?', a: 'Only within permitted scope and with a legal basis. Each destination’s data is access-controlled separately.' },
+  { q: 'How is Nam Kinh Digital different from a web agency or a 360° studio?', a: 'We start from heritage data: sourced records, a consistent structure and review workflows. Websites, 360° tours, maps and AI all draw on that same data and stay up to date after handover.' },
+  { q: 'What is the difference between a 360° tour, a 3D model and a digital twin?', a: 'A 360° tour lets you visit a space remotely. A 3D model shows the form of a building or artefact. A digital twin is built to measured requirements, with a data structure and standards for research and management.' },
+  { q: 'Who owns heritage data after digitization?', a: 'Ownership, usage rights, backup and export are agreed in writing with the managing body before work starts. We never use or commercialize heritage data without permission.' },
+  { q: 'Can the AI assistant get things wrong?', a: 'Yes. That is why it only answers within approved sources, cites them where possible, says so when data is missing, and every demo has a named reviewer. AI features are currently in development.' },
+  { q: 'Can we start with just one part?', a: 'Yes. Each solution group works on its own. Many organizations start by digitizing site records, then extend to a database, 360° experiences or AI.' },
   { q: 'What is Ke Mien Di San?', a: 'A community run by Nam Kinh Digital for exploring heritage sites, craft villages and local stories.' },
 ];
 
 export const values: typeof vi.values = [
-  { title: 'Authentic', text: 'The digital image matches the real experience. Every heritage site we digitize has a sourced profile and 360° and drone imagery shot on location, so visitors find exactly what they saw online.' },
-  { title: 'In it for the long run', text: 'Handover is not the end. We keep updating content, supporting operations and adding features on the platform, so destinations are never left on their own once the project is done.' },
-  { title: 'Transparent data', text: 'We only use data with a legal basis. Each destination’s and traveller’s data is access-controlled separately, and owners know exactly what is collected and what it is used for.' },
+  { title: 'Authentic', text: 'We use real heritage archives and imagery, with correct sources and an accurate deployment status. 360° and drone imagery is shot on location, so visitors find exactly what they saw online.' },
+  { title: 'Respect for culture', text: 'Technology serves heritage and never overshadows it. Content separates historical fact, legend and creative work, and every article has a reviewer.' },
+  { title: 'Transparent data', text: 'We only use data whose source and usage rights are clear. Ownership, backup and export are agreed with the managing body, and each organization’s data is access-controlled separately.' },
 ];
 
 export const milestones: typeof vi.milestones = [
-  { year: 2026, text: 'Launched the digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, digitizing more than 140 heritage sites along with village festivals and crafts. These are our first pilot sites, proving the commune-level destination model.' },
-  { year: 2027, text: 'Complete the Digital Destination and Travel Connect product suite and roll the heritage portal model out to more communes and destinations. Launch Ke Mien Di San to bring the stories of heritage sites and craft villages to the community.' },
-  { year: 2028, text: 'Grow subscription software customers: tourist areas, craft villages, homestays and restaurants. Build partner channels with tour operators, local authorities and service providers.' },
-  { year: 2029, text: 'Extend the digital destination network across more provinces. Launch travel data products that help authorities and businesses track visitor numbers, trends and marketing performance.' },
+  { year: 2026, text: 'Launched the digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, digitizing more than 140 heritage sites along with village festivals and crafts. These first sites prove the commune-level heritage digitization model.' },
+  { year: 2027, text: 'Complete the heritage database with review and update workflows run together with managing bodies. Extend the portal model to more communes and destinations, and pilot a Q&A assistant on approved data.' },
+  { year: 2028, text: 'Direction: extend to museums, craft villages and tourist areas with 360°/3D experiences, multilingual guides, cultural content and products.' },
+  { year: 2029, text: 'Direction: link data across destinations where permitted, and support route design and the local heritage economy.' },
 ];
 
 export const team: typeof vi.team = [
   { name: 'Nguyen Van A', role: 'Chief Executive Officer', bio: 'Leads strategy and partnerships for Nam Kinh Digital.' },
-  { name: 'Tran Thi B', role: 'Chief Technology Officer', bio: 'Leads the Travel Connect platform and system integrations.' },
-  { name: 'Le Van C', role: 'Head of Destination Digitization', bio: 'Leads 360° capture, virtual tours, digital maps and multilingual guides.' },
-  { name: 'Pham Thi D', role: 'Head of Community', bio: 'Grows the Ke Mien Di San community and its content.' },
+  { name: 'Tran Thi B', role: 'Chief Technology Officer', bio: 'Leads the heritage data platform and system integrations.' },
+  { name: 'Le Van C', role: 'Head of Heritage Digitization', bio: 'Leads record digitization, 360° and drone capture, and digital maps.' },
+  { name: 'Pham Thi D', role: 'Head of Content', bio: 'Leads cultural content editing and the Ke Mien Di San community.' },
 ];
 
-export const partners = ['Historic sites', 'Museums', 'Craft villages', 'Heritage houses', 'Eco-tourism sites', 'Educational farms', 'Experience attractions', 'Homestays', 'Villas & resorts', 'Restaurants', 'Destination boards'];
+export const partners = ['Historic sites', 'Communal houses, temples, pagodas', 'Museums', 'Craft villages', 'Ancient villages', 'Traditional festivals', 'Cooperatives', 'Cultural organizations', 'Tourist areas', 'Commune authorities', 'Site management boards'];
