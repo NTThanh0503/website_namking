@@ -9,11 +9,11 @@ interface Props { light?: boolean }
 const { light = false } = Astro.props;
 // Biểu tượng "nk" tô một màu theo currentColor: nền sáng → đỏ đô, nền tối (light) → ngà
 ---
-<a href={localizePath('/', lang)} class:list={['logo', { 'logo--light': light }]} aria-label={`${company.name} – ${home}`}>
+<a href={localizePath('/', lang)} class:list={['logo', { 'logo--light': light }]} aria-label={`${company.logoText} – ${home}`}>
   <svg class="logo-mark" viewBox={NK_VIEWBOX} width="44" height="35" aria-hidden="true">
     <path d={NK_PATH} fill="currentColor" fill-rule="evenodd" />
   </svg>
-  <span class="logo-text">{company.name}</span>
+  <span class="logo-text">{company.logoText}</span>
 </a>
 
 <style>

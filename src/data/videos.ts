@@ -20,6 +20,6 @@ export const productVideos: ProductVideo[] = [
     vi: ['Xã Bình Minh, Hà Nội', 'Video mở đầu tọa đàm', 'Dựng từ tư liệu và ảnh lưu trữ: 80 năm Toàn quốc kháng chiến và dấu mốc Bác Hồ về thăm Bích Hòa năm 1959.'],
     en: ['Binh Minh commune, Hanoi', 'Opening film for a seminar', 'Built from archive photos and records: 80 years since the National Resistance and President Ho Chi Minh’s 1959 visit to Bich Hoa.'] },
   { service: 'tri-tue-nhan-tao', src: '/videos/phim-ai-le-mat.mp4', poster: '/images/video/phim-ai-le-mat.webp', len: '0:32',
-    vi: ['Làng Lệ Mật, Hà Nội', 'Phim ngắn AI: truyền thuyết giao long Lệ Mật', 'Toàn bộ hình ảnh dựng bằng AI, kể lại truyền thuyết chàng trai Lệ Mật xuống sông diệt giao long.'],
-    en: ['Le Mat village, Hanoi', 'AI short film: the Le Mat water-dragon legend', 'Fully AI-generated footage retelling the legend of the Le Mat youth who dived into the river to slay the water dragon.'] },
+    vi: ['Làng Lệ Mật, Hà Nội', 'Phim ngắn AI: truyền thuyết giao long Lệ Mật', 'Phim minh họa dựng bằng AI, dựa trên truyền thuyết địa phương về chàng trai Lệ Mật xuống sông diệt giao long.'],
+    en: ['Le Mat village, Hanoi', 'AI short film: the Le Mat water-dragon legend', 'An illustrative film made with AI, based on the local legend of the Le Mat youth who dived into the river to slay the water dragon.'] },
 ];

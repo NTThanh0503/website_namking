@@ -10,6 +10,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
 import IsoArt from '../components/IsoArt.astro';
 import SectionHead from '../components/SectionHead.astro';
+import CustomerGroups from '../components/CustomerGroups.astro';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
@@ -17,14 +18,15 @@ const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company, values, milestones, team, differences, stats } = getData(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
+const showTeam = false;
 const t = {
   vi: {
     title: 'Giới thiệu',
     desc: `${company.brand} – thương hiệu công nghệ của ${company.name}: ${company.positioning.toLowerCase()}.`,
-    hero: 'Đánh thức giá trị di sản và thương hiệu bằng công nghệ',
-    lead: `${company.brand} là thương hiệu công nghệ của ${company.name}.`,
+    hero: company.positioningLong,
+    lead: company.slogan,
     story: 'Chúng tôi là ai', storyA: 'Công nghệ cho di sản Việt.', storyB: 'Từ hồ sơ di tích đến trải nghiệm.',
-    storyP: `${company.brand} là thương hiệu công nghệ của ${company.name}. Chúng tôi phát triển các giải pháp phục vụ số hóa, quản lý dữ liệu, bảo tồn, giới thiệu và phát huy di sản văn hóa, làng nghề, bảo tàng và điểm đến.`,
+    storyP: `${company.brand} là thương hiệu công nghệ của ${company.name}. Chúng tôi số hóa, quản lý dữ liệu, giới thiệu và phát huy di sản văn hóa, làng nghề, bảo tàng và điểm đến, cho cơ quan nhà nước, đơn vị sự nghiệp, doanh nghiệp và cộng đồng.`,
     helpTitle: 'Chúng tôi giúp các đơn vị quản lý và phát huy di sản',
     help: [
       'Số hóa hồ sơ di tích, hiện vật có nguồn',
@@ -35,13 +37,13 @@ const t = {
     vm: 'Tầm nhìn và sứ mệnh',
     vision: 'Tầm nhìn',
     visionP: [
-      'Trở thành nền tảng công nghệ đáng tin cậy để phát triển giá trị di sản Việt, nơi tài nguyên văn hóa được số hóa, quản lý bằng dữ liệu và kết nối với nội dung sáng tạo, sản phẩm văn hóa và trải nghiệm địa phương.',
+      'Trở thành đối tác số hóa di sản theo lộ trình chuẩn, để tài nguyên văn hóa Việt được số hóa, quản lý bằng dữ liệu và kết nối với nội dung sáng tạo, sản phẩm văn hóa và trải nghiệm địa phương.',
       'Ở đó, mỗi di tích, làng nghề hay bảo tàng có hồ sơ số đáng tin cậy, được giới thiệu bằng hình ảnh chân thực, để di sản được giữ gìn và đến gần hơn với cộng đồng, học sinh và du khách.',
     ],
     mission: 'Sứ mệnh',
     missionP: [
       'Đánh thức giá trị di sản bằng công nghệ: số hóa, quản lý dữ liệu, bảo tồn và phát huy di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
-      'Chúng tôi làm việc cùng đơn vị quản lý để tư liệu có nguồn, dữ liệu có người duyệt và chức năng được ghi đúng tình trạng triển khai, rồi đồng hành lâu dài sau bàn giao, để giá trị văn hóa đến được với cộng đồng địa phương.',
+      'Mỗi hồ sơ được đối chiếu nguồn tư liệu, ghi người nhập và người thẩm định, rồi được đơn vị quản lý hoặc chủ sở hữu duyệt trước khi công bố. Sau bàn giao, chúng tôi tiếp tục cập nhật và tập huấn để dữ liệu dùng được lâu dài.',
     ],
     diffLabel: 'Khác biệt', diff: 'Nam Kinh Digital khác gì?', diffB: 'Số hóa một lần, dùng lại nhiều lần.',
     diffLead: 'Mọi giải pháp dựa trên cùng một nền dữ liệu di sản đã được duyệt: số hóa một lần, dùng lại cho bản đồ, tour 360°, AI và sản phẩm văn hóa.',
@@ -49,14 +51,14 @@ const t = {
     brandsLabel: 'Hai thương hiệu', brands: 'Hai thương hiệu,', brandsB: 'hai vai trò.',
     brandsLead: `${company.community} do ${company.brand} phát triển và vận hành, dùng chung công nghệ lõi. ${company.brand} cung cấp giải pháp cho các đơn vị quản lý và phát huy di sản; ${company.community} đưa câu chuyện di sản đến người dân và du khách.`,
     brandList: [
-      { name: company.brand, slogan: company.positioning, desc: 'Bảy nhóm giải pháp số hóa, dữ liệu, trải nghiệm, AI, nội dung và du lịch cho di sản.', for: 'Cơ quan quản lý, ban quản lý di tích, bảo tàng, làng nghề, điểm đến', role: 'Cung cấp công nghệ và giải pháp', topics: ['Số hóa di sản', 'Dữ liệu di sản', 'Trải nghiệm 360° và 3D', 'Trí tuệ nhân tạo'] },
-      { name: company.community, slogan: 'Đánh thức di sản bằng công nghệ', desc: 'Kể lại di tích, làng nghề và lễ hội bằng ảnh 360°, bài viết và hành trình khám phá, như các cổng di sản Bình Minh và Đại Xuyên.', for: 'Người dân, du khách, cộng đồng yêu văn hóa', role: 'Nội dung, cộng đồng, khám phá điểm đến, thu hút người dùng', topics: ['Di tích', 'Làng nghề', 'Ảnh 360°', 'Câu chuyện địa phương'] },
+      { name: company.brand, slogan: company.slogan, desc: 'Giải pháp số hóa, dữ liệu, trải nghiệm, nội dung và du lịch cho di sản; làm cổng di sản số cấp xã như Bình Minh, Đại Xuyên.', for: 'Cơ quan quản lý, ban quản lý di tích, bảo tàng, làng nghề, điểm đến', role: 'Cung cấp công nghệ và giải pháp', topics: ['Số hóa di sản', 'Dữ liệu di sản', 'Trải nghiệm 360° và 3D', 'Trí tuệ nhân tạo'] },
+      { name: company.community, slogan: 'Đánh thức di sản bằng công nghệ', desc: 'Kênh nội dung cộng đồng: kể lại di tích, làng nghề và lễ hội bằng ảnh 360°, bài viết và hành trình khám phá.', for: 'Người dân, du khách, cộng đồng yêu văn hóa', role: 'Nội dung, cộng đồng, khám phá điểm đến, thu hút người dùng', topics: ['Di tích', 'Làng nghề', 'Ảnh 360°', 'Câu chuyện địa phương'] },
     ],
     forLabel: 'Đối tượng', roleLabel: 'Vai trò',
     values: 'Giá trị cốt lõi', valuesA: 'Ba điều chúng tôi giữ', valuesB: 'trong mọi dự án.',
     roadLabel: 'Lộ trình phát triển', roadA: 'Chặng đường', roadB: '2026–2029.',
     timelineLead: 'Từ những cổng di sản số đầu tiên đến nền dữ liệu di sản dùng chung. Các mốc từ 2028 là định hướng, sẽ cập nhật khi có kết quả thực tế.',
-    phase: 'Giai đoạn', plan: 'Định hướng', done: 'Đang triển khai',
+    phase: 'Giai đoạn', plan: 'Định hướng', next: 'Kế hoạch', done: 'Đã thực hiện',
     team: 'Đội ngũ', teamA: 'Những người đứng sau', teamB: 'từng sản phẩm.',
     teamLead: 'Mỗi mảng sản phẩm có người chịu trách nhiệm trực tiếp, từ chiến lược, công nghệ đến số hóa và nội dung.',
     cta: 'Cùng đánh thức giá trị di sản của địa phương',
@@ -64,10 +66,10 @@ const t = {
   en: {
     title: 'About us',
     desc: `${company.brand}, the technology brand of ${company.name}: ${company.positioning.toLowerCase()}.`,
-    hero: 'Awakening the value of heritage and brands through technology',
-    lead: `${company.brand} is the technology brand of ${company.name}.`,
+    hero: company.positioningLong,
+    lead: company.slogan,
     story: 'Who we are', storyA: 'Technology for Vietnam’s heritage.', storyB: 'From site records to experiences.',
-    storyP: `${company.brand} is the technology brand of ${company.name}. We build solutions to digitize, manage, preserve, present and promote cultural heritage, craft villages, museums and destinations.`,
+    storyP: `${company.brand} is the technology brand of ${company.name}. We digitize, manage, present and promote cultural heritage, craft villages, museums and destinations for public bodies, businesses and communities.`,
     helpTitle: 'We help organizations manage and promote heritage',
     help: [
       'Sourced digital records of sites and artefacts',
@@ -78,13 +80,13 @@ const t = {
     vm: 'Vision and mission',
     vision: 'Vision',
     visionP: [
-      'To be a trusted technology platform for developing the value of Vietnamese heritage, where cultural resources are digitized, managed with data and linked to creative content, cultural products and local experiences.',
+      'To be a heritage digitization partner working to a standard roadmap, so that Vietnam’s cultural resources are digitized, managed with data and linked to creative content, cultural products and local experiences.',
       'A place where every heritage site, craft village and museum has a reliable digital record and is presented through authentic imagery, so heritage is preserved and brought closer to communities, students and visitors.',
     ],
     mission: 'Mission',
     missionP: [
       'To awaken the value of heritage through technology: digitizing, managing data, preserving and promoting cultural heritage, craft villages, museums and destinations.',
-      'We work with managing bodies so that archives are sourced, data has a reviewer and every capability states its real deployment status, and we stay on after handover so cultural value reaches the local community.',
+      'Every record is checked against its sources, logs who entered and who verified it, and is approved by the managing body or owner before publication. After handover we keep updating and training so the data stays useful for the long term.',
     ],
     diffLabel: 'What sets us apart', diff: 'What makes us different?', diffB: 'Digitize once, reuse many times.',
     diffLead: 'Every solution rests on the same base of approved heritage data: digitize once, then reuse it for maps, 360° tours, AI and cultural products.',
@@ -92,14 +94,14 @@ const t = {
     brandsLabel: 'Two brands', brands: 'Two brands,', brandsB: 'two roles.',
     brandsLead: `${company.community} is developed and run by ${company.brand} on the same core technology. ${company.brand} provides solutions to organizations that manage and promote heritage; ${company.community} brings heritage stories to local people and travellers.`,
     brandList: [
-      { name: company.brand, slogan: company.positioning, desc: 'Seven solution groups for heritage: digitization, data, experiences, AI, content and tourism.', for: 'Authorities, site boards, museums, craft villages, destinations', role: 'Provides technology and solutions', topics: ['Heritage digitization', 'Heritage data', '360° and 3D experiences', 'Artificial intelligence'] },
-      { name: company.community, slogan: 'Awakening heritage with technology', desc: 'Retells heritage sites, craft villages and festivals through 360° imagery, stories and discovery journeys, as in the Binh Minh and Dai Xuyen heritage portals.', for: 'Local people, travellers, culture lovers', role: 'Content, community, destination discovery, audience growth', topics: ['Historic sites', 'Craft villages', '360° imagery', 'Local stories'] },
+      { name: company.brand, slogan: company.slogan, desc: 'Digitization, data, experiences, content and tourism solutions for heritage; commune heritage portals such as Binh Minh and Dai Xuyen.', for: 'Authorities, site boards, museums, craft villages, destinations', role: 'Provides technology and solutions', topics: ['Heritage digitization', 'Heritage data', '360° and 3D experiences', 'Artificial intelligence'] },
+      { name: company.community, slogan: 'Awakening heritage with technology', desc: 'Ke Mien Di San (Heritage Stories), our community content channel: heritage sites, craft villages and festivals told through 360° imagery, stories and discovery journeys.', for: 'Local people, travellers, culture lovers', role: 'Content, community, destination discovery, audience growth', topics: ['Historic sites', 'Craft villages', '360° imagery', 'Local stories'] },
     ],
     forLabel: 'Audience', roleLabel: 'Role',
     values: 'Core values', valuesA: 'Three things we hold to', valuesB: 'in every project.',
     roadLabel: 'Roadmap', roadA: 'The road', roadB: '2026–2029.',
     timelineLead: 'From our first digital heritage portals to a shared heritage data base. Milestones from 2028 are direction and will be updated as real results come in.',
-    phase: 'Phase', plan: 'Direction', done: 'In progress',
+    phase: 'Phase', plan: 'Direction', next: 'Planned', done: 'Completed',
     team: 'Our team', teamA: 'The people behind', teamB: 'every product.',
     teamLead: 'Each product line has someone directly responsible, from strategy and technology to digitization and content.',
     cta: 'Let’s awaken the value of your local heritage',
@@ -118,7 +120,7 @@ const t = {
         {stats.map((x) => (
           <div>
             <dt>{x.label}</dt>
-            <dd><span data-count={x.value}>{x.value}</span>{x.suffix}</dd>
+            <dd>{x.text ? <span class="stat-text">{x.text}</span> : <>{x.prefix && <span class="stat-pre">{x.prefix.trim()} </span>}<span data-count={x.value}>{x.value}</span>{x.suffix}</>}</dd>
           </div>
         ))}
       </dl>
@@ -148,7 +150,7 @@ const t = {
       <div class="vm-grid">
         {[[t.vision, t.visionP], [t.mission, t.missionP]].map(([label, p], i) => (
           <article class="vm-cell" data-reveal style={`--d:${i * 120}ms`}>
-            <p class="vm-label"><span>{pad(i + 1)}</span>{label}</p>
+            <p class="vm-label"><span>{pad(i + 1)}</span> {label}</p>
             <p class="vm-big">{p[0]}</p>
             <p class="vm-small">{p[1]}</p>
           </article>
@@ -157,17 +159,20 @@ const t = {
     </div>
   </section>
 
+  <!-- 3a. KHÁCH HÀNG: hai nhóm (tài liệu yêu cầu 12/2026) – components/CustomerGroups.astro -->
+  <CustomerGroups />
+
   <!-- 4. KHÁC BIỆT: tiêu đề + hình năm tầng | chuỗi năm bước và ba ý so sánh -->
   <section class="diff-sec" id="khac-biet" aria-labelledby="h-diff">
     <div class="container diff">
       <div class="diff-side" data-reveal>
-        <SectionHead eyebrow={t.diffLabel} id="h-diff" a={t.diff} b={t.diffB} href={L('/giai-phap#van-hanh')} label={t.diffMore} stack />
+        <SectionHead eyebrow={t.diffLabel} id="h-diff" a={t.diff} b={t.diffB} href={L('/giai-phap#lo-trinh')} label={t.diffMore} stack />
         <p class="diff-lead">{t.diffLead}</p>
         <div class="diff-art"><IsoArt name="chain" label={t.chainArt} /></div>
       </div>
       <div class="diff-main">
         <ol class="chips">
-          {differences.chain.map((c, i) => <li data-reveal style={`--d:${i * 60}ms`}><span>{pad(i + 1)}</span>{c}</li>)}
+          {differences.chain.map((c, i) => <li data-reveal style={`--d:${i * 60}ms`}><span>{pad(i + 1)}</span> {c}</li>)}
         </ol>
         <div class="diffs">
           {differences.items.map((d, i) => (
@@ -235,7 +240,7 @@ const t = {
         {milestones.map((m, i) => (
           <li class:list={{ 'is-plan': m.year >= 2028 }} data-reveal style={`--d:${i * 90}ms`}>
             <span class="node" aria-hidden="true"></span>
-            <p class="phase">{t.phase} {i + 1} · {m.year >= 2028 ? t.plan : t.done}</p>
+            <p class="phase">{t.phase} {i + 1} · {m.year >= 2028 ? t.plan : m.year >= 2027 ? t.next : t.done}</p>
             <span class="year">{m.year}</span>
             <p class="road-text">{m.text}</p>
           </li>
@@ -244,7 +249,8 @@ const t = {
     </div>
   </section>
 
-  <!-- 8. ĐỘI NGŨ: ảnh ghép (ảnh văn phòng lớn + hai ảnh nhỏ) | bốn mảng phụ trách. Chưa có tên, ảnh chân dung thật nên không hiện tên -->
+  <!-- 8. ĐỘI NGŨ: tạm ẩn (yêu cầu 12/2026) cho đến khi có tên và ảnh người thật; đổi showTeam thành true để hiện lại -->
+  {showTeam && (
   <section class="team-sec" id="doi-ngu" aria-labelledby="h-team">
     <div class="container">
       <div class="head-split" data-reveal>
@@ -267,6 +273,7 @@ const t = {
       </ul>
     </div>
   </section>
+  )}
 
   <CtaBand title={t.cta} />
 </BaseLayout>
@@ -293,6 +300,9 @@ const t = {
   .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; margin: clamp(.5rem, 2vw, 1.5rem) 0 0; }
   @media (min-width: 1200px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--hair); }
+  .stats dd { white-space: nowrap; }
+  .stats dd .stat-pre { font-size: .42em; }
+  .stats dd .stat-text { display: block; font-size: .45em; line-height: 1.15; letter-spacing: -0.01em; white-space: normal; }
   .stats dt { font-size: var(--fs-xs); font-weight: 500; line-height: 1.4; color: var(--ink-soft); }
   .stats dd { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 1.4rem + 1.8vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .story-photo { position: relative; min-height: 340px; overflow: hidden; background: var(--stone); }
@@ -328,7 +338,7 @@ const t = {
 
   /* 4. Khác biệt */
   /* Khác biệt và Hai thương hiệu: khoảng đệm theo chiều cao màn hình để mỗi phần gọn trong một khung hình */
-  .diff-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: #fff; }
+  .diff-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--paper); }
   .diff { display: grid; gap: 3rem; }
   @media (min-width: 1080px) { .diff { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 7rem); } }
   .diff-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
@@ -374,7 +384,7 @@ const t = {
   .brands-sec .head-split { margin-bottom: clamp(1.25rem, 3svh, 2.25rem); }
   .brands { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
   @media (min-width: 860px) { .brands { grid-template-columns: 1fr 1fr; } }
-  .brand { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 3.2svh, 2.5rem) clamp(1.5rem, 3vw, 2.75rem); background: #fff; }
+  .brand { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 3.2svh, 2.5rem) clamp(1.5rem, 3vw, 2.75rem); background: var(--white); }
   .brand--maroon { background: var(--maroon); color: #fff; }
   .brand-slogan { font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
   .brand--maroon .brand-slogan { color: #f4c2bc; }
@@ -392,7 +402,7 @@ const t = {
   .brand--maroon .topics li { background: rgba(255, 255, 255, .12); }
 
   /* 6. Giá trị cốt lõi */
-  .values-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: #fff; }
+  .values-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--paper); }
   .values { display: grid; gap: 2.5rem; list-style: none; margin: 0; padding: 0; }
   @media (min-width: 860px) { .values { grid-template-columns: repeat(3, 1fr); gap: clamp(2rem, 4vw, 4rem); } }
   .values li { padding-top: 1.25rem; border-top: 1px solid var(--ink); }
@@ -414,7 +424,7 @@ const t = {
   .road-text { margin-top: 1rem; max-width: 24rem; font-size: var(--fs-sm); line-height: 1.65; color: var(--ink-soft); }
 
   /* 8. Đội ngũ */
-  .team-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: #fff; }
+  .team-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--paper); }
   .mosaic { display: grid; gap: clamp(.75rem, 1.4vw, 1.25rem); }
   .mosaic > div { position: relative; overflow: hidden; background: var(--stone); aspect-ratio: 4 / 3; }
   .mosaic :global(.photo) { position: absolute; inset: 0; }

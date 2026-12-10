@@ -31,6 +31,11 @@ function syncNav() {
     if (active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  // Nút "Xem tất cả ..." trong menu thả xuống: ẩn khi đang ở chính trang đó (vd. trên trang Tin tức)
+  document.querySelectorAll<HTMLAnchorElement>('a.sub-all').forEach((a) => {
+    const href = (a.getAttribute('href') || '').replace(/\/$/, '');
+    a.closest('li')!.hidden = href === path;
+  });
 }
 
 /* ---------- Nút chọn ngôn ngữ: trỏ tới đúng trang hiện tại ở ngôn ngữ kia ---------- */

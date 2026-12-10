@@ -1,0 +1,43 @@
+---
+// Cam kết về dữ liệu: sáu tiêu chí của dữ liệu đạt chuẩn + dòng cam kết (tài liệu yêu cầu 12/2026, Phần D mục 4).
+// Dữ liệu: dataStandards trong src/data. Dùng ở trang chi tiết giải pháp Dữ liệu di sản (#cam-ket-du-lieu).
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { getLang } from '../i18n';
+import { getData } from '../data';
+const lang = getLang(Astro.url);
+const { dataStandards } = getData(lang);
+const t = {
+  vi: { label: 'Cam kết về dữ liệu', a: 'Sáu tiêu chí', b: 'của dữ liệu đạt chuẩn.' },
+  en: { label: 'Our data commitment', a: 'Six criteria', b: 'for standard data.' },
+}[lang];
+---
+<section class="ds-sec" id="cam-ket-du-lieu" aria-labelledby="h-ds">
+  <div class="container">
+    <div data-reveal><SectionHead eyebrow={t.label} id="h-ds" a={t.a} b={t.b} /></div>
+    <ol class="ds">
+      {dataStandards.items.map((x, i) => (
+        <li data-reveal style={`--d:${i * 60}ms`}>
+          <span class="ds-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{x.title}</h3>
+          <p>{x.text}</p>
+        </li>
+      ))}
+    </ol>
+    <ul class="promise" data-reveal>
+      {dataStandards.promise.map((x) => <li><Icon name="check" size={18} />{x}</li>)}
+    </ul>
+  </div>
+</section>
+<style>
+  .ds-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--paper); border-bottom: 1px solid var(--line); } /* trước nó là khối kem (Hình ảnh), sau là khối trắng (Phạm vi): kẻ mảnh để tách */
+  .ds { display: grid; gap: 0 clamp(1.5rem, 3vw, 3rem); margin: clamp(1.25rem, 3.5svh, 2.25rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  @media (min-width: 720px) { .ds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .ds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ds li { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; padding: clamp(1rem, 2.4svh, 1.5rem) 0; border-bottom: 1px solid var(--hair); }
+  .ds-num { grid-row: span 2; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; color: var(--maroon-bright); padding-top: .35rem; }
+  h3 { font-size: var(--fs-xl); font-weight: 500; line-height: 1.3; }
+  .ds p { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
+  .promise { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: clamp(1.25rem, 3svh, 2rem) 0 0; padding: clamp(1rem, 2vw, 1.25rem) clamp(1rem, 2vw, 1.5rem); list-style: none; background: var(--maroon-tint); font-weight: 600; color: var(--maroon); }
+  .promise li { display: inline-flex; align-items: center; gap: .5rem; }
+</style>

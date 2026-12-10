@@ -1,20 +1,22 @@
 ---
 // Hộp tìm kiếm toàn site. Mở bằng nút kính lúp trên header, phím "/" hoặc Ctrl/⌘ + K.
 // Tìm không phân biệt dấu (gõ "luu tru" vẫn ra "lưu trú"). Xử lý ở src/scripts/search.ts
+// Gợi ý và hướng dẫn phím nằm trong <template>: chỉ đưa vào trang khi người dùng mở ô tìm kiếm,
+// để công cụ đọc trang, máy tìm kiếm không đọc thấy chúng như nội dung của trang.
 import { getLang } from '../i18n';
 import Icon from './Icon.astro';
 const lang = getLang(Astro.url);
 const t = {
   vi: {
     title: 'Tìm kiếm', placeholder: 'Tìm dịch vụ, dự án, bài viết…', close: 'Đóng tìm kiếm',
-    hint: 'Gợi ý:', suggestions: ['tour 360', 'làng nghề', 'Kể Miền Di Sản', 'đặt dịch vụ'],
+    hint: 'Ví dụ:', suggestions: ['tour 360°', 'làng nghề', 'di tích quốc gia'],
     empty: 'Không tìm thấy kết quả cho', results: 'kết quả', loading: 'Đang tải…', error: 'Không tải được dữ liệu tìm kiếm.',
     types: { page: 'Trang', service: 'Dịch vụ', project: 'Dự án', news: 'Tin tức', faq: 'Hỏi đáp' },
     keys: 'để chọn', open: 'để mở', esc: 'để đóng',
   },
   en: {
     title: 'Search', placeholder: 'Search services, projects, articles…', close: 'Close search',
-    hint: 'Try:', suggestions: ['360 tour', 'craft village', 'Ke Mien Di San', 'booking'],
+    hint: 'For example:', suggestions: ['360° tour', 'craft village', 'national relic'],
     empty: 'No results for', results: 'results', loading: 'Loading…', error: 'Could not load search data.',
     types: { page: 'Page', service: 'Service', project: 'Project', news: 'News', faq: 'FAQ' },
     keys: 'to navigate', open: 'to open', esc: 'to close',
@@ -52,16 +54,20 @@ const t = {
     </div>
 
     <div class="body">
-      <div class="hints" data-search-hints>
-        <span>{t.hint}</span>
-        {t.suggestions.map((s) => <button type="button" data-search-suggest={s}>{s}</button>)}
-      </div>
+      <div class="hints" data-search-hints></div>
       <p class="status" data-search-status role="status" aria-live="polite"></p>
       <ul id="search-results" class="results" role="listbox" data-search-results></ul>
     </div>
 
-    <p class="keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> {t.keys} <kbd>Enter</kbd> {t.open} <kbd>Esc</kbd> {t.esc}</p>
+    <p class="keys" aria-hidden="true" data-search-keys></p>
   </div>
+  <template data-search-extra>
+    <div data-part="hints">
+      <span>{t.hint}</span>
+      {t.suggestions.map((s) => <button type="button" data-search-suggest={s}>{s}</button>)}
+    </div>
+    <div data-part="keys"><span class="k">↑</span><span class="k">↓</span> {t.keys} · <span class="k">Enter</span> {t.open} · <span class="k">Esc</span> {t.esc}</div>
+  </template>
 </dialog>
 
 <style>
@@ -100,7 +106,7 @@ const t = {
   .results :global(mark) { background: none; color: var(--accent); font-weight: 700; }
 
   .keys { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: 0; padding: .7rem 1.2rem; border-top: 1px solid var(--line); font-size: .78rem; color: var(--ink-soft); }
-  kbd { padding: .05rem .4rem; border-radius: 6px; font-family: var(--font-mono); font-size: .72rem; box-shadow: inset 0 0 0 1px var(--line); background: var(--white); }
+  .keys :global(.k) { padding: .05rem .4rem; border-radius: 6px; font-family: var(--font-mono); font-size: .72rem; box-shadow: inset 0 0 0 1px var(--line); background: var(--white); }
 
   /* Điện thoại: hộp tìm kiếm chiếm toàn màn hình, chữ vừa ngón tay */
   @media (max-width: 640px) {

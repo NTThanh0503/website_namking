@@ -3,8 +3,9 @@
 //  Sửa tên, số điện thoại, giải pháp, dự án... tại đây là cả website
 //  tự cập nhật. Nội dung bám theo tài liệu "Kế hoạch định hướng thương hiệu
 //  – sản phẩm – truyền thông Nam Kinh Digital, giai đoạn 2027".
-//  Nguyên tắc: mọi chức năng ghi đúng tình trạng (đã triển khai, bản thử
-//  nghiệm, đang phát triển, theo yêu cầu); không đưa giá, doanh thu, bán hàng.
+//  Nguyên tắc: không hiện nhãn tình trạng trên web (yêu cầu 12/2026); trường status
+//  dùng nội bộ để chỉ liệt kê chức năng đã làm được, chức năng đang phát triển
+//  chỉ ghi là định hướng. Không đưa giá, doanh thu, bán hàng.
 // =============================================================
 import { photos } from './photos';
 
@@ -12,23 +13,33 @@ import { photos } from './photos';
 const mapQuery = '158 P. Chùa Láng, Láng, Hà Nội';
 
 export const company = {
-  name: 'NAM KINH GROUP',
+  // Tên công ty dùng trong câu chữ (A.4: viết "Nam Kinh Group", không viết hoa toàn bộ)
+  name: 'Nam Kinh Group',
+  // Chữ cạnh biểu tượng ở đầu trang (giữ như cũ)
+  logoText: 'NAM KINH GROUP',
   // Thương hiệu công nghệ của tập đoàn
   brand: 'Nam Kinh Digital',
-  // Thương hiệu cộng đồng do Nam Kinh Digital phát triển và vận hành
+  // Kênh nội dung cộng đồng do Nam Kinh Digital phát triển và vận hành
   community: 'Kể Miền Di Sản',
-  // Tên pháp lý đầy đủ (hiện ở chân trang): sửa đúng theo giấy phép kinh doanh, vd: 'Công ty TNHH ...'
-  legalName: 'NAM KINH GROUP',
-  positioning: 'Nền tảng công nghệ phát triển giá trị di sản',
+  // Thông tin pháp nhân (chân trang, trang Liên hệ)
+  legalName: 'Công ty TNHH Thương mại Nam Kinh Group',
+  legalNameEn: 'Nam Kinh Group Trading Company Limited',
+  taxId: '0111335160',
+  // Câu định vị và khẩu hiệu thương hiệu
+  slogan: 'Số hóa chuẩn – Di sản sống',
+  // Câu định vị (dùng ở trang Giới thiệu, hồ sơ năng lực)
+  positioning: 'Đối tác số hóa di sản theo lộ trình chuẩn',
+  positioningLong:
+    'Nam Kinh Digital là đối tác số hóa di sản theo lộ trình chuẩn, giúp địa phương và doanh nghiệp biến di sản thành dữ liệu tin cậy và nguồn lực phát triển.',
   tagline: 'Đánh thức giá trị di sản và thương hiệu bằng công nghệ',
   description:
-    'Nam Kinh Digital – thương hiệu công nghệ của NAM KINH GROUP – phát triển giải pháp số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
+    'Nam Kinh Digital – thương hiệu công nghệ của Nam Kinh Group – phát triển giải pháp số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
   phone: '0946 142 888',
   phoneHref: 'tel:+84946142888',
   hotline: '0946 142 888',
   email: 'info@namking.vn', // để trống thì email được ẩn khắp website
-  address: '158 Chùa Láng, Quận Ba Đình, TP. Hà Nội',
-  hours: 'Thứ 2 – Thứ 7, 8:30 – 17:30',
+  address: '158 Chùa Láng, phường Láng, thành phố Hà Nội',
+  hours: 'Thứ Hai – Thứ Bảy, 8:30 – 17:30',
   // Link nhúng CHÍNH THỨC: Google Maps → tìm địa chỉ → Chia sẻ → Nhúng bản đồ → copy phần src="..."
   // (link dạng /maps?q=...&output=embed bị Google chặn trên một số điện thoại)
   mapEmbed:
@@ -57,15 +68,10 @@ export const nav = [
   { label: 'Liên hệ', href: '/lien-he' },
 ];
 
-// Tình trạng triển khai: mỗi giải pháp và từng chức năng phải ghi đúng một trong bốn mức.
+// Tình trạng triển khai (chỉ dùng nội bộ, không hiện thành nhãn): live, custom = đã làm được
+// (đang chạy hoặc làm theo từng dự án); pilot, dev = chưa có, chỉ ghi ở dòng "Định hướng phát triển".
 // Bộ phận Công nghệ/Sản phẩm xác nhận trước khi sửa.
 export type Status = 'live' | 'pilot' | 'dev' | 'custom';
-export const statusLabels: Record<Status, string> = {
-  live: 'Đã triển khai',
-  pilot: 'Bản thử nghiệm',
-  dev: 'Đang phát triển',
-  custom: 'Theo yêu cầu',
-};
 
 export type ServiceSlug =
   | 'so-hoa-di-san'
@@ -129,15 +135,15 @@ export const services: Service[] = [
     limits: [
       'Nội dung chỉ đưa lên khi đã đối chiếu nguồn và được đơn vị quản lý hoặc chủ sở hữu duyệt',
       'Tư liệu do khách hàng cung cấp vẫn thuộc quyền của khách hàng',
-      'Đo đạc chính xác phục vụ nghiên cứu, tu bổ thuộc giải pháp Bản sao số',
+      'Mô hình phục vụ nghiên cứu, tu bổ thuộc giải pháp Bản sao số, thực hiện cùng đơn vị đo đạc chuyên môn',
     ],
-    proof: 'Đã triển khai: cổng di sản số xã Bình Minh và xã Đại Xuyên',
+    proof: 'Cổng di sản số xã Bình Minh và xã Đại Xuyên',
   },
   {
     slug: 'co-so-du-lieu',
-    name: 'Cơ sở dữ liệu di sản',
-    title: 'Cơ sở dữ liệu và quản trị dữ liệu di sản',
-    short: 'Chuẩn hóa, lưu trữ, phân quyền, tìm kiếm, liên kết, cập nhật và phân tích dữ liệu di sản, văn hóa và du lịch.',
+    name: 'Dữ liệu di sản',
+    title: 'Dữ liệu di sản',
+    short: 'Kiểm kê, lập hồ sơ số và chuẩn hóa dữ liệu di sản; lưu trữ có cấu trúc, xuất được khi bàn giao.',
     intro:
       'Giá trị của dữ liệu nằm ở chỗ nó được tổ chức, dùng được, cập nhật và kiểm soát theo thời gian. Đây là nhóm giải pháp riêng, không phải dịch vụ chụp ảnh hay làm website: chúng tôi xây kho dữ liệu có cấu trúc cho di tích, hiện vật, lễ hội, nhân vật và tư liệu, kèm quy trình duyệt và phân quyền cập nhật.',
     icon: 'database',
@@ -159,9 +165,10 @@ export const services: Service[] = [
       { title: 'Dữ liệu hỗ trợ du lịch', text: 'Tổng hợp điểm đến, tuyến trải nghiệm, sản phẩm và thông tin sử dụng để hỗ trợ hoạch định và giới thiệu.', status: 'custom' },
       { title: 'Kho tri thức cho AI', text: 'Dữ liệu đã được phân loại và phê duyệt, làm nguồn cho hỏi đáp, tìm kiếm và thuyết minh.', status: 'dev' },
     ],
-    outputs: ['Cấu trúc dữ liệu và danh mục thống nhất', 'Màn hình quản trị có phân quyền', 'Quy trình duyệt và cập nhật', 'Báo cáo tương tác mẫu', 'Dữ liệu xuất được khi bàn giao'],
+    outputs: ['Kho hồ sơ di tích có cấu trúc', 'Danh mục di tích thống nhất', 'Toàn bộ tệp gốc và dữ liệu xuất được khi bàn giao'],
     forWho: ['Cơ quan quản lý văn hóa, du lịch', 'UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị lưu trữ tư liệu', 'Doanh nghiệp du lịch, lữ hành cần dữ liệu điểm đến'],
-    demo: 'Danh mục di tích có cấu trúc trên cổng di sản số Bình Minh và Đại Xuyên. Sơ đồ kho dữ liệu, màn hình quản trị và báo cáo mẫu đang được chuẩn bị để giới thiệu.',
+    demo: 'Danh mục di tích có cấu trúc trên cổng di sản số Bình Minh và Đại Xuyên.',
+    proof: 'Danh mục di tích trên cổng di sản số xã Bình Minh và xã Đại Xuyên',
     limits: [
       'Quyền sở hữu, quyền sử dụng, sao lưu và xuất dữ liệu được thống nhất bằng văn bản trước khi triển khai',
       'Không sử dụng hay thương mại hóa dữ liệu di sản thuộc quản lý của cơ quan khác khi chưa được phép',
@@ -171,10 +178,10 @@ export const services: Service[] = [
   {
     slug: 'trai-nghiem-360-3d',
     name: 'Trải nghiệm 360° và 3D',
-    title: 'Trải nghiệm thực tế ảo 360° và mô hình 3D',
+    title: 'Trải nghiệm 360° và 3D',
     short: 'Giới thiệu không gian qua ảnh 360°; dựng mô hình hình học của công trình, hiện vật.',
     intro:
-      'Ảnh 360° cho phép tham quan không gian di tích từ xa, như đang đứng tại chỗ. Mô hình 3D mô tả hình khối của công trình hoặc hiện vật để xem từ mọi góc. Cả hai phục vụ giới thiệu và học tập; khi cần số liệu đo đạc cho nghiên cứu, quản lý, đó là giải pháp Bản sao số.',
+      'Ảnh 360° cho phép tham quan không gian di tích từ xa, như đang đứng tại chỗ. Mô hình 3D mô tả hình khối của công trình hoặc hiện vật để xoay xem. Cả hai phục vụ giới thiệu và học tập; khi cần số liệu đo đạc cho nghiên cứu, quản lý, đó là giải pháp Bản sao số.',
     icon: 'compass',
     tone: 'lantern',
     status: 'live',
@@ -189,7 +196,7 @@ export const services: Service[] = [
     features: [
       { title: 'Tour ảnh 360°', text: 'Đi qua từng không gian, từ cổng vào đến các gian thờ, kèm điểm chú thích trên ảnh.', status: 'live' },
       { title: 'Ảnh flycam', text: 'Toàn cảnh di tích và cảnh quan làng nhìn từ trên cao.', status: 'live' },
-      { title: 'Mô hình 3D công trình, hiện vật', text: 'Dựng hình khối để xoay xem mọi góc, trưng bày trực tuyến, có ghi chú.', status: 'custom' },
+      { title: 'Mô hình 3D công trình, hiện vật', text: 'Dựng hình khối để xoay xem, trưng bày trực tuyến, có ghi chú.', status: 'custom' },
       { title: 'Nhúng đa kênh', text: 'Đưa tour và mô hình vào trang di tích, bản đồ số và màn hình trưng bày tại chỗ.', status: 'live' },
     ],
     outputs: ['Tour 360° có chú thích', 'Ảnh flycam', 'Mô hình 3D có ghi chú (theo yêu cầu)'],
@@ -200,15 +207,15 @@ export const services: Service[] = [
       'Tour ảo không phải là bản sao số',
       'Chụp ảnh trong khu vực thờ tự cần sự đồng ý của đơn vị quản lý',
     ],
-    proof: 'Đã triển khai: tour 360° trên cổng di sản số xã Bình Minh và xã Đại Xuyên',
+    proof: 'Tour 360° trên cổng di sản số xã Bình Minh và xã Đại Xuyên',
   },
   {
     slug: 'ban-sao-so',
     name: 'Bản sao số',
     title: 'Bản sao số công trình và hiện vật',
-    short: 'Mô hình số theo yêu cầu đo đạc, gắn hồ sơ và dữ liệu phục vụ nghiên cứu, quản lý.',
+    short: 'Mô hình số theo mục đích sử dụng, gắn hồ sơ và dữ liệu, thực hiện cùng đơn vị đo đạc chuyên môn.',
     intro:
-      'Bản sao số khác tour 360° và mô hình 3D trình diễn: mô hình được dựng theo yêu cầu đo đạc, có cấu trúc dữ liệu và tiêu chuẩn tương ứng với mục đích sử dụng, gắn với hồ sơ di tích để phục vụ nghiên cứu, quản lý và tu bổ.',
+      'Bản sao số khác tour 360° và mô hình 3D trình diễn: mô hình được dựng từ số liệu đo đạc (thực hiện cùng đơn vị đo đạc chuyên môn), có cấu trúc dữ liệu và tiêu chuẩn tương ứng với mục đích sử dụng, gắn với hồ sơ di tích để phục vụ nghiên cứu, quản lý và tu bổ.',
     icon: 'cube',
     tone: 'lagoon',
     status: 'custom',
@@ -221,13 +228,13 @@ export const services: Service[] = [
       'Bàn giao mô hình, dữ liệu và bản mô tả tiêu chuẩn',
     ],
     features: [
-      { title: 'Mô hình theo yêu cầu đo đạc', text: 'Độ chính xác được thống nhất theo mục đích: lưu trữ, nghiên cứu hay phục vụ tu bổ.', status: 'custom' },
+      { title: 'Mô hình số theo mục đích sử dụng', text: 'Độ chính xác được thống nhất theo mục đích: lưu trữ, nghiên cứu hay phục vụ tu bổ.', status: 'custom' },
       { title: 'Lớp dữ liệu gắn với mô hình', text: 'Hồ sơ, hiện trạng, tư liệu lịch sử và ghi chú gắn vào từng bộ phận công trình.', status: 'custom' },
       { title: 'Mô tả tiêu chuẩn', text: 'Ghi rõ phương pháp đo, độ chính xác và định dạng dữ liệu để dùng lại về sau.', status: 'custom' },
     ],
     outputs: ['Mô hình số và các lớp dữ liệu', 'Bản mô tả tiêu chuẩn, phương pháp', 'Dữ liệu ở định dạng lưu trữ lâu dài'],
     forWho: ['Cơ quan quản lý di tích', 'Đơn vị nghiên cứu, tu bổ', 'Bảo tàng', 'Chủ đầu tư, doanh nghiệp tu bổ và xây dựng công trình'],
-    demo: 'Chưa có dự án bản sao số được công bố. Mô hình mẫu và bản mô tả tiêu chuẩn sẽ được bổ sung khi đủ điều kiện.',
+    demo: 'Chưa có dự án bản sao số được công bố.',
     limits: [
       'Triển khai theo từng dự án; phạm vi và độ chính xác được thống nhất trước',
       'Phần đo đạc chuyên sâu có thể phối hợp với đơn vị chuyên môn',
@@ -237,10 +244,10 @@ export const services: Service[] = [
   {
     slug: 'tri-tue-nhan-tao',
     name: 'Trí tuệ nhân tạo',
-    title: 'Tích hợp trí tuệ nhân tạo',
+    title: 'Trợ lý thuyết minh (định hướng)',
     short: 'Hỏi đáp theo tư liệu, tìm kiếm thông minh, thuyết minh đa ngôn ngữ, hỗ trợ biên tập.',
     intro:
-      'Trí tuệ nhân tạo (AI) là lớp chức năng đặt trên nền dữ liệu di sản đã được duyệt, không phải sản phẩm riêng phải triển khai ngay. Khi dữ liệu đủ tin cậy, AI giúp người dùng hỏi đáp, tìm kiếm và nghe thuyết minh bằng ngôn ngữ của mình, đồng thời giúp đội biên tập làm việc nhanh hơn.',
+      'Đây là định hướng phát triển, chưa phải sản phẩm đã hoàn thiện. Trí tuệ nhân tạo (AI) sẽ là lớp chức năng đặt trên nền dữ liệu di sản đã được duyệt: khi dữ liệu đủ tin cậy, AI giúp người dùng hỏi đáp, tìm kiếm và nghe thuyết minh bằng nhiều ngôn ngữ, đồng thời giúp đội biên tập làm việc nhanh hơn.',
     icon: 'spark',
     tone: 'jade',
     status: 'dev',
@@ -253,14 +260,14 @@ export const services: Service[] = [
       'Người chịu trách nhiệm kiểm duyệt trước khi mở cho người dùng',
     ],
     features: [
-      { title: 'Trợ lý hỏi đáp', text: 'Trả lời về di tích dựa trên tư liệu được duyệt, dẫn nguồn khi có thể và nói rõ khi không đủ dữ liệu.', status: 'dev' },
+      { title: 'Trợ lý hỏi đáp', text: 'Định hướng: trả lời về di tích chỉ dựa trên tư liệu đã duyệt, ghi nguồn và nói rõ khi không đủ dữ liệu.', status: 'dev' },
       { title: 'Thuyết minh đa ngôn ngữ', text: 'Tạo bản thuyết minh văn bản, âm thanh từ nội dung đã thẩm định; bản dịch quan trọng được người kiểm tra.', status: 'dev' },
       { title: 'Tìm kiếm thông minh', text: 'Tra cứu di tích, hiện vật, nhân vật, lễ hội bằng câu hỏi tự nhiên.', status: 'dev' },
       { title: 'Hỗ trợ sản xuất nội dung', text: 'Tạo bản nháp câu chuyện, kịch bản, bài giới thiệu để nhân sự biên tập và phê duyệt.', status: 'dev' },
     ],
-    outputs: ['Kho tri thức và phạm vi dữ liệu', 'Bộ câu hỏi kiểm thử', 'Bản demo có kiểm duyệt', 'Thuyết minh đa ngôn ngữ đã được người kiểm tra'],
+    outputs: [], // định hướng: chưa có sản phẩm bàn giao
     forWho: ['Ban quản lý di tích, bảo tàng', 'Điểm đến đón khách quốc tế', 'Khách sạn, doanh nghiệp du lịch cần thuyết minh nhiều thứ tiếng', 'Đội biên tập nội dung văn hóa'],
-    demo: 'Bản minh họa bên dưới cho thấy cách trợ lý trả lời: chỉ dựa trên hồ sơ đã duyệt, luôn ghi nguồn, và nói rõ khi hồ sơ không có thông tin. Bản demo chạy thật đang được chuẩn bị cùng danh sách câu hỏi kiểm thử và người kiểm duyệt.',
+    demo: 'Bản minh họa giao diện bên dưới (câu trả lời soạn sẵn từ hồ sơ đã duyệt) cho thấy cách trợ lý sẽ trả lời: chỉ dựa trên hồ sơ, ghi nguồn, và nói rõ khi hồ sơ không có thông tin.',
     limits: [
       'AI chỉ trả lời trong phạm vi dữ liệu đã được duyệt',
       'AI có thể sai; mọi nội dung công bố đều qua người kiểm duyệt',
@@ -269,7 +276,7 @@ export const services: Service[] = [
   },
   {
     slug: 'noi-dung-van-hoa',
-    name: 'Nội dung & sản phẩm văn hóa',
+    name: 'Nội dung và sản phẩm văn hóa',
     title: 'Sáng tạo nội dung và sản phẩm văn hóa',
     short: 'Phim, hoạt hình, thuyết minh, bộ nhận diện, ấn phẩm và quà lưu niệm gắn bản sắc địa phương.',
     intro:
@@ -291,18 +298,18 @@ export const services: Service[] = [
       { title: 'Bộ nhận diện', text: 'Logo, màu sắc, mẫu đồ họa cho làng nghề, điểm đến, sự kiện văn hóa.', status: 'custom' },
       { title: 'Ấn phẩm và quà lưu niệm', text: 'Cẩm nang, bản đồ in, quà lưu niệm lấy cảm hứng từ hoa văn và câu chuyện địa phương.', status: 'dev' },
     ],
-    outputs: ['Câu chuyện, bài giới thiệu có nguồn', 'Video, hoạt hình, thuyết minh', 'Bộ nhận diện, ấn phẩm, sản phẩm mẫu'],
+    outputs: ['Câu chuyện, bài giới thiệu có nguồn', 'Video, hoạt hình, thuyết minh', 'Bộ nhận diện, sản phẩm mẫu'],
     forWho: ['Làng nghề, hợp tác xã', 'Doanh nghiệp muốn kể câu chuyện thương hiệu gắn với văn hóa địa phương', 'Đơn vị văn hóa, ban quản lý di tích', 'Điểm đến, khu du lịch'],
     demo: 'Câu chuyện lễ hội và nghề truyền thống trên cổng di sản Bình Minh (hội Bình Đà, nghề làm tương Cự Đà) và Đại Xuyên (hát trống quân Phúc Lâm).',
     limits: [
       'Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo',
-      'Dùng hình ảnh, hoa văn di sản cần sự đồng ý của đơn vị quản lý',
+      'Hình ảnh, hoa văn di sản phải được đơn vị quản lý đồng ý',
       'Sản phẩm văn hóa đang nghiên cứu được ghi là định hướng, thử nghiệm',
     ],
   },
   {
     slug: 'du-lich-di-san',
-    name: 'Du lịch & kinh tế di sản',
+    name: 'Du lịch và kinh tế di sản',
     title: 'Phát triển du lịch và kinh tế di sản',
     short: 'Thiết kế trải nghiệm, tuyến tham quan và kết nối thông tin, sản phẩm, dịch vụ địa phương.',
     intro:
@@ -324,11 +331,11 @@ export const services: Service[] = [
       { title: 'Thiết kế trải nghiệm', text: 'Hoạt động trải nghiệm gắn với nghề truyền thống, lễ hội, ẩm thực địa phương.', status: 'custom' },
       { title: 'Kết nối sản phẩm, dịch vụ địa phương', text: 'Giới thiệu sản phẩm làng nghề, nơi ăn nghỉ và dịch vụ quanh điểm đến.', status: 'dev' },
     ],
-    outputs: ['Bản đồ hành trình', 'Sơ đồ trải nghiệm', 'Thông tin điểm đến và lịch lễ hội'],
+    outputs: ['Tuyến tham quan, sơ đồ trải nghiệm theo chủ đề', 'Thông tin điểm đến và lịch lễ hội'],
     forWho: ['Khu du lịch, làng cổ, điểm đến', 'Doanh nghiệp lữ hành', 'Cơ sở lưu trú, dịch vụ và sản phẩm địa phương', 'UBND xã, phường có tiềm năng du lịch'],
     demo: 'Lịch hội làng và hành trình du lịch văn hóa tâm linh trên cổng di sản Đại Xuyên (đang hoàn thiện).',
     limits: [
-      'Không thay đơn vị lữ hành trong việc tổ chức tour',
+      'Không thay thế đơn vị lữ hành trong việc tổ chức tour',
       'Thông tin dịch vụ địa phương chỉ đăng khi đơn vị cung cấp đồng ý',
       'Các mô hình đang nghiên cứu được ghi là định hướng, thử nghiệm',
     ],
@@ -337,7 +344,7 @@ export const services: Service[] = [
 
 // Chuỗi giá trị: số hóa → dữ liệu → trải nghiệm & AI → sáng tạo → phát huy
 export const valueChain: { icon: string; title: string; text: string; solutions: ServiceSlug[] }[] = [
-  { icon: 'scan', title: 'Thu thập và số hóa', text: 'Khảo sát, chụp ảnh, ghi chép và chuyển tư liệu di tích sang môi trường số.', solutions: ['so-hoa-di-san', 'trai-nghiem-360-3d'] },
+  { icon: 'scan', title: 'Thu thập và số hóa', text: 'Khảo sát, chụp ảnh, ghi chép và chuyển tư liệu di tích sang môi trường số.', solutions: ['so-hoa-di-san'] },
   { icon: 'database', title: 'Chuẩn hóa, quản lý dữ liệu', text: 'Tổ chức dữ liệu theo cấu trúc thống nhất, có nguồn, phiên bản, quy trình duyệt và phân quyền.', solutions: ['co-so-du-lieu', 'ban-sao-so'] },
   { icon: 'spark', title: 'Trải nghiệm và trí tuệ nhân tạo', text: 'Đưa dữ liệu đã duyệt thành tour 360°, mô hình 3D, hỏi đáp và thuyết minh đa ngôn ngữ.', solutions: ['trai-nghiem-360-3d', 'tri-tue-nhan-tao'] },
   { icon: 'film', title: 'Sáng tạo sản phẩm', text: 'Kể lại câu chuyện di sản bằng phim, hình ảnh, ấn phẩm và sản phẩm văn hóa.', solutions: ['noi-dung-van-hoa'] },
@@ -346,10 +353,10 @@ export const valueChain: { icon: string; title: string; text: string; solutions:
 
 // Bốn nhóm khách hàng và người sử dụng
 export const audiences = [
-  { icon: 'temple', title: 'Cơ quan quản lý, xã phường, ban quản lý di tích, bảo tàng', text: 'Cần hồ sơ, dữ liệu đáng tin cậy để quản trị và bảo tồn: kho dữ liệu có cấu trúc, tra cứu, phân quyền, cập nhật và bàn giao được.', product: 'Số hóa · Cơ sở dữ liệu · Bản sao số' },
-  { icon: 'compass', title: 'Khu du lịch, làng cổ, điểm đến, doanh nghiệp du lịch', text: 'Cần giới thiệu điểm đến và trải nghiệm: dễ dùng trên điện thoại, tham quan 360°/3D, thuyết minh và thông tin đa ngôn ngữ.', product: '360°/3D · AI · Du lịch di sản' },
-  { icon: 'leaf', title: 'Làng nghề, hợp tác xã, đơn vị văn hóa', text: 'Cần câu chuyện, hình ảnh, nhận diện và nội dung giới thiệu, kết nối bản sắc địa phương với sản phẩm văn hóa.', product: 'Nội dung & sản phẩm văn hóa' },
-  { icon: 'users', title: 'Du khách, học sinh, cộng đồng', text: 'Khám phá, hỏi đáp, học tập: thông tin dễ hiểu, có nguồn, thân thiện và dễ truy cập.', product: 'Người sử dụng' },
+  { icon: 'temple', title: 'Cơ quan quản lý, xã phường, ban quản lý di tích, bảo tàng', text: 'Cần hồ sơ, dữ liệu đáng tin cậy để quản trị và bảo tồn: kho dữ liệu có cấu trúc, tra cứu, phân quyền, cập nhật và bàn giao được.', product: 'Số hóa di sản · Dữ liệu di sản · Bản sao số' },
+  { icon: 'compass', title: 'Khu du lịch, làng cổ, điểm đến, doanh nghiệp du lịch', text: 'Cần giới thiệu điểm đến và trải nghiệm: dễ dùng trên điện thoại, tham quan 360°/3D, thuyết minh và thông tin đa ngôn ngữ.', product: 'Trải nghiệm 360° và 3D · Du lịch và kinh tế di sản' },
+  { icon: 'leaf', title: 'Làng nghề, hợp tác xã, đơn vị văn hóa', text: 'Cần câu chuyện, hình ảnh, nhận diện và nội dung giới thiệu, kết nối bản sắc địa phương với sản phẩm văn hóa.', product: 'Nội dung và sản phẩm văn hóa' },
+  { icon: 'users', title: 'Du khách, học sinh, cộng đồng', text: 'Khám phá, hỏi đáp, học tập: thông tin dễ hiểu, có nguồn, thân thiện và dễ truy cập.', product: 'Trải nghiệm 360° và 3D · Du lịch và kinh tế di sản' },
 ];
 
 // Nam Kinh Digital khác gì
@@ -358,27 +365,33 @@ export const differences = {
   items: [
     { vs: 'Khác một công ty làm website', text: 'Website chỉ là nơi hiển thị. Chúng tôi bắt đầu từ dữ liệu: hồ sơ có nguồn, cấu trúc thống nhất, quy trình duyệt, để nội dung dùng lại được cho bản đồ, tour 360°, AI và ấn phẩm, và vẫn cập nhật được sau bàn giao.' },
     { vs: 'Khác một đơn vị chụp ảnh 360°', text: 'Tour 360° là một phần của trải nghiệm, không phải đích đến. Mỗi chú thích trong tour lấy từ hồ sơ đã được duyệt và gắn với bản đồ, cơ sở dữ liệu của di tích.' },
-    { vs: 'Khác một sản phẩm AI đơn lẻ', text: 'AI chỉ đáng tin khi dữ liệu đáng tin. Chúng tôi chuẩn bị kho tri thức đã duyệt trước; AI trả lời trong phạm vi đó, dẫn nguồn và nói rõ khi không đủ dữ liệu.' },
+    { vs: 'Khác một sản phẩm AI đơn lẻ', text: 'AI chỉ đáng tin khi dữ liệu đáng tin. Trợ lý thuyết minh của chúng tôi mới là định hướng, chưa phải sản phẩm: chuẩn bị kho tri thức đã duyệt trước, rồi mới để AI trả lời trong phạm vi đó.' },
   ],
 };
 
-// Các con số (cần người kiểm duyệt xác nhận trước khi công bố)
-export const stats = [
-  { value: 146, suffix: '', label: 'Di tích trong danh mục số' },
-  { value: 28, suffix: '', label: 'Di tích quốc gia' },
-  { value: 2, suffix: '', label: 'Cổng di sản số cấp xã' },
-  { value: 5, suffix: '+', label: 'Tour 360° đã phát hành' },
+// Các con số, ghi thống nhất ở mọi trang: "140+ di tích trong danh mục số" (Bình Minh 72 + Đại Xuyên 74).
+// value: số chạy đếm; prefix/suffix: chữ đứng trước/sau số; text: ô không phải số (hiện nguyên chữ).
+export type Stat = { value?: number; prefix?: string; suffix?: string; text?: string; label: string };
+export const stats: Stat[] = [
+  { value: 140, suffix: '+', label: 'Di tích trong danh mục số' },
+  { value: 28, label: 'Di tích cấp quốc gia' },
+  { value: 2, label: 'Cổng di sản số cấp xã' },
+  { text: 'Toàn quốc', label: 'Phạm vi phục vụ' },
 ];
 
-// DỰ ÁN ĐÃ TRIỂN KHAI – cổng di sản số cấp xã (số liệu lấy từ chính website của từng dự án)
+// Chữ trên nút của dự án chưa có địa chỉ chính thức (url để trống)
+export const comingSoon = 'Sắp ra mắt';
+
+// DỰ ÁN – cổng di sản số cấp xã (số liệu lấy từ chính website của từng dự án).
+// url: địa chỉ chính thức; để trống khi chưa ra mắt (không dẫn tới bản thử nghiệm) → hiện nút "Sắp ra mắt".
 export type CaseStudy = {
   slug: string;
   name: string;
   tagline: string;
   location: string;
   status: string;
-  live: boolean; // true: đang hoạt động; false: đang hoàn thiện
-  url: string;
+  live: boolean; // true: đã ra mắt; false: đang hoàn thiện
+  url: string; // để trống khi chưa có địa chỉ chính thức
   summary: string;
   stats: { value: string; label: string }[];
   features: string[];
@@ -395,16 +408,16 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'binh-minh',
     name: 'Miền di sản Bình Minh',
-    tagline: 'Cổng di sản số xã Bình Minh',
+    tagline: 'Cổng di sản số cấp xã',
     location: 'Xã Bình Minh, Hà Nội',
-    status: 'Đã bàn giao',
+    status: 'Đã ra mắt',
     live: true,
     url: 'https://disanbinhminh.com/',
-    summary: 'Số hóa toàn bộ danh mục di tích của xã: hồ sơ từng di tích có nguồn, bản đồ số với ranh giới xã, tour 360° và tư liệu di sản phi vật thể như hội Bình Đà, nghề làm tương Cự Đà.',
+    summary: 'Số hóa danh mục di tích của xã: hồ sơ từng di tích có nguồn, bản đồ số với ranh giới xã, tour 360° và tư liệu di sản phi vật thể như hội Bình Đà, nghề làm tương Cự Đà.',
     stats: [
       { value: '72', label: 'di tích trong danh mục' },
       { value: '14', label: 'di tích quốc gia' },
-      { value: '5', label: 'tour 360°' },
+      { value: '360°', label: 'tham quan ảo 360°, flycam' },
     ],
     features: ['Hồ sơ di tích', 'Bản đồ số', 'Tour 360°', 'Ảnh flycam', 'Lễ hội & nghề truyền thống', 'Cẩm nang'],
     highlights: 'Tour 360°: Đình Nội, Đình Ngoại, Đền Vĩ, Chùa Khê Tang, Miếu Thượng Thanh',
@@ -420,11 +433,11 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'dai-xuyen',
     name: 'Không gian di sản Đại Xuyên',
-    tagline: 'Cổng di sản số xã Đại Xuyên',
+    tagline: 'Cổng di sản số cấp xã',
     location: 'Xã Đại Xuyên, Hà Nội',
     status: 'Đang hoàn thiện',
     live: false,
-    url: 'https://dai-xuyen-di-san-dev.vercel.app/',
+    url: '', // đang hoàn thiện: chưa có địa chỉ chính thức
     summary: 'Không gian di sản của xã bên sông Hồng, hình thành từ bảy miền làng: danh mục 74 di tích, bản đồ, hồ sơ chuyên sâu, tour 360°, hát trống quân Phúc Lâm, lịch hội làng và hành trình du lịch văn hóa tâm linh.',
     stats: [
       { value: '74', label: 'di tích trong danh mục' },
@@ -447,10 +460,10 @@ export const caseStudies: CaseStudy[] = [
 
 // Thông điệp dành cho từng nhóm (hiển thị ở khung trượt trên trang Dự án)
 export const testimonials = [
-  { quote: 'Hồ sơ di sản có nguồn, có cấu trúc, cập nhật và bàn giao được.', name: 'Với cơ quan quản lý', role: 'Dữ liệu di sản đáng tin cậy' },
+  { quote: 'Hồ sơ di sản có nguồn, có cấu trúc, được cập nhật và bàn giao đầy đủ tệp gốc cho chủ sở hữu.', name: 'Với cơ quan quản lý', role: 'Dữ liệu di sản đáng tin cậy' },
   { quote: 'Giới thiệu điểm đến bằng hình ảnh thật, tham quan 360° và thông tin dễ dùng trên điện thoại.', name: 'Với điểm đến, khu du lịch', role: 'Trải nghiệm từ dữ liệu thật' },
   { quote: 'Kể câu chuyện làng nghề bằng hình ảnh, nhận diện và sản phẩm mang bản sắc.', name: 'Với làng nghề, đơn vị văn hóa', role: 'Bản sắc thành nội dung và sản phẩm' },
-  { quote: 'Khám phá di sản dễ hiểu, có nguồn, bằng ngôn ngữ của mình.', name: 'Với cộng đồng', role: 'Di sản gần hơn với mọi người' },
+  { quote: 'Khám phá di sản dễ hiểu, có nguồn, bằng nhiều ngôn ngữ.', name: 'Với cộng đồng', role: 'Di sản gần hơn với mọi người' },
 ];
 
 export const faqs = [
@@ -459,18 +472,18 @@ export const faqs = [
   { q: 'Dữ liệu di sản sau khi số hóa thuộc về ai?', a: 'Quyền sở hữu, quyền sử dụng, sao lưu và xuất dữ liệu được thống nhất bằng văn bản với đơn vị quản lý trước khi triển khai. Chúng tôi không sử dụng hay thương mại hóa dữ liệu di sản khi chưa được phép.' },
   { q: 'Trợ lý AI có trả lời sai không?', a: 'Có thể. Vì vậy AI chỉ trả lời trong phạm vi tư liệu đã được duyệt, dẫn nguồn khi có thể, nói rõ khi không đủ dữ liệu, và mọi bản demo đều có người kiểm duyệt. Chức năng AI hiện đang phát triển.' },
   { q: 'Có thể triển khai từng phần không?', a: 'Có. Mỗi nhóm giải pháp dùng riêng được. Nhiều đơn vị bắt đầu từ số hóa hồ sơ di tích, sau đó mới mở rộng sang cơ sở dữ liệu, trải nghiệm 360° hay AI.' },
-  { q: 'Kể Miền Di Sản là gì?', a: 'Cộng đồng do Nam Kinh Digital vận hành để khám phá di tích, làng nghề và câu chuyện địa phương.' },
+  { q: 'Kể Miền Di Sản là gì?', a: 'Kênh nội dung cộng đồng do Nam Kinh Digital vận hành, giới thiệu di tích, làng nghề và câu chuyện địa phương.' },
 ];
 
 export const values = [
-  { title: 'Chân thực', text: 'Dùng tư liệu và hình ảnh di tích thật, ghi đúng nguồn và đúng tình trạng triển khai. Ảnh 360° và flycam chụp tại chỗ, để người xem đến nơi thấy đúng như những gì đã xem.' },
-  { title: 'Tôn trọng văn hóa', text: 'Công nghệ phục vụ di sản, không lấn át di sản. Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo; mọi bài viết đều có người kiểm duyệt.' },
+  { title: 'Chân thực', text: 'Dùng tư liệu và hình ảnh di tích thật, ghi đúng nguồn và chỉ giới thiệu những gì đã làm được. Ảnh 360° và flycam chụp tại chỗ, để người xem đến nơi thấy đúng như những gì đã xem.' },
+  { title: 'Tôn trọng văn hóa', text: 'Công nghệ phục vụ di sản, không lấn át di sản. Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo; chỉ đăng sau khi đối chiếu nguồn và được đơn vị quản lý hoặc chủ sở hữu duyệt.' },
   { title: 'Dữ liệu minh bạch', text: 'Chỉ dùng dữ liệu đã rõ nguồn và quyền sử dụng. Quyền sở hữu, sao lưu và xuất dữ liệu được thống nhất với đơn vị quản lý; dữ liệu của từng đơn vị được phân quyền riêng.' },
 ];
 
 // Lộ trình phát triển 2026–2029 (từ 2028 là định hướng)
 export const milestones = [
-  { year: 2026, text: 'Ra mắt cổng di sản số xã Bình Minh và xã Đại Xuyên (Hà Nội), số hóa hơn 140 di tích cùng lễ hội, nghề truyền thống của làng. Đây là những điểm đầu tiên, kiểm chứng mô hình số hóa di sản cấp xã.' },
+  { year: 2026, text: 'Ra mắt cổng di sản số xã Bình Minh và xây dựng cổng di sản số xã Đại Xuyên (đang hoàn thiện), Hà Nội; đưa hơn 140 di tích vào danh mục số cùng lễ hội, nghề truyền thống của làng.' },
   { year: 2027, text: 'Hoàn thiện cơ sở dữ liệu di sản cùng quy trình duyệt, cập nhật dữ liệu với đơn vị quản lý. Nhân rộng mô hình cổng di sản số sang các xã, điểm đến khác; thử nghiệm trợ lý hỏi đáp trên dữ liệu đã duyệt.' },
   { year: 2028, text: 'Định hướng: mở rộng sang bảo tàng, làng nghề và khu du lịch với trải nghiệm 360°/3D, thuyết minh đa ngôn ngữ, nội dung và sản phẩm văn hóa.' },
   { year: 2029, text: 'Định hướng: kết nối dữ liệu giữa các điểm đến khi được phép, hỗ trợ thiết kế tuyến tham quan và phát triển kinh tế di sản địa phương.' },
@@ -485,3 +498,45 @@ export const team = [
 
 // Dải chữ chạy: các loại di sản và đơn vị mà giải pháp phục vụ
 export const partners = ['Di tích lịch sử', 'Đình, đền, chùa', 'Bảo tàng', 'Làng nghề', 'Làng cổ', 'Lễ hội truyền thống', 'Hợp tác xã', 'Đơn vị văn hóa', 'Khu du lịch', 'UBND xã, phường', 'Ban quản lý di tích'];
+
+// =============================================================
+//  NỘI DUNG THEO TÀI LIỆU YÊU CẦU 12/2026 (Phần D), đặt ở các trang con:
+//  roadmap → Giải pháp (#lo-trinh) · packages → Giải pháp (#goi-doanh-nghiep)
+//  customerGroups → Giới thiệu (#khach-hang) · dataStandards → trang Dữ liệu di sản
+// =============================================================
+
+/** Lộ trình số hóa 5 giai đoạn; solutions: nhóm giải pháp liên quan (liên kết dưới mỗi giai đoạn) */
+export const roadmap: { title: string; text: string; solutions: ServiceSlug[] }[] = [
+  { title: 'Kiểm kê và chuẩn hóa dữ liệu', text: 'Danh mục di sản đầy đủ, hồ sơ số theo bộ trường chuẩn, tư liệu gốc được lưu trữ an toàn.', solutions: ['so-hoa-di-san', 'co-so-du-lieu'] },
+  { title: 'Số hóa và trải nghiệm', text: 'Cổng di sản, bản đồ số, mã QR tại di tích, thuyết minh đa ngôn ngữ, ảnh 360°, mô hình 3D.', solutions: ['trai-nghiem-360-3d', 'ban-sao-so'] },
+  { title: 'Nền tảng số và liên thông', text: 'Kho dữ liệu, phân quyền, cập nhật; kết nối với hệ thống của tỉnh, thành phố qua API.', solutions: ['co-so-du-lieu'] },
+  { title: 'Phát huy giá trị', text: 'Tuyến tham quan, sản phẩm văn hóa, làng nghề, nội dung số, sự kiện; kết nối doanh nghiệp.', solutions: ['noi-dung-van-hoa', 'du-lich-di-san'] },
+  { title: 'Quản trị và vận hành', text: 'Cập nhật định kỳ, theo dõi hiện trạng di tích, báo cáo, tập huấn cán bộ.', solutions: [] },
+];
+
+/** Gói dành cho doanh nghiệp và cộng đồng (icon: tên trong components/Icon.astro) */
+export const packages: { title: string; text: string; icon: string }[] = [
+  { title: 'Điểm du lịch số', text: 'Tour 360°, bản đồ, thuyết minh, mã QR, nội dung ngắn cho khu du lịch, khu tâm linh.', icon: 'pin' },
+  { title: 'Gia phả số', text: 'Số hóa gia phả, sắc phong, văn bia; cây phả hệ trực tuyến cho dòng họ.', icon: 'database' },
+  { title: 'Bảo tàng thương hiệu số', text: 'Lịch sử doanh nghiệp, tư liệu, phim kỷ niệm trên một trang trưng bày số.', icon: 'film' },
+  { title: 'Danh mục hiện vật số', text: 'Chụp, mô tả, dựng 3D hiện vật cho bảo tàng tư nhân, nhà sưu tầm.', icon: 'cube' },
+];
+
+/** Hai nhóm khách hàng */
+export const customerGroups: { title: string; items: string[]; need: string }[] = [
+  { title: 'Cơ quan nhà nước và đơn vị sự nghiệp', items: ['UBND tỉnh, thành phố; Sở Văn hóa, Thể thao và Du lịch', 'UBND xã, phường', 'Ban quản lý di tích, bảo tàng công lập', 'Trường học, viện nghiên cứu'], need: 'Dữ liệu đạt chuẩn, kết nối hệ thống, phát huy giá trị di sản.' },
+  { title: 'Doanh nghiệp và cộng đồng', items: ['Khu du lịch, khu tâm linh, khu nghỉ dưỡng', 'Doanh nghiệp có bề dày lịch sử thương hiệu', 'Dòng họ, nhà thờ họ', 'Bảo tàng tư nhân, nhà sưu tầm; làng nghề, hợp tác xã'], need: 'Thu hút khách, kể chuyện thương hiệu, lưu giữ tư liệu gia đình, dòng họ.' },
+];
+
+/** Sáu tiêu chí của dữ liệu đạt chuẩn + dòng cam kết */
+export const dataStandards: { items: { title: string; text: string }[]; promise: string[] } = {
+  items: [
+    { title: 'Định danh', text: 'Mỗi di sản có mã riêng, đối chiếu được với mã của cơ quan quản lý.' },
+    { title: 'Nguồn gốc', text: 'Mỗi thông tin ghi rõ nguồn tư liệu, người nhập, người thẩm định.' },
+    { title: 'Chuẩn kỹ thuật', text: 'Định dạng ảnh, tọa độ, siêu dữ liệu theo hướng dẫn của cơ quan có thẩm quyền.' },
+    { title: 'Tìm kiếm', text: 'Tra cứu theo tên, loại hình, cấp xếp hạng, vị trí.' },
+    { title: 'Kết nối', text: 'Xuất định dạng mở, đồng bộ qua API với hệ thống của tỉnh, thành phố và quốc gia.' },
+    { title: 'Tái sử dụng', text: 'Dùng được cho quản lý, giáo dục, du lịch, sản phẩm sáng tạo.' },
+  ],
+  promise: ['Dữ liệu thuộc quyền của chủ sở hữu', 'Máy chủ đặt tại Việt Nam', 'Bàn giao toàn bộ tệp gốc và tài khoản quản trị'],
+};

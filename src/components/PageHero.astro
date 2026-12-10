@@ -12,7 +12,7 @@ const lang = getLang(Astro.url);
 const t = { vi: { crumbs: 'Đường dẫn', home: 'Trang chủ' }, en: { crumbs: 'Breadcrumb', home: 'Home' } }[lang];
 const hasSlot = Astro.slots.has('default');
 ---
-<section class:list={['page-hero', `ph--${tone}`, { 'on-dark': tone !== 'light', 'has-photo': photo }]} data-hero>
+<section class:list={['page-hero', `ph--${tone}`, { 'on-dark': tone !== 'light', 'has-photo': photo, 'is-long': title.length > 70 }]} data-hero>
   <div class="ph-grid">
     <div class="ph-left">
       {crumbs.length > 0 && (
@@ -49,6 +49,8 @@ const hasSlot = Astro.slots.has('default');
   .ph-foot { display: grid; gap: 1rem; justify-items: start; }
 
   h1 { font-size: var(--fs-4xl); font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; max-width: 16ch; color: var(--ink); }
+  /* Tiêu đề dài (vd. câu định vị ở trang Giới thiệu): chữ nhỏ hơn, dòng rộng hơn */
+  .is-long h1 { font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -0.025em; max-width: 30ch; }
   .lead { max-width: 34rem; font-size: var(--fs-base); color: var(--ink-soft); }
   .ph-slot { display: grid; gap: 1rem; justify-items: start; }
 

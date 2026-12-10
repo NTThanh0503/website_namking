@@ -1,0 +1,38 @@
+---
+// Gói dành cho doanh nghiệp và cộng đồng (tài liệu yêu cầu 12/2026, Phần D mục 5a). Dữ liệu: packages trong src/data.
+// Dùng ở trang Giải pháp (#goi-doanh-nghiep).
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { getLang, localizePath } from '../i18n';
+import { getData } from '../data';
+const lang = getLang(Astro.url);
+const { packages } = getData(lang);
+const t = {
+  vi: { label: 'Gói dành cho doanh nghiệp và cộng đồng', a: 'Triển khai nhanh,', b: 'chi phí theo quy mô.', cta: 'Nhận tư vấn gói phù hợp' },
+  en: { label: 'Packages for businesses and communities', a: 'Quick to deploy,', b: 'priced to scale.', cta: 'Get advice on a package' },
+}[lang];
+---
+<section class="pk-sec" id="goi-doanh-nghiep" aria-labelledby="h-pk">
+  <div class="container">
+    <div data-reveal><SectionHead eyebrow={t.label} id="h-pk" a={t.a} b={t.b} href={localizePath('/lien-he', lang)} label={t.cta} /></div>
+    <ul class="pk">
+      {packages.map((p, i) => (
+        <li class="pk-card" data-reveal style={`--d:${i * 80}ms`}>
+          <span class="pk-ic"><Icon name={p.icon} size={22} /></span>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .pk-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--stone); }
+  .pk { display: grid; gap: clamp(.75rem, 1.4vw, 1.25rem); margin: clamp(1.25rem, 3.5svh, 2.25rem) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .pk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .pk { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pk-card { display: flex; flex-direction: column; gap: .7rem; padding: clamp(1.25rem, 2vw, 1.75rem); background: var(--white); }
+  .pk-ic { display: grid; place-items: center; width: 44px; height: 44px; background: var(--chip); color: var(--maroon); }
+  h3 { font-size: var(--fs-xl); font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+  p { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
+</style>

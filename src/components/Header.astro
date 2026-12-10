@@ -1,6 +1,6 @@
 ---
 import { getData } from '../data';
-import { getLang, localizePath, locales } from '../i18n';
+import { cleanPath, getLang, localizePath, formatDate } from '../i18n';
 import { getPosts } from '../i18n/posts';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
@@ -12,7 +12,7 @@ import { pic, type PhotoKey } from '../data/photos';
 const lang = getLang(Astro.url);
 const { nav, company, caseStudies } = getData(lang);
 const L = (href: string) => localizePath(href, lang);
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = cleanPath(Astro.url.pathname);
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
 const t = {
   vi: {
@@ -44,7 +44,7 @@ const t = {
 // Menu con (dropdown) cho Giới thiệu, Dự án, Tin tức
 type SubItem = { label: string; desc?: string; href: string; all?: boolean };
 const posts = (await getPosts(lang)).slice(0, 3);
-const fmt = (d: Date) => d.toLocaleDateString(locales[lang], { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmt = (d: Date) => formatDate(d, lang);
 // Ảnh bên trái mỗi menu thả xuống
 const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'menuProjects', '/tin-tuc': 'menuNews' };
 const subs: Record<string, SubItem[]> = {
@@ -148,8 +148,8 @@ const subs: Record<string, SubItem[]> = {
 
 <style>
   /* Giữ nguyên như trước khi đổi phong cách: dùng lại khổ, lề và màu cũ */
-  .site-header { --container: 1280px; --gutter: clamp(1.1rem, 4vw, 2.5rem); --ivory: #f3f4f6; --lacquer: #0b0c10; }
-  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
+  .site-header { --container: 1280px; --gutter: clamp(1.1rem, 4vw, 2.5rem); --ivory: #f3eee3; --lacquer: #2b1b1d; }
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
   .site-header.is-scrolled { box-shadow: 0 10px 30px -26px rgba(11, 12, 16, .6); }
 
   /* Giữ chiều cao cố định để trang không bị giật khi cuộn */
@@ -178,7 +178,7 @@ const subs: Record<string, SubItem[]> = {
   .has-sub:hover > .sub, .has-sub:has(:focus-visible) > .sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .sub-card {
     display: grid; grid-template-columns: 220px minmax(260px, 320px); gap: 1rem; padding: 1rem; width: max-content;
-    border-radius: 0 0 var(--radius-m) var(--radius-m); background: #fff; border-top: 3px solid var(--maroon);
+    border-radius: 0 0 var(--radius-m) var(--radius-m); background: var(--white); border-top: 3px solid var(--maroon);
     box-shadow: 0 30px 60px -30px rgba(11, 12, 16, .45), 0 0 0 1px var(--line);
   }
   .sub-art { display: block; padding: 0 !important; border-radius: var(--radius-m); overflow: hidden; aspect-ratio: 4 / 3; align-self: start; }
@@ -204,10 +204,10 @@ const subs: Record<string, SubItem[]> = {
   .burger[aria-expanded='true'] :global(.i-open) { display: none; }
 
   /* ---------- Menu di động ---------- */
-  .mobile { position: fixed; inset: 0; top: 0; z-index: -1; background: #fff; padding-top: calc(var(--header-h) + .75rem); overflow-y: auto; overscroll-behavior: contain; }
+  .mobile { position: fixed; inset: 0; top: 0; z-index: -1; background: var(--paper); padding-top: calc(var(--header-h) + .75rem); overflow-y: auto; overscroll-behavior: contain; }
   .m-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .m-lang { display: none; }
-  .m-search { display: none; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; color: var(--ink); font: inherit; font-size: .94rem; cursor: pointer; }
+  .m-search { display: none; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--white); color: var(--ink); font: inherit; font-size: .94rem; cursor: pointer; }
   .m-list { list-style: none; margin: 0; padding: 0; }
   .m-list > li { border-bottom: 1px solid var(--line); }
   .m-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -246,7 +246,7 @@ const subs: Record<string, SubItem[]> = {
 </style>
 
 <style is:global>
-  .site-header.menu-open { background: #fff; box-shadow: none; }
+  .site-header.menu-open { background: var(--paper); box-shadow: none; }
   .site-header { transition: background-color .35s, border-color .35s, box-shadow .3s; }
   html.menu-locked, html.search-open { overflow: hidden; }
 </style>

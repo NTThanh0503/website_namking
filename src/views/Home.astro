@@ -6,7 +6,7 @@
 //   3. Con số (nền trắng, chỉ số liệu): bốn con số 2×2 | hình vẽ cổng tam quan nửa nét vẽ nửa số hóa
 //   4. Giải pháp (xám đá): dải 7 thẻ, hình đẳng cự; rê chuột đổi sang ảnh di tích
 //   5. Dự án tiêu biểu / khách hàng đối tác (khối đen): dự án tràn khung, chuyển dự án bằng thanh chọn
-//   6. Chuỗi giá trị: dải chữ "digital" trên ảnh chạm gỗ, năm tầng | năm bước (rê chuột tô tầng tương ứng)
+//   6. Chuỗi giá trị: dải ảnh chạm gỗ (đã bỏ chữ "digital" theo yêu cầu 12/2026), năm tầng | năm bước (rê chuột tô tầng tương ứng)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
@@ -20,7 +20,7 @@ import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, valueChain, caseStudies, stats, statusLabels } = getData(lang);
+const { services, valueChain, caseStudies, stats, comingSoon } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!;
 const pad = (n: number) => String(n).padStart(2, '0');
 // Ảnh di tích hiện khi rê chuột lên thẻ giải pháp (thay hai ảnh chụp giao diện bằng ảnh di tích)
@@ -59,7 +59,7 @@ const t = {
         { role: 'Experience', name: 'Customers, visitors, communities', does: 'Explore and look up' },
       ],
     },
-    num: { label: 'Technology and people', a: 'Vietnamese heritage and brands', b: 'going digital.', link: 'About us' },
+    num: { label: 'Technology and people', a: 'Vietnam’s heritage and brands,', b: 'on digital platforms.', link: 'About us' },
     svc: { label: 'Solutions', a: 'Seven', b: 'solution groups', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
     model: { label: 'Value chain', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before' },
     proj: { label: 'Projects', a: 'Featured projects', b: 'already in use.', more: 'All projects', detail: 'View project', visit: 'Project website', prev: 'Previous project', next: 'Next project' },
@@ -103,7 +103,7 @@ const t = {
         {stats.map((x) => (
           <div class="num-cell">
             <dt>{x.label}</dt>
-            <dd class="num-big"><span data-count={x.value}>{x.value}</span>{x.suffix}</dd>
+            <dd class="num-big">{x.text ? <span class="stat-text">{x.text}</span> : <>{x.prefix && <span class="stat-pre">{x.prefix.trim()} </span>}<span data-count={x.value}>{x.value}</span>{x.suffix}</>}</dd>
           </div>
         ))}
       </dl>
@@ -127,7 +127,6 @@ const t = {
                 <Photo src={ph.src} alt="" pos={ph.pos} sizes="(min-width: 1080px) 20vw, 80vw" />
                 <span class="sp-ic" aria-hidden="true"><Icon name={s.icon} size={26} /></span>
                 <span class="sp-txt">
-                  <span class="sp-tag">{statusLabels[s.status]}</span>
                   <strong class="sp-title">{s.name}</strong>
                   <span class="sp-more"><span class="sp-desc">{s.short}</span></span>
                 </span>
@@ -161,7 +160,9 @@ const t = {
                 <h3>{c.name}</h3>
                 <p class="pc-links">
                   <a href={L(`/du-an#${c.slug}`)}>{t.proj.detail} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
-                  <a href={c.url} target="_blank" rel="noopener">{t.proj.visit} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name} {lang === 'vi' ? '(mở tab mới)' : '(opens in a new tab)'}</span></a>
+                  {c.url
+                    ? <a href={c.url} target="_blank" rel="noopener">{t.proj.visit} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name} {lang === 'vi' ? '(mở tab mới)' : '(opens in a new tab)'}</span></a>
+                    : <span class="pc-soon">{comingSoon}</span>}
                 </p>
               </div>
               <BrowserFrame src={c.screens[0].src} alt={c.screens[0].alt} url="" class="pc-frame" />
@@ -178,11 +179,10 @@ const t = {
   <section class="model-sec fit" id="chuoi-gia-tri" aria-labelledby="h-model" data-inview>
     <div class="word-band" aria-hidden="true">
       <Photo {...pic('wordBand', lang)} sizes="100vw" />
-      <span class="word">digital</span>
     </div>
     <div class="container chain" data-steps>
       <div class="chain-side">
-        <SectionHead class="chain-head" eyebrow={t.model.label} id="h-model" a={t.model.a} b={t.model.b} href={L('/giai-phap#van-hanh')} label={t.model.more} stack />
+        <SectionHead class="chain-head" eyebrow={t.model.label} id="h-model" a={t.model.a} b={t.model.b} href={L('/giai-phap#lo-trinh')} label={t.model.more} stack />
         <div class="chain-art"><IsoArt name="chain" label={t.model.layers} /></div>
       </div>
       <ol class="chain-steps">
@@ -227,12 +227,12 @@ const t = {
   /* Nền xám nhạt hơn --stone (#ecedef) một chút, chỉ riêng phần này */
   /* Hệ sinh thái và Con số dùng chung một dải nền: xám rất nhạt ở đầu Hệ sinh thái, đậm dần xuống hết phần Con số.
      --eco-bg là màu ở cuối phần (chỗ có hàng năm ô), dùng cho nền ô vuông trên đường ray */
-  .eco-sec { --eco-bg: #f6f7f8; position: relative; isolation: isolate; display: grid; background: linear-gradient(180deg, #fdfdfd 0%, var(--eco-bg) 100%); }
+  .eco-sec { --eco-bg: #ffffff; position: relative; isolation: isolate; display: grid; background: var(--paper); } /* nền trắng (12/2026: trang chủ chủ yếu trắng, kem chỉ ở phần cuối) */
   /* Nền đồ họa công nghệ tông SÁNG (public/images/eco-tech-light.svg, sinh bằng tools/make-eco-tech-light.py):
      nền trắng ngà, lục giác + tia sáng đỏ đô nhạt, tâm sáng sau sơ đồ; nửa trái gần như trắng để tiêu đề dễ đọc */
   .eco-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .eco-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
-  .eco-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253, 253, 253, 0) 70%, var(--eco-bg) 92%); }
+  .eco-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 70%, var(--eco-bg) 92%); }
   @media (max-width: 1079px) { .eco-photo img { object-position: 70% 30%; opacity: .7; } }
   .eco-head { padding: clamp(2.5rem, 6svh, 4.5rem) var(--gutter) 1rem; }
   .eco-head :global(.tt) { max-width: 19ch; }
@@ -276,7 +276,7 @@ const t = {
   .ef-role { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
   .eco-flow strong { padding-right: 1.5rem; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em; }
   .ef-go { position: absolute; right: clamp(1rem, 1.6vw, 1.6rem); bottom: clamp(1.1rem, 2.6svh, 1.5rem); display: grid; color: var(--maroon); opacity: 0; transform: translateX(-4px); transition: opacity .3s, transform .3s var(--ease-out); }
-  .eco-flow a:hover { background: #fff; }
+  .eco-flow a:hover { background: var(--white); }
   .eco-flow a:hover .ef-node { background: var(--maroon); }
   .eco-flow a:hover .ef-go { opacity: 1; transform: none; }
   .eco-flow a:hover .ef-node + .ef-meta .ef-role { color: var(--ink); }
@@ -310,7 +310,7 @@ const t = {
 
 
   /* ===== 3. Giải pháp: dải ảnh tràn khung ===== */
-  .svc-sec { display: flex; flex-direction: column; background: var(--stone); }
+  .svc-sec { display: flex; flex-direction: column; background: var(--paper); border-top: 1px solid var(--line); }
   .svc-in { padding-block: clamp(2.5rem, 6svh, 4.5rem) 0; }
   .svc-car { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   /* Năm ô một hàng trên máy tính (bảy giải pháp: kéo hoặc bấm mũi tên xem hai ô còn lại), ba ô trên máy tính bảng, hơn một ô trên điện thoại */
@@ -377,7 +377,7 @@ const t = {
   }
 
   /* ===== 5. Dự án: băng chuyền ảnh lớn ở giữa, hai bên hé ảnh kề (main.ts: initProjCarousel) ===== */
-  .proj-sec { display: flex; flex-direction: column; gap: clamp(1.25rem, 3svh, 2rem); padding-block: clamp(2.5rem, 6svh, 4.5rem); background: #fff; }
+  .proj-sec { display: flex; flex-direction: column; gap: clamp(1.25rem, 3svh, 2rem); padding-block: clamp(2.5rem, 6svh, 4.5rem); background: var(--paper); border-top: 1px solid var(--line); }
   .proj-sec :global(.proj-head) { padding-inline: var(--gutter); }
   .pc { --pc-w: min(calc(100vw - 2 * var(--gutter)), 1600px); --pc-gap: clamp(.75rem, 1.4vw, 1.5rem); position: relative; flex: 1; min-height: 420px; }
   /* Máy tính: ảnh giữa hẹp lại (ảnh gốc chỉ rộng 800–1400px, kéo quá rộng sẽ bị vỡ), hai bên hé ảnh kề rộng hơn */
@@ -401,6 +401,7 @@ const t = {
   .pc-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.1rem 0 0; }
   .pc-links a { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--fs-sm); font-weight: 500; color: #fff; text-decoration: none; }
   .pc-links a:hover { text-decoration: underline; }
+  .pc-soon { display: inline-flex; align-items: center; padding: .2rem .6rem; font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
   /* Khung trình duyệt nhỏ (ảnh chụp website dự án) ở góc phải dưới ảnh giữa, như trước */
   .pc-slide :global(.pc-frame) { display: none; }
   @media (min-width: 1080px) {
@@ -416,15 +417,15 @@ const t = {
   .pc-next { right: calc((100vw - var(--pc-w)) / 2 + 1.25rem); }
 
   /* ===== 3. Con số (nền trắng, chữ mực; hình cổng xám nhạt bên phải với điểm đỏ nhấp nháy) ===== */
-  .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: linear-gradient(180deg, #f6f7f8 0%, #f0f1f3 100%); color: var(--ink); }
+  .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: var(--paper); color: var(--ink); }
   /* Ảnh di tích phủ cả phần, rõ hẳn ở nửa phải (không còn hình vẽ), mờ dần sang trái để chữ và số giữ nét;
      trên và dưới tan vào màu nền dải chung để chỗ nối với phần trên vẫn liền */
   .num-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .num-photo :global(.photo) { position: absolute; inset: 0; }
   .num-photo::after { content: ''; position: absolute; inset: 0;
     background:
-      linear-gradient(180deg, #f6f7f8 0%, rgba(246, 247, 248, 0) 12%, rgba(240, 241, 243, 0) 88%, #f0f1f3 100%),
-      linear-gradient(270deg, rgba(246, 247, 248, 0) 0%, rgba(246, 247, 248, .08) 30%, rgba(246, 247, 248, .75) 50%, #f6f7f8 64%); }
+      linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0) 88%, #ffffff 100%),
+      linear-gradient(270deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .75) 50%, #ffffff 64%); }
   /* Màn hẹp: ảnh hiện rõ ở phần dưới (chỗ trống thay cho hình), chữ và số phía trên vẫn trên nền sáng */
   @media (max-width: 1079px) {
     /* ảnh chỉ phủ nửa dưới nên thấy cả ngôi đình, không chỉ mặt sân; mép trên tan vào nền bằng mask (không lộ đường nối) */
@@ -446,6 +447,9 @@ const t = {
   @media (min-width: 720px) { .num-cell:nth-child(n+3) { margin-top: 0; } }
   .num-cell dt { display: flex; align-items: flex-end; padding: 0 1rem .75rem 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-xs); font-weight: 600; line-height: 1.35; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
   .num-big { margin: 0; padding-top: 1rem; font-family: var(--font-display); font-size: var(--fs-stat); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .num-big { white-space: nowrap; font-size: clamp(2.25rem, 3.4vw, var(--fs-stat)); } /* bốn cột hẹp: số không tràn sang cột bên */
+  .num-big .stat-pre { font-size: .4em; letter-spacing: -0.01em; }
+  .num-big .stat-text { display: block; font-size: .42em; line-height: 1.15; letter-spacing: -0.01em; white-space: normal; }
   .num-cell:hover .num-big { color: var(--maroon); }
   .num-art { position: relative; min-height: 320px; }
   @media (min-width: 1080px) { .num-art { min-height: 0; } }

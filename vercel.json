@@ -1,0 +1,152 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/giai-phap/diem-den-so",
+      "destination": "/giai-phap/so-hoa-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/dich-vu/diem-den-so",
+      "destination": "/giai-phap/so-hoa-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/diem-den-so",
+      "destination": "/en/solutions/so-hoa-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/giai-phap/diem-den-so",
+      "destination": "/en/solutions/so-hoa-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/dich-vu/diem-den-so",
+      "destination": "/en/solutions/so-hoa-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/ket-noi-du-lich",
+      "destination": "/giai-phap/du-lich-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/dich-vu/ket-noi-du-lich",
+      "destination": "/giai-phap/du-lich-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/ket-noi-du-lich",
+      "destination": "/en/solutions/du-lich-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/giai-phap/ket-noi-du-lich",
+      "destination": "/en/solutions/du-lich-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/dich-vu/ket-noi-du-lich",
+      "destination": "/en/solutions/du-lich-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/trai-nghiem-so",
+      "destination": "/giai-phap/trai-nghiem-360-3d",
+      "statusCode": 301
+    },
+    {
+      "source": "/dich-vu/trai-nghiem-so",
+      "destination": "/giai-phap/trai-nghiem-360-3d",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/trai-nghiem-so",
+      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/giai-phap/trai-nghiem-so",
+      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/dich-vu/trai-nghiem-so",
+      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "statusCode": 301
+    },
+    {
+      "source": "/tin-tuc/tang-dat-phong-truc-tiep",
+      "destination": "/tin-tuc/tu-luot-xem-den-luot-ghe-tham",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/tin-tuc/tang-dat-phong-truc-tiep",
+      "destination": "/en/news/tu-luot-xem-den-luot-ghe-tham",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/news/tang-dat-phong-truc-tiep",
+      "destination": "/en/news/tu-luot-xem-den-luot-ghe-tham",
+      "statusCode": 301
+    },
+    {
+      "source": "/dich-vu",
+      "destination": "/giai-phap",
+      "statusCode": 301
+    },
+    {
+      "source": "/dich-vu/:slug",
+      "destination": "/giai-phap/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/dich-vu",
+      "destination": "/en/solutions",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/dich-vu/:slug",
+      "destination": "/en/solutions/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/gioi-thieu",
+      "destination": "/en/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/giai-phap",
+      "destination": "/en/solutions",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/giai-phap/:slug",
+      "destination": "/en/solutions/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/du-an",
+      "destination": "/en/projects",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/tin-tuc",
+      "destination": "/en/news",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/tin-tuc/:slug",
+      "destination": "/en/news/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/lien-he",
+      "destination": "/en/contact",
+      "statusCode": 301
+    }
+  ]
+}

@@ -6,8 +6,8 @@ import NewsCard from '../components/NewsCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
-import { getLang, localizePath, locales } from '../i18n';
-import { getPosts, type Post } from '../i18n/posts';
+import { getLang, localizePath, formatDate } from '../i18n';
+import { getPosts, postCategory, type Post } from '../i18n/posts';
 import { getData } from '../data';
 
 interface Props { post: Post }
@@ -15,8 +15,8 @@ const { post } = Astro.props;
 const lang = getLang(Astro.url);
 const { services } = getData(lang);
 const { Content } = await render(post);
-const svc = services.find((s) => s.slug === post.data.category)!;
-const date = post.data.date.toLocaleDateString(locales[lang], { day: '2-digit', month: 'long', year: 'numeric' });
+const svc = postCategory(post.data.category, lang, services);
+const date = formatDate(post.data.date, lang, true);
 const more = (await getPosts(lang)).filter((p) => p.id !== post.id).slice(0, 2);
 const t = {
   vi: { news: 'Tin tức', more: 'Bài viết khác', topic: 'Chủ đề', date: 'Ngày đăng', author: 'Người viết', back: 'Tất cả bài viết', related: 'Xem nhóm giải pháp' },
@@ -32,7 +32,7 @@ const t = {
     <div class="container post">
       <aside class="side">
         <dl>
-          <div><dt>{t.topic}</dt><dd><a href={localizePath(`/giai-phap/${svc.slug}`, lang)}>{svc.name}</a></dd></div>
+          <div><dt>{t.topic}</dt><dd><a href={localizePath(svc.href, lang)}>{svc.name}</a></dd></div>
           <div><dt>{t.date}</dt><dd><time datetime={post.data.date.toISOString()}>{date}</time></dd></div>
           <div><dt>{t.author}</dt><dd>{post.data.author}</dd></div>
         </dl>

@@ -1,0 +1,42 @@
+---
+// Hai nhóm khách hàng (tài liệu yêu cầu 12/2026, Phần D mục 2a). Dữ liệu: customerGroups trong src/data.
+// Dùng ở trang Giới thiệu (#khach-hang). Hai thẻ trắng trên nền kem.
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { getLang } from '../i18n';
+import { getData } from '../data';
+const lang = getLang(Astro.url);
+const { customerGroups } = getData(lang);
+const t = {
+  vi: { label: 'Khách hàng', a: 'Phục vụ toàn quốc,', b: 'cho cả khu vực công và tư.', need: 'Nhu cầu chính' },
+  en: { label: 'Clients', a: 'Nationwide,', b: 'for the public and private sectors.', need: 'Main needs' },
+}[lang];
+---
+<section class="cg-sec" id="khach-hang" aria-labelledby="h-cg">
+  <div class="container">
+    <div data-reveal><SectionHead eyebrow={t.label} id="h-cg" a={t.a} b={t.b} /></div>
+    <ul class="cg">
+      {customerGroups.map((g, i) => (
+        <li class="cg-card" data-reveal style={`--d:${i * 120}ms`}>
+          <span class="cg-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{g.title}</h3>
+          <ul class="ticks">{g.items.map((x) => <li><Icon name="check" size={16} />{x}</li>)}</ul>
+          <p class="need"><span>{t.need}</span>{g.need}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .cg-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--stone); }
+  .cg { display: grid; gap: clamp(.75rem, 1.4vw, 1.25rem); margin: clamp(1.25rem, 3.5svh, 2.25rem) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 860px) { .cg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cg-card { display: flex; flex-direction: column; gap: .8rem; padding: clamp(1.25rem, 2.4vw, 2.25rem); background: var(--white); }
+  .cg-num { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; color: var(--maroon-bright); }
+  h3 { font-size: var(--fs-h3); font-weight: 400; line-height: 1.2; letter-spacing: -0.015em; }
+  .ticks { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; font-size: var(--fs-base); }
+  .ticks li { display: flex; gap: .65rem; align-items: baseline; }
+  .ticks :global(svg) { flex: none; color: var(--maroon); transform: translateY(2px); }
+  .need { display: grid; gap: .25rem; margin: auto 0 0; padding-top: 1rem; border-top: 1px solid var(--hair); font-size: var(--fs-sm); color: var(--ink-soft); }
+  .need span { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink); }
+</style>

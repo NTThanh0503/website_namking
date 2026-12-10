@@ -22,7 +22,7 @@ const t = {
     desc: `Liên hệ ${company.brand} (${company.name}) để trao đổi về số hóa, dữ liệu và phát huy giá trị di sản, văn hóa và du lịch.`,
     hero: 'Cùng bàn về dự án của bạn',
     lead: 'Dù bạn là cơ quan quản lý, ban quản lý di tích hay doanh nghiệp du lịch, làng nghề, hãy cho chúng tôi biết điều bạn cần.',
-    talk: 'Gọi trực tiếp', office: 'Văn phòng', hours: 'Giờ làm việc',
+    talk: 'Gọi trực tiếp', office: 'Văn phòng', hours: 'Giờ làm việc', legal: 'Pháp nhân', tax: 'Mã số thuế',
     formLabel: 'Gửi yêu cầu', formA: 'Điền vài dòng,', formB: 'chúng tôi sẽ gọi lại.',
     next: 'Sau khi bạn gửi',
     steps: [
@@ -40,7 +40,7 @@ const t = {
     desc: `Contact ${company.brand} (${company.name}) about digitizing, managing and promoting heritage, culture and tourism.`,
     hero: 'Let’s talk about your project',
     lead: 'Whether you are a public authority, a heritage site board or a tourism or craft-village business, tell us what you need.',
-    talk: 'Call us', office: 'Office', hours: 'Working hours',
+    talk: 'Call us', office: 'Office', hours: 'Working hours', legal: 'Legal entity', tax: 'Tax code',
     formLabel: 'Send a request', formA: 'Leave a few lines,', formB: 'we will call you back.',
     next: 'After you send it',
     steps: [
@@ -73,7 +73,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <a class="big-phone" href={company.phoneHref}>{company.phone}</a>
         <dl class="q-list">
           {company.email && <div><dt>Email</dt><dd><a href={`mailto:${company.email}`}>{company.email}</a></dd></div>}
-          <div><dt>{t.office}</dt><dd><a href={company.mapDirections} target="_blank" rel="noopener" aria-label={`${company.address} – ${t.openMaps}`}>{company.address}</a></dd></div>
+          <div><dt>{t.office}</dt><dd>{company.address}</dd></div>
           <div><dt>{t.hours}</dt><dd>{company.hours}</dd></div>
         </dl>
         {company.showSocials && (
@@ -111,6 +111,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <SectionHead eyebrow={t.mapLabel} id="h-map" a={t.mapA} b={t.mapB} class="sec-head" />
         <p class="addr"><Icon name="pin" size={18} /> {company.address}</p>
         <p class="hrs"><Icon name="clock" size={18} /> {company.hours}</p>
+        <p class="legal"><strong>{lang === 'en' ? company.legalNameEn : company.legalName}</strong><br />{t.tax}: {company.taxId}</p>
         <a class="sbtn sbtn--maroon" href={company.mapDirections} target="_blank" rel="noopener" aria-label={t.openMaps}>
           <span class="sbtn-label">{t.directions}</span>
           <span class="sbtn-ic" aria-hidden="true"><Icon name="arrow" size={18} /></span>
@@ -142,7 +143,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .ct-hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
     background: linear-gradient(90deg, rgb(14 15 18 / .82) 0%, rgb(14 15 18 / .5) 48%, rgb(14 15 18 / .8) 100%), linear-gradient(0deg, rgb(14 15 18 / .5), transparent 45%); }
   .ct-hero h1, .ct-hero .big-phone, .ct-hero .crumbs [aria-current], .ct-hero .q-list dd, .ct-hero .q-list a { color: #fff; }
-  .ct-hero .crumbs li + li::before { background: #fff; }
+  .ct-hero .crumbs li + li::before { background: var(--white); }
   .ct-hero .crumbs a { color: rgb(255 255 255 / .72); }
   .ct-hero .lead { color: rgb(255 255 255 / .8); }
   .ct-hero .q-label { color: #f3c9cd; }
@@ -169,7 +170,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .q-list a { color: var(--ink); text-decoration: none; }
   .q-list a:hover { color: var(--maroon); text-decoration: underline; text-underline-offset: 4px; }
   .socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
-  .socials a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .9rem; background: #fff; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; }
+  .socials a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .9rem; background: var(--white); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; }
   @media (min-width: 1080px) {
     .hero-main { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(3rem, 6vw, 7rem); }
   }
@@ -196,9 +197,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .map-info :global(.sec-head) { margin-bottom: .5rem; }
   .addr, .hrs { display: flex; align-items: flex-start; gap: .6rem; font-size: var(--fs-lead); line-height: 1.45; }
   .hrs { font-size: var(--fs-base); color: var(--ink-soft); }
+  .map-info .legal { margin: 0; padding-left: calc(18px + .6rem); font-size: var(--fs-base); line-height: 1.55; color: var(--ink-soft); }
+  .map-info .legal strong { color: var(--ink); font-weight: 600; }
   .addr :global(svg), .hrs :global(svg) { flex: none; margin-top: .25rem; color: var(--maroon); }
   .map-info .sbtn { margin-top: .75rem; }
-  .map { position: relative; min-height: clamp(320px, 48svh, 460px); background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+  .map { position: relative; min-height: clamp(320px, 48svh, 460px); background: var(--white); box-shadow: 0 0 0 1px var(--hair); }
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.35); }
   @media (min-width: 1080px) { .map-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
 

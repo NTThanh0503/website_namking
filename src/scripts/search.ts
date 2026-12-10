@@ -158,10 +158,23 @@ export function openSearch() {
   if (!dialog || dialog.open) return;
   // Đóng menu di động nếu đang mở
   document.querySelector<HTMLButtonElement>('[data-menu-toggle][aria-expanded="true"]')?.click();
+  fillExtras(dialog);
   dialog.showModal();
   document.documentElement.classList.add('search-open');
   const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
   input?.focus();
   input?.select();
   loadIndex().catch(() => {});
+}
+
+/** Lần mở đầu tiên: chép gợi ý và hướng dẫn phím từ <template> vào hộp tìm kiếm */
+function fillExtras(dialog: HTMLDialogElement) {
+  const tpl = dialog.querySelector<HTMLTemplateElement>('template[data-search-extra]');
+  if (!tpl || dialog.dataset.extras) return;
+  dialog.dataset.extras = '1';
+  const part = (name: string) => tpl.content.querySelector(`[data-part="${name}"]`);
+  const hints = dialog.querySelector('[data-search-hints]');
+  const keys = dialog.querySelector('[data-search-keys]');
+  if (hints) hints.replaceChildren(...[...(part('hints')?.childNodes ?? [])].map((n) => n.cloneNode(true)));
+  if (keys) keys.replaceChildren(...[...(part('keys')?.childNodes ?? [])].map((n) => n.cloneNode(true)));
 }

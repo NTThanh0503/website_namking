@@ -1,3 +1,150 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# Chuyển hướng 301 (giữ giống vercel.json). Netlify tự bỏ "/" cuối nhờ Pretty URLs.
+
+[[redirects]]
+  from = "/giai-phap/diem-den-so"
+  to = "/giai-phap/so-hoa-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/dich-vu/diem-den-so"
+  to = "/giai-phap/so-hoa-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/solutions/diem-den-so"
+  to = "/en/solutions/so-hoa-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/giai-phap/diem-den-so"
+  to = "/en/solutions/so-hoa-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/dich-vu/diem-den-so"
+  to = "/en/solutions/so-hoa-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/giai-phap/ket-noi-du-lich"
+  to = "/giai-phap/du-lich-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/dich-vu/ket-noi-du-lich"
+  to = "/giai-phap/du-lich-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/solutions/ket-noi-du-lich"
+  to = "/en/solutions/du-lich-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/giai-phap/ket-noi-du-lich"
+  to = "/en/solutions/du-lich-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/en/dich-vu/ket-noi-du-lich"
+  to = "/en/solutions/du-lich-di-san"
+  status = 301
+
+[[redirects]]
+  from = "/giai-phap/trai-nghiem-so"
+  to = "/giai-phap/trai-nghiem-360-3d"
+  status = 301
+
+[[redirects]]
+  from = "/dich-vu/trai-nghiem-so"
+  to = "/giai-phap/trai-nghiem-360-3d"
+  status = 301
+
+[[redirects]]
+  from = "/en/solutions/trai-nghiem-so"
+  to = "/en/solutions/trai-nghiem-360-3d"
+  status = 301
+
+[[redirects]]
+  from = "/en/giai-phap/trai-nghiem-so"
+  to = "/en/solutions/trai-nghiem-360-3d"
+  status = 301
+
+[[redirects]]
+  from = "/en/dich-vu/trai-nghiem-so"
+  to = "/en/solutions/trai-nghiem-360-3d"
+  status = 301
+
+[[redirects]]
+  from = "/tin-tuc/tang-dat-phong-truc-tiep"
+  to = "/tin-tuc/tu-luot-xem-den-luot-ghe-tham"
+  status = 301
+
+[[redirects]]
+  from = "/en/tin-tuc/tang-dat-phong-truc-tiep"
+  to = "/en/news/tu-luot-xem-den-luot-ghe-tham"
+  status = 301
+
+[[redirects]]
+  from = "/en/news/tang-dat-phong-truc-tiep"
+  to = "/en/news/tu-luot-xem-den-luot-ghe-tham"
+  status = 301
+
+[[redirects]]
+  from = "/dich-vu"
+  to = "/giai-phap"
+  status = 301
+
+[[redirects]]
+  from = "/dich-vu/:slug"
+  to = "/giai-phap/:slug"
+  status = 301
+
+[[redirects]]
+  from = "/en/dich-vu"
+  to = "/en/solutions"
+  status = 301
+
+[[redirects]]
+  from = "/en/dich-vu/:slug"
+  to = "/en/solutions/:slug"
+  status = 301
+
+[[redirects]]
+  from = "/en/gioi-thieu"
+  to = "/en/about"
+  status = 301
+
+[[redirects]]
+  from = "/en/giai-phap"
+  to = "/en/solutions"
+  status = 301
+
+[[redirects]]
+  from = "/en/giai-phap/:slug"
+  to = "/en/solutions/:slug"
+  status = 301
+
+[[redirects]]
+  from = "/en/du-an"
+  to = "/en/projects"
+  status = 301
+
+[[redirects]]
+  from = "/en/tin-tuc"
+  to = "/en/news"
+  status = 301
+
+[[redirects]]
+  from = "/en/tin-tuc/:slug"
+  to = "/en/news/:slug"
+  status = 301
+
+[[redirects]]
+  from = "/en/lien-he"
+  to = "/en/contact"
+  status = 301

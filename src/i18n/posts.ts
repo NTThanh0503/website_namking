@@ -4,6 +4,18 @@ import type { Lang } from './index';
 
 export type Post = CollectionEntry<'tin-tuc'> | CollectionEntry<'tin-tuc-en'>;
 
+/** Tên và đường dẫn của chuyên mục bài viết (nhóm giải pháp, hoặc kênh Kể Miền Di Sản) */
+export function postCategory(slug: string, lang: Lang, services: { slug: string; name: string }[]) {
+  if (slug === 'ke-mien-di-san') return { name: lang === 'en' ? 'Ke Mien Di San' : 'Kể Miền Di Sản', href: '/tin-tuc' };
+  const s = services.find((x) => x.slug === slug);
+  return { name: s?.name ?? '', href: `/giai-phap/${slug}` };
+}
+
+/** Thời gian đọc ước tính theo độ dài thật của bài: khoảng 200 chữ mỗi phút, làm tròn lên */
+export function readingMinutes(body = '') {
+  return Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / 200));
+}
+
 export async function getPosts(lang: Lang): Promise<Post[]> {
   const posts: Post[] = lang === 'en' ? await getCollection('tin-tuc-en') : await getCollection('tin-tuc');
   return posts.sort((a, b) => +b.data.date - +a.data.date);

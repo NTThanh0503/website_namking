@@ -1,11 +1,13 @@
 ---
 import { getLang } from '../i18n';
 import { getData } from '../data';
-const { faqs } = getData(getLang(Astro.url));
 import Icon from './Icon.astro';
+// items: danh sách câu hỏi riêng (vd. trang chủ); không truyền thì dùng faqs chung trong data
+interface Props { items?: { q: string; a: string }[] }
+const items = Astro.props.items ?? getData(getLang(Astro.url)).faqs;
 ---
 <div class="faq">
-  {faqs.map((f, i) => (
+  {items.map((f, i) => (
     <details name="faq" open={i === 0}>
       <summary><span>{f.q}</span><span class="plus"><Icon name="plus" size={20} /></span></summary>
       <div class="answer"><p>{f.a}</p></div>

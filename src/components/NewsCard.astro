@@ -1,7 +1,7 @@
 ---
 // Thẻ bài viết. feature: bản lớn chia đôi (ảnh | chữ) cho bài mới nhất ở trang Tin tức.
-import type { Post } from '../i18n/posts';
-import { getLang, localizePath, locales } from '../i18n';
+import { postCategory, type Post } from '../i18n/posts';
+import { getLang, localizePath, formatDate } from '../i18n';
 import { getData } from '../data';
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
@@ -10,8 +10,8 @@ const { post, feature = false } = Astro.props;
 const lang = getLang(Astro.url);
 const { services } = getData(lang);
 const href = localizePath(`/tin-tuc/${post.id}`, lang);
-const svc = services.find((s) => s.slug === post.data.category)!;
-const date = post.data.date.toLocaleDateString(locales[lang], { day: '2-digit', month: '2-digit', year: 'numeric' });
+const svc = postCategory(post.data.category, lang, services);
+const date = formatDate(post.data.date, lang);
 const read = { vi: 'Đọc bài', en: 'Read article' }[lang];
 ---
 <article class:list={['news', { 'news--feature': feature }]}>
@@ -26,7 +26,7 @@ const read = { vi: 'Đọc bài', en: 'Read article' }[lang];
   </div>
 </article>
 <style>
-  .news { position: relative; display: flex; flex-direction: column; height: 100%; background: #fff; }
+  .news { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--white); }
   .cover { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--stone); }
   .cover :global(.photo) { transition: transform .6s var(--ease-out); }
   .news:hover .cover :global(.photo) { transform: scale(1.03); }

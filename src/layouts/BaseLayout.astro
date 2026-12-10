@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getData } from '../data';
-import { getLang, langs, locales, ogLocales, switchLangPath } from '../i18n';
+import { cleanPath, getLang, langs, locales, ogLocales, switchLangPath } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -14,8 +14,10 @@ interface Props {
 const lang = getLang(Astro.url);
 const { company } = getData(lang);
 const { title, description = company.description, image = '/og-image.png' } = Astro.props;
-const fullTitle = title ? `${title} | ${company.name}` : `${company.name} – ${company.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Hậu tố tiêu đề là tên thương hiệu Nam Kinh Digital (A.5); trang chủ: "Nam Kinh Digital | Số hóa chuẩn – Di sản sống"
+const fullTitle = title ? `${title} | ${company.brand}` : `${company.brand} | ${company.slogan}`;
+// Đường dẫn chuẩn không có "/" cuối (giống menu): /gioi-thieu
+const canonical = new URL(cleanPath(Astro.url.pathname), Astro.site);
 const ogImage = new URL(image, Astro.site);
 const alternates = langs.map((l) => ({ hreflang: locales[l], href: new URL(switchLangPath(Astro.url.pathname, l), Astro.site) }));
 const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main content' }[lang];
@@ -40,7 +42,7 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={ogLocales[lang]} />
     {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocales[l]} />)}
-    <meta property="og:site_name" content={company.name} />
+    <meta property="og:site_name" content={company.brand} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -51,15 +53,17 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..600&family=Inter:wght@400..600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@800&display=swap"
     />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: company.legalName,
+      alternateName: company.legalNameEn,
+      taxID: company.taxId,
       brand: [company.brand, company.community],
-      slogan: company.tagline,
+      slogan: company.slogan,
       telephone: company.phone,
       email: company.email || undefined,
       address: company.address,

@@ -4,55 +4,57 @@
    · Khối nhấn lớn: đỏ đô (màu logo) và đen; đầu trang chủ luôn sáng.
    · Tiêu đề nét mảnh cỡ lớn, có thể hai tông (nửa sau màu xám); nhãn phần dạng "■ Nhãn".
    · Nút tách đôi: ô chữ + ô vuông mũi tên (.sbtn, components/SplitButton.astro).
+   · Bộ màu theo logo (yêu cầu 12/2026): đỏ đô #660810, đỏ nhấn #8A1522, chữ #2B1B1D, nền kem, vàng nhạt #F2D9A0;
+     phông Be Vietnam Pro. Nền chính trắng, kem cho khối xen kẽ; tông be nhạt hơn tài liệu ~25% (ý người dùng).
    Đổi màu, chữ tại phần :root.
    ============================================================= */
 :root {
   color-scheme: light;
 
   /* Màu thương hiệu */
-  --maroon: #680a12;        /* Đỏ đô – màu logo, nút chính */
-  --maroon-bright: #7e1019; /* rê chuột nút chính */
-  --maroon-deep: #4a070d;
-  --maroon-tint: #f7eced;   /* đỏ đô rất nhạt: nền chọn, nền nhấn nhẹ */
-  --lacquer: #14161b;       /* Xám than – chân trang, dải liên hệ */
-  --lacquer-2: #1e2128;
-  --maroon-ink: #14161b;    /* (tên cũ, giữ để tương thích) */
-  --ivory: #ecedef;         /* Xám đá lạnh – nền khối xen kẽ (= --stone) */
-  --stone: #ecedef;
-  --son: #c8202e;           /* Đỏ son: đường tiến độ, hàng đang chọn, nút trên nền tối */
-  --night: #0e0f12;         /* Đen: chân trang, khối câu chuyện */
-  --hair: rgba(17, 19, 24, .12); /* đường kẻ lưới */
-  --gold: #c8202e;          /* Đỏ tín hiệu – đường kẻ nhấn */
-  --gold-light: #ff5a66;    /* đỏ tín hiệu sáng trên nền tối */
-  --signal: #ff5a66;
+  --maroon: #660810;        /* Đỏ đô – màu logo, nút chính */
+  --maroon-bright: #8a1522; /* Đỏ nhấn – rê chuột nút chính */
+  --maroon-deep: #4a050b;
+  --maroon-tint: #f8efe5;   /* đỏ đô rất nhạt pha kem: nền chọn, nền nhấn nhẹ */
+  --lacquer: #2b1b1d;       /* Nâu đen – khối tối */
+  --lacquer-2: #3a2527;
+  --maroon-ink: #2b1b1d;    /* (tên cũ, giữ để tương thích) */
+  --ivory: #f3eee3;         /* Kem – nền khối xen kẽ (= --stone), be của tài liệu làm nhạt ~25% */
+  --stone: #f3eee3;
+  --son: #8a1522;           /* Đỏ nhấn: đường tiến độ, hàng đang chọn */
+  --night: #241517;         /* Nâu đen: khối câu chuyện */
+  --hair: rgba(43, 27, 29, .12); /* đường kẻ lưới */
+  --gold: #8a1522;          /* Đỏ nhấn – đường kẻ nhấn */
+  --gold-light: #f2d9a0;    /* vàng nhạt trên nền tối */
+  --signal: #f2d9a0;        /* vàng nhạt: điểm nhấn trên nền tối */
   --sand: #8a6440;
   --crimson: #b8434d;
   --blush: #f4c2bc;
 
-  /* Nền & chữ: trắng sáng, xám trung tính */
-  --paper: #ffffff;
-  --surface: #f5f6f8;
-  --white: #ffffff;
-  --mist: #e2e5ea;
-  --line: #e6e8ec;
-  --ink: #111318;
-  --ink-soft: #5a606c;
-  --ink-mute: #8a8f99;      /* nửa sau của tiêu đề hai tông */
-  --ink-lead: #2b2f37;      /* đoạn dẫn đậm hơn chữ phụ */
-  --chip: #fbe9e7;          /* nền hồng nhạt của chip, ô số 01–05 */
+  /* Nền & chữ: nền chính trắng, khối xen kẽ kem (--stone), chữ nâu đậm */
+  --paper: #ffffff;         /* nền trang: trắng */
+  --surface: #f7f4ec;
+  --white: #ffffff;         /* thẻ, ô nổi */
+  --mist: #ece5d8;
+  --line: #ebe3d6;
+  --ink: #2b1b1d;
+  --ink-soft: #6b5a55;
+  --ink-mute: #9a8a82;      /* nửa sau của tiêu đề hai tông */
+  --ink-lead: #3d2b2c;      /* đoạn dẫn đậm hơn chữ phụ */
+  --chip: #f6e6c0;          /* vàng nhạt của chip, ô số 01–05 */
 
   /* Vai trò màu (đổi lại trong .on-dark) */
   --accent: var(--maroon);
-  --accent-soft: rgba(104, 10, 18, 0.06);
-  --accent-line: rgba(104, 10, 18, 0.28);
+  --accent-soft: rgba(102, 8, 16, 0.06);
+  --accent-line: rgba(102, 8, 16, 0.28);
   --btn-bg: var(--maroon); --btn-fg: #ffffff; --btn-hover: var(--maroon-bright);
   --glow: 0 18px 40px -28px rgba(17, 19, 24, 0.4);
   --dot: transparent;
   --success: #2e7d4f;
   --danger: #b3261e;
 
-  --font-sans: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-brand: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif; /* chữ logo */
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --font-serif: var(--font-display); /* không dùng chữ có chân: giữ một giọng chữ công nghệ */
@@ -100,13 +102,13 @@
   --surface: rgba(255, 255, 255, 0.05);
   --white: rgba(255, 255, 255, 0.06);
   --line: rgba(255, 255, 255, 0.12);
-  --ink: #f5f6f8;
-  --ink-soft: rgba(235, 238, 243, 0.7);
-  --ink-mute: rgba(235, 238, 243, 0.45);
+  --ink: #faf8f2;
+  --ink-soft: rgba(250, 248, 242, 0.72);
+  --ink-mute: rgba(250, 248, 242, 0.48);
   --hair: rgba(255, 255, 255, 0.14);
   --accent: var(--signal);
-  --accent-soft: rgba(255, 90, 102, 0.1);
-  --accent-line: rgba(255, 90, 102, 0.4);
+  --accent-soft: rgba(242, 217, 160, 0.12);
+  --accent-line: rgba(242, 217, 160, 0.45);
   --btn-bg: #ffffff; --btn-fg: var(--maroon); --btn-hover: var(--ivory);
   --glow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
@@ -137,7 +139,7 @@ img, svg, video, iframe { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 button, input, textarea, select { font: inherit; color: inherit; }
 
-h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 /* Tiêu đề lớn nét mảnh, giãn dòng chặt */
 h1 { font-size: var(--fs-3xl); font-weight: 300; line-height: 1.04; letter-spacing: -0.035em; }
 h2 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
@@ -196,10 +198,10 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- Nút tách đôi: ô chữ + ô vuông mũi tên (components/SplitButton.astro) ----------
    .sbtn--light: ô chữ trắng · .sbtn--maroon: ô chữ đỏ đô · .sbtn--son: ô chữ đỏ son (trên nền tối, ảnh) */
 .sbtn {
-  --sb-bg: #fff; --sb-fg: #111318; --sb-ic-bg: #111318; --sb-ic-fg: #fff; /* màu cố định: không đảo trong khối tối */
+  --sb-bg: #ffffff; --sb-fg: #2b1b1d; --sb-ic-bg: #2b1b1d; --sb-ic-fg: #fff; /* màu cố định: không đảo trong khối tối */
   display: inline-flex; align-items: stretch; gap: 0; min-height: 44px; padding: 3px; background: var(--sb-bg); color: var(--sb-fg);
   font-size: var(--fs-sm); font-weight: 500; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; border: 0;
-  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, .12); transition: background-color .25s, color .25s;
+  box-shadow: inset 0 0 0 1px rgba(43, 27, 29, .14); transition: background-color .25s, color .25s;
 }
 .sbtn-label { display: flex; align-items: center; padding: .55rem 1.6rem .55rem .9rem; }
 .sbtn-ic { display: grid; place-items: center; flex: none; width: 38px; background: var(--sb-ic-bg); color: var(--sb-ic-fg); transition: background-color .25s; }

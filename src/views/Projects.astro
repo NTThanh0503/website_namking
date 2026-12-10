@@ -17,12 +17,13 @@ import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { testimonials, caseStudies, services } = getData(lang);
+const { testimonials, caseStudies, services, stats, comingSoon } = getData(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
 const videos = productVideos.map((v) => ({ ...v, text: v[lang] }));
-// Con số tổng: cộng từ số liệu của từng dự án (ô 1 = di tích trong danh mục, ô 2 = di tích quốc gia)
+// Con số tổng: cộng từ số liệu của từng dự án (ô 2 = di tích quốc gia).
+// Số di tích trong danh mục ghi thống nhất như mọi trang ("140+", lấy từ stats ở site.ts).
 const sum = (k: number) => caseStudies.reduce((n, c) => n + Number(c.stats[k].value), 0);
 const t = {
   vi: {
@@ -31,7 +32,7 @@ const t = {
     lead: 'Hai cổng di sản số cấp xã tại Hà Nội và các video sản phẩm chúng tôi đã sản xuất.',
     toc: 'Trên trang này', tocVideo: 'Video sản phẩm',
     stats: ['Cổng di sản số cấp xã', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
-    casesLabel: 'Đã triển khai', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
+    casesLabel: 'Dự án', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
     visit: 'Xem website', newTab: '(mở tab mới)', scope: 'Hạng mục', screens: 'Giao diện cổng di sản',
     videoLabel: 'Video sản phẩm', videoA: 'Hình ảnh, tư liệu', videoB: 'thành câu chuyện.', play: 'Phát video',
     quotes: 'Thông điệp của chúng tôi',
@@ -43,14 +44,14 @@ const t = {
     lead: 'Two commune digital heritage portals in Hanoi and the product videos we have produced.',
     toc: 'On this page', tocVideo: 'Product videos',
     stats: ['Commune heritage portals', 'Sites catalogued', 'National-level sites', 'Product videos'],
-    casesLabel: 'Delivered', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
+    casesLabel: 'Projects', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
     visit: 'Visit the site', newTab: '(opens in a new tab)', scope: 'Scope', screens: 'Portal screens',
     videoLabel: 'Product videos', videoA: 'Images and records', videoB: 'turned into stories.', play: 'Play video',
     quotes: 'Our message',
     cta: 'Your local heritage could be our next project',
   },
 }[lang];
-const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
+const heroStats = [{ value: caseStudies.length }, { value: stats[0].value, prefix: stats[0].prefix, suffix: stats[0].suffix }, { value: sum(1) }, { value: videos.length }];
 ---
 <BaseLayout title={t.title} description={t.desc}>
   <!-- Phần đầu: tiêu đề lớn | đoạn dẫn + mục lục; hàng con số bên dưới -->
@@ -72,7 +73,7 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
       </div>
     </div>
     <dl class="hero-stats">
-      {heroStats.map((n, i) => <div><dt>{t.stats[i]}</dt><dd><span data-count={n}>{n}</span></dd></div>)}
+      {heroStats.map((n, i) => <div><dt>{t.stats[i]}</dt><dd>{n.prefix}<span data-count={n.value}>{n.value}</span>{n.suffix}</dd></div>)}
     </dl>
   </section>
 
@@ -89,11 +90,13 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
               <h3 id={`pj-${c.slug}`}>{c.name}</h3>
             </div>
             <div class="pj-side">
-              <p class="pj-meta">
-                <span class:list={['pj-status', { 'is-live': c.live }]}>{c.status}</span>
-                <span class="pj-loc"><Icon name="pin" size={15} /> {c.location}</span>
-              </p>
-              <SplitButton href={c.url} label={t.visit} tone="maroon" external />
+              <div class="pj-meta">
+                <p class:list={['pj-status', { 'is-live': c.live }]}>{c.status}</p>
+                <p class="pj-loc"><Icon name="pin" size={15} /> {c.location}</p>
+              </div>
+              {c.url
+                ? <SplitButton href={c.url} label={t.visit} tone="maroon" external />
+                : <span class="sbtn sbtn--maroon is-soon" aria-disabled="true"><span class="sbtn-label">{comingSoon}</span></span>}
             </div>
           </header>
           <div class="pj-body">
@@ -109,7 +112,7 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
           <div class="pj-screens">
             <p class="sr-only">{t.screens}</p>
             <ul class:list={['screens', `n${c.screens.length}`]}>
-              {c.screens.map((sc, j) => <li data-reveal style={`--d:${j * 80}ms`}><BrowserFrame src={sc.src} alt={sc.alt} url={host(c.url)} /></li>)}
+              {c.screens.map((sc, j) => <li data-reveal style={`--d:${j * 80}ms`}><BrowserFrame src={sc.src} alt={sc.alt} url={c.url ? host(c.url) : ''} /></li>)}
             </ul>
           </div>
         </article>
@@ -191,7 +194,7 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
   .pj-hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
     background: linear-gradient(90deg, rgb(14 15 18 / .8) 0%, rgb(14 15 18 / .45) 50%, rgb(14 15 18 / .7) 100%), linear-gradient(0deg, rgb(14 15 18 / .55), transparent 40%); }
   .pj-hero h1, .pj-hero .crumbs [aria-current], .pj-hero .toc a, .pj-hero .hero-stats dd { color: #fff; }
-  .pj-hero .crumbs li + li::before { background: #fff; }
+  .pj-hero .crumbs li + li::before { background: var(--white); }
   .pj-hero .crumbs a { color: rgb(255 255 255 / .7); }
   .pj-hero .lead, .pj-hero .hero-stats dt { color: rgb(255 255 255 / .78); }
   .pj-hero .toc ol { border-top-color: rgb(255 255 255 / .7); }
@@ -229,13 +232,16 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
   .pj-tag { font-size: var(--fs-sm); font-weight: 500; color: var(--ink-soft); }
   .pj-head h3 { margin-top: .35rem; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.035em; }
   .pj-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-  .pj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .pj-meta { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .pj-meta p { margin: 0; }
+  .is-soon { cursor: default; opacity: .55; pointer-events: none; }
   .pj-status { padding: .25rem .55rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); }
   .pj-status.is-live { background: #e3f1e8; color: #1f6b42; }
-  .pj-loc { display: inline-flex; align-items: center; gap: .3rem; }
+  .pj-loc { display: flex; align-items: center; gap: .3rem; }
   @media (min-width: 960px) {
     .pj-head { grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: end; }
     .pj-side { grid-column: auto; flex-direction: column; align-items: flex-end; }
+    .pj-side .pj-meta { align-items: flex-end; }
   }
 
   .pj-body { display: grid; gap: clamp(1.5rem, 3vw, 3rem); }
@@ -257,6 +263,22 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
     .pj--flip .pj-photo { order: 1; }
     .pj-photo { aspect-ratio: auto; min-height: 100%; }
     .pj-photo2 { display: block; flex: 1; min-height: 180px; margin-top: .6rem; }
+    /* Tiêu đề + ảnh + thông tin mỗi dự án vừa một khung hình (cả laptop 1366×768, 1280×720);
+       dải ảnh chụp màn hình website nằm ngay dưới, thấp hơn */
+    .pj-head { padding: .9rem 0 clamp(.9rem, 2svh, 1.4rem); }
+    .pj-head h3 { font-size: clamp(1.9rem, 5svh, 3.2rem); }
+    .pj-idx { font-size: clamp(1.4rem, 3.4svh, var(--fs-2xl)); }
+    .pj-body { height: clamp(360px, calc(100svh - 15rem), 600px); }
+    .pj-photo { min-height: 0; height: 100%; }
+    .pj-info { gap: clamp(.6rem, 1.5svh, 1rem); min-height: 0; overflow: hidden; }
+    .pj-sum { font-size: var(--fs-base); line-height: 1.5; }
+    .pj-stats { margin-top: 0; }
+    .pj-stats div { padding-top: .6rem; }
+    .pj-stats dd { font-size: clamp(1.8rem, 4.4svh, 2.8rem); }
+    .pj-label { margin-top: .2rem; }
+    .pj-photo2 { min-height: 0; margin-top: .2rem; }
+    .pj-screens { margin-top: 1rem; padding: 1rem clamp(1.5rem, 6vw, 6rem); }
+    .screens.n2 { max-width: 62rem; margin-inline: auto; }
   }
 
   .pj-screens { margin-top: clamp(1.5rem, 3vw, 2.5rem); padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--stone); }

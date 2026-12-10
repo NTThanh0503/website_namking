@@ -9,9 +9,9 @@ const schema = z.object({
   title: z.string(),
   description: z.string(),
   date: z.coerce.date(),
-  // Tạm dùng nhóm giải pháp làm chuyên mục (sẽ thay bằng chuyên mục tin tức riêng)
-  category: z.enum(['so-hoa-di-san', 'co-so-du-lieu', 'trai-nghiem-360-3d', 'ban-sao-so', 'tri-tue-nhan-tao', 'noi-dung-van-hoa', 'du-lich-di-san']),
-  author: z.string().default('Ban biên tập'),
+  // Chuyên mục: một nhóm giải pháp, hoặc 'ke-mien-di-san' (kênh nội dung cộng đồng, dẫn về trang Tin tức)
+  category: z.enum(['so-hoa-di-san', 'co-so-du-lieu', 'trai-nghiem-360-3d', 'ban-sao-so', 'tri-tue-nhan-tao', 'noi-dung-van-hoa', 'du-lich-di-san', 'ke-mien-di-san']),
+  author: z.string().default('Ban biên tập Nam Kinh Digital'),
   image: z.string().optional(),
 });
 

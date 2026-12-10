@@ -9,8 +9,8 @@ import CtaBand from '../components/CtaBand.astro';
 import SplitButton from '../components/SplitButton.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
-import { getLang, localizePath, locales } from '../i18n';
-import { getPosts } from '../i18n/posts';
+import { getLang, localizePath, formatDate } from '../i18n';
+import { getPosts, postCategory, readingMinutes } from '../i18n/posts';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
@@ -18,10 +18,9 @@ const { services } = getData(lang);
 const posts = await getPosts(lang);
 const [first, ...rest] = posts;
 const pad = (n: number) => String(n).padStart(2, '0');
-const svcName = (slug: string) => services.find((s) => s.slug === slug)?.name ?? '';
-const fmt = (d: Date) => d.toLocaleDateString(locales[lang], { day: '2-digit', month: '2-digit', year: 'numeric' });
-// Thời gian đọc ước tính: khoảng 220 chữ mỗi phút
-const mins = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 220));
+const cat = (slug: string) => postCategory(slug, lang, services);
+const fmt = (d: Date) => formatDate(d, lang);
+const mins = readingMinutes;
 const t = {
   vi: {
     title: 'Tin tức', home: 'Trang chủ', crumbs: 'Đường dẫn',
@@ -70,7 +69,7 @@ const t = {
           </a>
           <div class="feat-body" data-reveal>
             <p class="meta">
-              <a class="chip" href={L(`/giai-phap/${first.data.category}`)}>{svcName(first.data.category)}</a>
+              <a class="chip" href={L(cat(first.data.category).href)}>{cat(first.data.category).name}</a>
               <time datetime={first.data.date.toISOString()}>{fmt(first.data.date)}</time>
               <span>{mins(first.body)} {t.min}</span>
             </p>
@@ -95,7 +94,7 @@ const t = {
                 <span class="row-num">{pad(i + 2)}</span>
                 <div class="row-text">
                   <p class="meta">
-                    <span class="chip">{svcName(p.data.category)}</span>
+                    <span class="chip">{cat(p.data.category).name}</span>
                     <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
                     <span>{mins(p.body)} {t.min}</span>
                   </p>
@@ -169,7 +168,7 @@ const t = {
   .row h3 a:focus-visible { outline: none; }
   .row:has(h3 a:focus-visible) { outline: 2px solid var(--maroon); outline-offset: 2px; }
   .row-desc { max-width: 44rem; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
-  .row-img { grid-column: 2; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; }
+  .row-img { grid-column: 2; position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--white); }
   .row-img :global(.photo) { position: absolute; inset: 0; transition: transform 1s var(--ease-out); }
   .row-go { display: none; }
   .row:hover h3 { color: var(--maroon); }
@@ -178,8 +177,8 @@ const t = {
     .row { grid-template-columns: 4rem minmax(0, 1fr) 18rem 3.25rem; align-items: center; gap: 2rem; padding: 1.75rem 0; }
     .row-num { align-self: start; padding-top: .3rem; font-size: var(--fs-base); }
     .row-img { grid-column: auto; }
-    .row-go { display: grid; place-items: center; width: 3.25rem; aspect-ratio: 1; border: 1px solid var(--hair); background: #fff; color: var(--maroon); transition: background-color .3s, color .3s, border-color .3s; }
-    .row:hover { padding-inline: 1.25rem; background: #fff; }
+    .row-go { display: grid; place-items: center; width: 3.25rem; aspect-ratio: 1; border: 1px solid var(--hair); background: var(--white); color: var(--maroon); transition: background-color .3s, color .3s, border-color .3s; }
+    .row:hover { padding-inline: 1.25rem; background: var(--white); }
     .row:hover .row-go { background: var(--maroon); border-color: var(--maroon); color: #fff; }
   }
 </style>
