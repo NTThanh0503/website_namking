@@ -161,11 +161,11 @@ const subs: Record<string, SubItem[]> = {
   .nav-list > li { position: relative; display: flex; }
   .top { position: relative; display: flex; align-items: center; gap: .3rem; padding: 0 .8rem; text-decoration: none; font-weight: 500; font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink); white-space: nowrap; transition: color .2s; }
   .top::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: -1px; height: 3px; background: var(--maroon); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out); }
-  .top:hover, .has-sub:hover > .top, .has-sub:focus-within > .top { color: var(--maroon); }
+  .top:hover, .has-sub:hover > .top, .has-sub:has(:focus-visible) > .top { color: var(--maroon); }
   .top:hover::after, .has-sub:hover > .top::after, .top[aria-current='page']::after { transform: scaleX(1); }
   .top[aria-current='page'] { color: var(--maroon); font-weight: 600; }
   .top :global(.chev) { opacity: .55; transition: transform .3s var(--ease-out), opacity .2s; }
-  .has-sub:hover .top :global(.chev), .has-sub:focus-within .top :global(.chev) { transform: rotate(180deg); opacity: 1; }
+  .has-sub:hover .top :global(.chev), .has-sub:has(:focus-visible) .top :global(.chev) { transform: rotate(180deg); opacity: 1; }
 
   /* ---------- Dropdown ---------- */
   .sub {
@@ -173,7 +173,9 @@ const subs: Record<string, SubItem[]> = {
     opacity: 0; visibility: hidden; transform: translate(-50%, 6px);
     transition: opacity .2s var(--ease-out), transform .25s var(--ease-out), visibility 0s linear .2s;
   }
-  .has-sub:hover > .sub, .has-sub:focus-within > .sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  /* Mở khi rê chuột, hoặc khi chọn bằng bàn phím (:focus-visible). Không dùng :focus-within: bấm chuột vào một mục
+     sẽ để lại focus trên liên kết (thanh menu được giữ qua các trang), làm menu mở mãi dù chuột đã rời đi. */
+  .has-sub:hover > .sub, .has-sub:has(:focus-visible) > .sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
   .sub-card {
     display: grid; grid-template-columns: 220px minmax(260px, 320px); gap: 1rem; padding: 1rem; width: max-content;
     border-radius: 0 0 var(--radius-m) var(--radius-m); background: #fff; border-top: 3px solid var(--maroon);

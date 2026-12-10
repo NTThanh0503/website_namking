@@ -327,38 +327,40 @@ const t = {
   .vm-small { margin-top: 1.5rem; max-width: 36rem; font-size: var(--fs-sm); line-height: 1.7; color: rgba(255, 255, 255, .68); }
 
   /* 4. Khác biệt */
-  .diff-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: #fff; }
+  /* Khác biệt và Hai thương hiệu: khoảng đệm theo chiều cao màn hình để mỗi phần gọn trong một khung hình */
+  .diff-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: #fff; }
   .diff { display: grid; gap: 3rem; }
   @media (min-width: 1080px) { .diff { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 7rem); } }
   .diff-side { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
   .diff-lead { max-width: 30rem; line-height: 1.65; color: var(--ink-soft); }
   .diff-art { display: none; }
-  @media (min-width: 1080px) { .diff-art { display: block; position: relative; width: 100%; max-width: 360px; height: 300px; margin-top: auto; } }
-  .chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); padding: 0; }
+  @media (min-width: 1080px) { .diff-art { display: block; position: relative; width: 100%; max-width: 360px; height: min(300px, 26svh); margin-top: auto; } }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 clamp(1.25rem, 3svh, 2rem); padding: 0; }
   .chips li { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .8rem; background: var(--stone); font-size: var(--fs-sm); }
   .chips li span { font-size: var(--fs-xs); font-weight: 600; color: var(--maroon); }
   .chips li:last-child { background: var(--maroon); color: #fff; }
   .chips li:last-child span { color: #f4c2bc; }
   .diffs { border-top: 1px solid var(--ink); }
-  .diffs article { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: clamp(1.4rem, 2.5vw, 2rem) 0; border-bottom: 1px solid var(--hair); }
+  .diffs article { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: clamp(.9rem, 2.2svh, 1.4rem) 0; border-bottom: 1px solid var(--hair); }
   .d-num { padding-top: .45rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); color: var(--maroon); }
-  .diffs h3 { font-size: var(--fs-h3); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
-  .diffs p { margin-top: .7rem; max-width: 42rem; font-size: var(--fs-sm); line-height: 1.65; color: var(--ink-soft); }
+  .diffs h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
+  .diffs p { margin-top: .45rem; max-width: 44rem; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
 
   /* 5. Hai thương hiệu */
-  .brands-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--stone); }
+  .brands-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--stone); }
+  .brands-sec .head-split { margin-bottom: clamp(1.25rem, 3svh, 2.25rem); }
   .brands { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
   @media (min-width: 860px) { .brands { grid-template-columns: 1fr 1fr; } }
-  .brand { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(2rem, 4vw, 3.25rem); background: #fff; }
+  .brand { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 3.2svh, 2.5rem) clamp(1.5rem, 3vw, 2.75rem); background: #fff; }
   .brand--maroon { background: var(--maroon); color: #fff; }
   .brand-slogan { font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
   .brand--maroon .brand-slogan { color: #f4c2bc; }
   .brand h3 { margin-top: .6rem; font-family: var(--font-brand); font-size: var(--fs-2xl); font-weight: 800; letter-spacing: 0; color: inherit; }
-  .brand-desc { margin-top: 1rem; max-width: 34rem; line-height: 1.6; color: var(--ink-soft); }
+  .brand-desc { margin-top: .7rem; max-width: 34rem; line-height: 1.6; color: var(--ink-soft); }
   .brand--maroon .brand-desc { color: rgba(255, 255, 255, .8); }
-  .brand dl { width: 100%; margin: 1.75rem 0; border-top: 1px solid var(--hair); }
+  .brand dl { width: 100%; margin: clamp(.9rem, 2svh, 1.4rem) 0; border-top: 1px solid var(--hair); }
   .brand--maroon dl, .brand--maroon dl div { border-color: rgba(255, 255, 255, .22); }
-  .brand dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--hair); }
+  .brand dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--hair); }
   .brand dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-mute); }
   .brand--maroon dt { color: rgba(255, 255, 255, .6); }
   .brand dd { margin: 0; font-size: var(--fs-sm); }

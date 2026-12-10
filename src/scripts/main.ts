@@ -59,7 +59,12 @@ function initMenu() {
   if (!menuDocBound) {
     menuDocBound = true;
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-    document.addEventListener('astro:after-swap', () => setMenu(false));
+    document.addEventListener('astro:after-swap', () => {
+      setMenu(false);
+      // Bỏ chọn liên kết vừa bấm trên thanh menu (thanh menu được giữ qua các trang) để menu thả xuống đóng lại
+      const a = document.activeElement as HTMLElement | null;
+      if (a && a.closest('[data-header]')) a.blur();
+    });
   }
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
