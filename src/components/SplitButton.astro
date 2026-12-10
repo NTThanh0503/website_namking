@@ -1,0 +1,19 @@
+---
+// Nút tách đôi: ô chữ + ô vuông chứa mũi tên. Kiểu dáng ở global.css (.sbtn).
+//   tone: light (ô chữ trắng, mặc định) · maroon (đỏ đô) · son (đỏ son, dùng trên nền tối hoặc ảnh)
+//   external: mở tab mới (thêm chú thích cho trình đọc màn hình)
+import Icon from './Icon.astro';
+import { getLang } from '../i18n';
+interface Props { href: string; label: string; tone?: 'light' | 'maroon' | 'son'; external?: boolean; class?: string; srExtra?: string }
+const { href, label, tone = 'light', external = false, class: className, srExtra } = Astro.props;
+const newTab = { vi: '(mở tab mới)', en: '(opens in a new tab)' }[getLang(Astro.url)];
+---
+<a
+  class:list={['sbtn', `sbtn--${tone}`, className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <span class="sbtn-label">{label}{srExtra && <span class="sr-only"> {srExtra}</span>}{external && <span class="sr-only"> {newTab}</span>}</span>
+  <span class="sbtn-ic" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+</a>

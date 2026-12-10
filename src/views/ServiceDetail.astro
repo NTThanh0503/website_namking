@@ -1,14 +1,19 @@
 ---
-// Trang chi tiết một giải pháp. Theo mẫu chung, trang trả lời đủ bảy câu hỏi:
-// vấn đề → cách vận hành → chức năng → ai sử dụng (và đầu ra) → hình ảnh/demo
+// Trang chi tiết một giải pháp. Trang trả lời đủ bảy câu hỏi:
+// vấn đề → cách vận hành → chức năng → đầu ra và ai sử dụng → hình ảnh/demo
 // → phạm vi và giới hạn → tình trạng triển khai.
+// Phong cách mới: ô chia bằng đường kẻ mảnh, hình đẳng cự của nhóm giải pháp, một khối đỏ đô (Ai sử dụng).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import Photo from '../components/Photo.astro';
+import IsoArt from '../components/IsoArt.astro';
 import StatusTag from '../components/StatusTag.astro';
+import SplitButton from '../components/SplitButton.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import AiDemo from '../components/AiDemo.astro';
+import { productVideos } from '../data/videos';
 import { getLang, localizePath } from '../i18n';
 import { getData, type ServiceSlug, type Status } from '../data';
 
@@ -19,17 +24,19 @@ const { services, projects, caseStudies, statusLabels } = getData(lang);
 const idx = services.findIndex((x) => x.slug === Astro.props.slug);
 const s = services[idx];
 const related = projects.filter((p) => p.category === s.slug).slice(0, 3);
-const others = services.filter((x) => x.slug !== s.slug);
+const others = services.map((x, i) => ({ ...x, i })).filter((x) => x.slug !== s.slug);
+const pad = (n: number) => String(n).padStart(2, '0');
 // Đếm số chức năng theo từng tình trạng (hiện ở mục Tình trạng triển khai)
 const order: Status[] = ['live', 'pilot', 'dev', 'custom'];
 const counts = order.map((st) => ({ st, n: s.features.filter((f) => f.status === st).length })).filter((c) => c.n > 0);
+const videos = productVideos.filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] }));
 const t = {
   vi: {
     services: 'Giải pháp',
     contact: 'Liên hệ trao đổi',
     group: 'Nhóm giải pháp',
     problem: 'Vấn đề cần giải quyết',
-    how: 'Giải pháp vận hành như thế nào',
+    how: 'Cách vận hành',
     features: 'Chức năng',
     featuresLead: 'Mỗi chức năng ghi rõ tình trạng triển khai hiện nay.',
     outputs: 'Sản phẩm đầu ra',
@@ -44,6 +51,8 @@ const t = {
     related: 'Mô hình triển khai mẫu',
     relatedNote: 'Mô hình minh họa, chưa phải dự án đã bàn giao.',
     others: 'Các nhóm giải pháp khác',
+    play: 'Phát video',
+    all: 'Tất cả giải pháp',
   },
   en: {
     services: 'Solutions',
@@ -65,118 +74,134 @@ const t = {
     related: 'Pilot deployment models',
     relatedNote: 'Illustrative models, not delivered projects.',
     others: 'Other solution groups',
+    play: 'Play video',
+    all: 'All solutions',
   },
 }[lang];
 ---
 <BaseLayout title={s.title} description={s.short}>
-  <PageHero title={s.title} lead={s.intro} crumbs={[{ label: t.services, href: L('/giai-phap') }, { label: s.name }]} photo={s.slug}>
+  <PageHero title={s.title} lead={s.short} crumbs={[{ label: t.services, href: L('/giai-phap') }, { label: s.name }]} photo={s.slug}>
     <div class="hero-meta">
-      <span class="hero-num">{t.group} {String(idx + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+      <span>{t.group} {pad(idx + 1)} / {pad(services.length)}</span>
       <StatusTag status={s.status} />
     </div>
-    <div class="hero-cta">
-      <a class="btn btn--primary" href={L('/lien-he')}>{t.contact}</a>
-    </div>
+    <SplitButton href={L('/lien-he')} label={t.contact} tone="maroon" />
   </PageHero>
 
-  <!-- 1–2. Vấn đề và cách vận hành -->
-  <section class:list={['section', `tone-${s.tone}`]}>
-    <div class="container two">
-      <div data-reveal>
-        <h2>{t.problem}</h2>
-        <p class="problem">{s.problem}</p>
-      </div>
-      <div data-reveal style="--d:120ms">
-        <h2>{t.how}</h2>
-        <ol class="steps">
-          {s.how.map((h, i) => <li><span class="step-num">{String(i + 1).padStart(2, '0')}</span><span>{h}</span></li>)}
-        </ol>
-      </div>
+  <!-- 1–2. Vấn đề | cách vận hành -->
+  <section class="split">
+    <div class="split-cell" data-reveal>
+      <p class="eyebrow">{t.problem}</p>
+      <p class="problem">{s.problem}</p>
+    </div>
+    <div class="split-cell" data-reveal style="--d:100ms">
+      <p class="eyebrow">{t.how}</p>
+      <ol class="steps">
+        {s.how.map((h, i) => <li><span class="num">{pad(i + 1)}</span><span>{h}</span></li>)}
+      </ol>
     </div>
   </section>
 
-  <!-- 3. Chức năng -->
-  <section class:list={['section', 'section--tint', `tone-${s.tone}`]}>
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <h2>{t.features}</h2>
-        <p class="lead">{t.featuresLead}</p>
+  <!-- 3. Chức năng: ô đầu có hình đẳng cự, các ô chức năng chia bằng đường kẻ -->
+  <section class="feat-sec" aria-labelledby="h-feat">
+    <div class="feat-grid">
+      <div class="feat-head">
+        <p class="eyebrow">{t.features}</p>
+        <h2 id="h-feat">{s.name}</h2>
+        <p class="feat-lead">{t.featuresLead}</p>
+        <div class="feat-art"><IsoArt name={s.slug} /></div>
       </div>
-      <div class="features">
-        {s.features.map((f, i) => (
-          <article data-reveal style={`--d:${(i % 2) * 90}ms`}>
-            <div class="f-top">
-              <span class="f-icon"><Icon name={s.icon} size={22} /></span>
-              <StatusTag status={f.status} />
-            </div>
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
-          </article>
-        ))}
-      </div>
+      {s.features.map((f, i) => (
+        <article class="feat" data-reveal style={`--d:${(i % 2) * 80}ms`}>
+          <div class="feat-top"><StatusTag status={f.status} /><span class="feat-num">{pad(i + 1)}</span></div>
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+        </article>
+      ))}
     </div>
   </section>
 
-  <!-- 4. Đầu ra và người sử dụng -->
-  <section class:list={['section', `tone-${s.tone}`]}>
-    <div class="container two">
-      <div data-reveal>
-        <h2>{t.outputs}</h2>
-        <ul class="ticks">{s.outputs.map((o) => <li><Icon name="check" size={20} /> {o}</li>)}</ul>
-      </div>
-      <div data-reveal style="--d:120ms">
-        <h2>{t.forWho}</h2>
-        <ul class="ticks">{s.forWho.map((o) => <li><Icon name="users" size={20} /> {o}</li>)}</ul>
-      </div>
+  <!-- 4. Đầu ra (trắng) | ai sử dụng (khối đỏ đô) -->
+  <section class="split split--maroon">
+    <div class="split-cell">
+      <p class="eyebrow">{t.outputs}</p>
+      <ol class="list">{s.outputs.map((o, i) => <li><span class="num">{pad(i + 1)}</span>{o}</li>)}</ol>
+    </div>
+    <div class="split-cell section--maroon">
+      <p class="eyebrow">{t.forWho}</p>
+      <ul class="list list--light">{s.forWho.map((o, i) => <li><span class="num">{pad(i + 1)}</span>{o}</li>)}</ul>
     </div>
   </section>
 
   <!-- 5. Hình ảnh và demo -->
-  <section class="section section--tint" id="demo">
+  <section class="section section--tint" id="demo" aria-labelledby="h-demo">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <h2>{t.demo}</h2>
-        <p class="lead">{s.demo}</p>
+      <div class="head" data-reveal>
+        <p class="eyebrow">{t.demo}</p>
+        <h2 id="h-demo">{s.demo}</h2>
       </div>
+      {videos.length > 0 && (
+        <div class:list={['vids', { 'vids--one': videos.length === 1 }]}>
+          {videos.map((v, i) => (
+            <figure class="vid" data-reveal style={`--d:${i * 90}ms`}>
+              <div class="vid-media">
+                <video preload="none" playsinline poster={v.poster} aria-label={v.text[1]}>
+                  <source src={v.src} type="video/mp4" />
+                </video>
+                <button class="vid-play" type="button" aria-label={`${t.play}: ${v.text[1]}`}>
+                  <span class="vid-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+                  <span class="vid-len">{v.len}</span>
+                </button>
+              </div>
+              <figcaption>
+                <p class="case-loc"><Icon name="pin" size={15} /> {v.text[0]}</p>
+                <h3>{v.text[1]}</h3>
+                <p class="vid-text">{v.text[2]}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
       {s.proof && (
         <div class="cases">
           {caseStudies.map((c, i) => (
             <article class="case" data-reveal style={`--d:${i * 90}ms`}>
-              <div class="case-img"><Photo src={c.image} alt={c.imageAlt} sizes="(min-width: 760px) 45vw, 100vw" /></div>
-              <p class="case-loc"><Icon name="pin" size={15} /> {c.location} · {c.status}</p>
-              <h3>{c.name}</h3>
-              <p class="case-stats">{c.stats.map((x) => <span><strong>{x.value}</strong> {x.label}</span>)}</p>
-              <a class="link" href={c.url} target="_blank" rel="noopener">{t.visit} <span class="sr-only">{t.newTab}</span><Icon name="arrow" size={15} /></a>
+              <BrowserFrame src={c.screens[0].src} alt={c.screens[0].alt} url={c.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} />
+              <div class="case-body">
+                <p class="case-loc"><Icon name="pin" size={15} /> {c.location} · {c.status}</p>
+                <h3>{c.name}</h3>
+                <dl class="case-stats">{c.stats.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
+                <a class="link" href={c.url} target="_blank" rel="noopener">{t.visit} <span class="sr-only">{t.newTab}</span><Icon name="arrow" size={15} /></a>
+              </div>
             </article>
           ))}
         </div>
       )}
+      {s.slug === 'tri-tue-nhan-tao' && <AiDemo />}
     </div>
   </section>
 
-  <!-- 6–7. Phạm vi, giới hạn và tình trạng triển khai -->
-  <section class:list={['section', `tone-${s.tone}`]}>
-    <div class="container two">
-      <div data-reveal>
-        <h2>{t.limits}</h2>
-        <ul class="ticks limits">{s.limits.map((o) => <li><Icon name="help" size={20} /> {o}</li>)}</ul>
-      </div>
-      <div data-reveal style="--d:120ms">
-        <h2>{t.status}</h2>
-        <p class="status-text">{t.statusText(statusLabels[s.status])}</p>
-        <ul class="counts">
-          {counts.map((c) => <li><StatusTag status={c.st} /> <span>{c.n} {t.unit}</span></li>)}
-        </ul>
-      </div>
+  <!-- 6–7. Phạm vi, giới hạn | tình trạng triển khai -->
+  <section class="split">
+    <div class="split-cell">
+      <p class="eyebrow">{t.limits}</p>
+      <ul class="list">{s.limits.map((o, i) => <li><span class="num">{pad(i + 1)}</span>{o}</li>)}</ul>
+    </div>
+    <div class="split-cell">
+      <p class="eyebrow">{t.status}</p>
+      <p class="status-text">{t.statusText(statusLabels[s.status])}</p>
+      <ul class="counts">
+        {counts.map((c) => <li><StatusTag status={c.st} /><span><strong>{c.n}</strong> {t.unit}</span></li>)}
+      </ul>
     </div>
   </section>
 
   {related.length > 0 && (
     <section class="section section--tint">
       <div class="container">
-        <div class="section-head" data-reveal>
-          <h2>{t.related}</h2>
-          <p class="lead">{t.relatedNote}</p>
+        <div class="head" data-reveal>
+          <p class="eyebrow">{t.related}</p>
+          <h2>{t.relatedNote}</h2>
         </div>
         <div class="grid">
           {related.map((p, i) => <div data-reveal style={`--d:${i * 90}ms`}><ProjectCard project={p} index={i} /></div>)}
@@ -185,63 +210,144 @@ const t = {
     </section>
   )}
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head" data-reveal><h2>{t.others}</h2></div>
-      <div class="others">
-        {others.map((o) => (
-          <a href={L(`/giai-phap/${o.slug}`)} class:list={['other', `tone-${o.tone}`]} data-reveal>
-            <span class="f-icon"><Icon name={o.icon} size={22} /></span>
-            <span><strong>{o.title}</strong><small>{o.short}</small></span>
-          </a>
-        ))}
-      </div>
+  <!-- Các nhóm giải pháp khác: ô chia, hình đẳng cự nhỏ -->
+  <section class="others-sec" aria-labelledby="h-others">
+    <div class="others-head">
+      <h2 id="h-others">{t.others}</h2>
+      <SplitButton href={L('/giai-phap')} label={t.all} />
     </div>
+    <ul class="others">
+      {others.map((o) => (
+        <li>
+          <a href={L(`/giai-phap/${o.slug}`)}>
+            <span class="o-num">{pad(o.i + 1)}</span>
+            <strong>{o.name}</strong>
+            <span class="o-art"><IsoArt name={o.slug} /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <CtaBand />
 </BaseLayout>
 
+<script>
+  // Bấm nút phát: hiện thanh điều khiển của trình duyệt và tải video lúc đó (trước đó không tải gì)
+  // ClientRouter: chạy lại mỗi lần trang được mở, không chỉ lần đầu
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('.vid-play').forEach((btn) => {
+      if (btn.dataset.bound) return; // nút này đã gắn sự kiện (hai trang dùng chung lớp .vid-play)
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const box = btn.parentElement!;
+        const v = box.querySelector('video')!;
+        document.querySelectorAll<HTMLVideoElement>('.vid video').forEach((o) => { if (o !== v) o.pause(); });
+        box.classList.add('is-on');
+        v.controls = true;
+        v.play();
+        v.focus();
+      });
+    });
+  });
+</script>
+
 <style>
-  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.1rem; }
-  .hero-num { font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
-  .hero-cta { margin-top: 1.25rem; }
-  .two { display: grid; gap: 2.5rem; }
-  @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; gap: 3.5rem; } }
-  .two h2 { font-size: var(--fs-xl); }
-  .problem { margin-top: 1rem; font-size: 1.05rem; color: var(--ink-soft); }
-  .steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .1rem; }
-  .steps li { display: flex; gap: .9rem; align-items: baseline; padding: .7rem 0; border-bottom: 1px solid var(--line); font-size: .97rem; }
-  .step-num { flex: none; font-family: var(--font-mono); font-size: .85rem; font-weight: 500; color: var(--tone); }
-  .features { display: grid; gap: 1.2rem; }
-  @media (min-width: 760px) { .features { grid-template-columns: repeat(2, 1fr); } }
-  .features article { padding: 1.3rem 1.4rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
-  .f-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
-  .f-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--tone-soft); color: var(--tone); flex: none; }
-  .features p { margin-top: .5rem; color: var(--ink-soft); }
-  .ticks { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .6rem; }
-  .ticks li { display: flex; gap: .6rem; align-items: flex-start; font-size: .97rem; }
-  .ticks :global(svg) { flex: none; margin-top: .15rem; color: var(--tone, var(--accent)); }
-  .limits :global(svg) { color: var(--ink-soft); }
-  .status-text { margin-top: 1rem; color: var(--ink-soft); }
-  .counts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
-  .counts li { display: flex; align-items: center; gap: .8rem; font-size: .95rem; }
-  .cases { display: grid; gap: 2rem 1.6rem; }
+  .eyebrow { margin-bottom: .9rem; }
+  h2 { font-size: var(--fs-h2); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
+  .head { margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+  .head h2 { max-width: 28ch; font-size: var(--fs-3xl); }
+  .num { flex: none; display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding-inline: .35rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; color: var(--maroon); }
+
+  /* Phần đầu: số thứ tự nhóm + tình trạng + nút */
+  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+
+  /* Hai cột chia đôi bằng đường kẻ */
+  .split { display: grid; border-top: 1px solid var(--hair); }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } .split-cell + .split-cell { border-left: 1px solid var(--hair); } }
+  .split-cell { padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter); }
+  .split-cell + .split-cell { border-top: 1px solid var(--hair); }
+  @media (min-width: 900px) { .split-cell + .split-cell { border-top: 0; } }
+  .problem { max-width: 30ch; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.02em; }
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .steps li { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-base); }
+  .split--maroon .split-cell.section--maroon { color: #fff; border-color: transparent; }
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .list li { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hair); font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em; }
+  .list--light { border-color: rgba(255, 255, 255, .2); }
+  .list--light li { border-color: rgba(255, 255, 255, .2); color: #fff; }
+  .list--light .num { background: rgba(255, 255, 255, .14); color: #fff; }
+
+  /* Chức năng */
+  .feat-sec { background: var(--stone); border-top: 1px solid var(--hair); }
+  .feat-grid { display: grid; gap: 1px; margin-inline: var(--gutter); background: var(--hair); } /* lưới lùi vào lề hai bên như trang chủ */
+  @media (min-width: 760px) { .feat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .feat-grid { grid-template-columns: 1.2fr 1fr 1fr; } .feat-head { grid-row: span 2; } }
+  .feat-head { display: flex; flex-direction: column; padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem) 0; background: var(--stone); } /* chữ thẳng lề trái của lưới */
+  .feat-head h2 { max-width: 14ch; }
+  .feat-lead { margin-top: .9rem; max-width: 26rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .feat-art { display: grid; place-items: center; flex: 1; min-height: 200px; padding: 2rem 1rem 0; }
+  .feat-art :global(.iso) { width: 100%; max-width: 280px; max-height: 240px; }
+  .feat { display: grid; align-content: start; gap: .8rem; padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.2rem, 2vw, 1.8rem); background: #fff; }
+  .feat-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .feat-num { font-size: var(--fs-sm); color: var(--ink-mute); }
+  .feat h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; }
+  .feat p { font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+
+  /* Demo */
+  .vids { display: grid; gap: 1px; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); background: var(--hair); border: 1px solid var(--hair); }
+  @media (min-width: 760px) { .vids { grid-template-columns: 1fr 1fr; } }
+  .vid { display: grid; align-content: start; gap: 1.2rem; margin: 0; padding: clamp(1rem, 2vw, 1.5rem); background: #fff; }
+  .vid-media { position: relative; overflow: hidden; background: var(--night); }
+  .vid video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .vid-play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; gap: 0; padding: 0; border: 0; color: #fff; cursor: pointer;
+    background: linear-gradient(to top, rgb(0 0 0 / .45), transparent 45%); transition: background .4s var(--ease-out); }
+  .vid-icon { display: grid; place-items: center; width: clamp(3.25rem, 4.5vw, 4.25rem); aspect-ratio: 1; background: var(--maroon); transition: transform .4s var(--ease-out); }
+  .vid-len { padding: 0 1rem; line-height: clamp(3.25rem, 4.5vw, 4.25rem); font-size: var(--fs-sm); letter-spacing: .04em; background: rgb(0 0 0 / .55); }
+  .vid-play:hover .vid-icon, .vid-play:focus-visible .vid-icon { transform: scale(1.06); }
+  .vid-play:hover { background: linear-gradient(to top, rgb(0 0 0 / .55), transparent 55%); }
+  .vid-play:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
+  .vid-media.is-on .vid-play { display: none; }
+  .vid figcaption { display: grid; gap: .5rem; }
+  .vid h3 { font-size: var(--fs-2xl); font-weight: 300; letter-spacing: -0.02em; }
+  .vid-text { max-width: 42rem; color: var(--ink-soft); line-height: 1.55; }
+  @media (min-width: 960px) {
+    .vids--one { grid-template-columns: 1fr; }
+    .vids--one .vid { grid-template-columns: 7fr 5fr; align-items: end; gap: clamp(1.5rem, 3vw, 3rem); }
+  }
+  .cases { display: grid; gap: 1px; background: var(--hair); }
   @media (min-width: 760px) { .cases { grid-template-columns: 1fr 1fr; } }
-  .case-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory); }
-  .case-img :global(.photo) { transition: transform 1s var(--ease-out); }
-  .case:hover .case-img :global(.photo) { transform: scale(1.03); }
-  .case-loc { display: flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .82rem; color: var(--ink-soft); }
-  .case h3 { margin-top: .35rem; font-size: 1.15rem; font-weight: 600; }
-  .case-stats { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .6rem 0 .9rem; font-size: .88rem; color: var(--ink-soft); }
-  .case-stats strong { color: var(--maroon); font-size: 1.05rem; }
+  .case { display: grid; align-content: start; gap: 1.2rem; padding: clamp(1rem, 2vw, 1.5rem); background: #fff; }
+  .case :global(.bf) { transition: transform .8s var(--ease-out); }
+  .case:hover :global(.bf) { transform: translateY(-4px); }
+  .case-body { display: grid; gap: .5rem; justify-items: start; }
+  .case-loc { display: flex; align-items: center; gap: .35rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .case h3 { font-size: var(--fs-2xl); font-weight: 300; letter-spacing: -0.02em; }
+  .case-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: .4rem 0 .6rem; border-top: 1px solid var(--hair); }
+  .case-stats div { display: flex; flex-direction: column-reverse; gap: .2rem; padding: .8rem .8rem 0 0; }
+  .case-stats dd { margin: 0; font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
+  .case-stats dt { font-size: var(--fs-xs); color: var(--ink-soft); }
+
+  /* Tình trạng */
+  .status-text { max-width: 30ch; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.3; }
+  .counts { display: grid; list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--hair); }
+  .counts li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-base); }
+  .counts strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; }
+
   .grid { display: grid; gap: 1.8rem 1.4rem; }
   @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .others { display: grid; gap: 1rem; }
-  @media (min-width: 760px) { .others { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .others { grid-template-columns: repeat(3, 1fr); } }
-  .other { display: flex; gap: 1rem; padding: 1.1rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; color: inherit; transition: background-color .3s; }
-  .other:hover { background: var(--ivory); }
-  .other strong { display: block; font-size: 1rem; }
-  .other small { display: block; margin-top: .25rem; color: var(--ink-soft); font-size: .86rem; }
+
+  /* Các nhóm khác */
+  .others-sec { border-top: 1px solid var(--hair); }
+  .others-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) clamp(1.5rem, 3vw, 2.25rem); }
+  .others { display: grid; gap: 1px; list-style: none; margin: 0 var(--gutter); padding: 0; background: var(--hair); border: 1px solid var(--hair); border-bottom: 0; } /* hàng ô lùi vào lề hai bên */
+  @media (min-width: 640px) { .others { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .others { grid-template-columns: repeat(6, 1fr); } }
+  .others a { display: grid; grid-template-rows: auto auto 1fr; gap: .6rem; height: 100%; min-height: 240px; padding: 1.1rem 1.2rem 1.4rem; background: #fff; color: var(--ink); text-decoration: none; transition: background-color .3s; }
+  .others a:hover { background: #fdf6f5; }
+  .o-num { font-size: var(--fs-xs); color: var(--ink-mute); }
+  .others strong { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 300; line-height: 1.25; }
+  .o-art { display: grid; place-items: end center; padding-top: 1rem; }
+  .o-art :global(.iso) { width: 100%; max-width: 120px; max-height: 96px; transition: transform .6s var(--ease-out); }
+  .others a:hover .o-art :global(.iso) { transform: translateY(-5px); }
 </style>

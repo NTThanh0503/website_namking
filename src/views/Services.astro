@@ -1,113 +1,148 @@
 ---
-// Trang Giải pháp: bảy nhóm giải pháp, cách đọc tình trạng, phân biệt 360°/3D/bản sao số,
-// chuỗi giá trị và nhóm khách hàng
+// Trang Giải pháp: phần đầu có trình phát video sản phẩm đã làm (ba video, chọn ở danh sách dưới);
+// bảy nhóm giải pháp dạng hàng danh mục (số · hình đẳng cự · tên · tình trạng), cách đọc tình trạng,
+// phân biệt 360° / 3D / bản sao số, chuỗi giá trị (khối đỏ đô) và nhóm khách hàng (ảnh di tích).
+// Không dùng dải sọc trang trí; chữ ngắn gọn.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import Process from '../components/Process.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SplitButton from '../components/SplitButton.astro';
+import { productVideos } from '../data/videos';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
+import IsoArt from '../components/IsoArt.astro';
 import StatusTag from '../components/StatusTag.astro';
+import TwoToneTitle from '../components/TwoToneTitle.astro';
 import { pic, type PhotoKey } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData, type Status } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, audiences } = getData(lang);
+const { services, audiences, valueChain } = getData(lang);
+const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
 const audPhotos: PhotoKey[] = ['audAuthority', 'audHeritage', 'audCraft', 'travellers'];
 const statuses: Status[] = ['live', 'pilot', 'dev', 'custom'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const reel = productVideos.map((v) => ({ ...v, text: v[lang] }));
 const t = {
   vi: {
     title: 'Giải pháp',
     desc: 'Bảy nhóm giải pháp của Nam Kinh Digital: số hóa di sản, cơ sở dữ liệu, trải nghiệm 360° và 3D, bản sao số, trí tuệ nhân tạo, nội dung và sản phẩm văn hóa, du lịch và kinh tế di sản.',
-    hero: 'Bảy nhóm giải pháp',
-    lead: 'Từ số hóa hồ sơ di tích đến dữ liệu, trải nghiệm, sản phẩm văn hóa và du lịch. Mỗi nhóm dùng riêng được, và cùng dựa trên một nền dữ liệu di sản đã được duyệt.',
-    list: 'Danh sách giải pháp',
-    legend: 'Cách đọc tình trạng triển khai',
+    hero: 'Giải pháp số cho di sản, văn hóa và du lịch',
+    lead: 'Bảy nhóm giải pháp, dùng riêng được, cùng dựa trên một nền dữ liệu di sản đã duyệt.',
+    list: 'Bảy nhóm giải pháp',
+    home: 'Trang chủ', crumbs: 'Đường dẫn',
+    jump: 'Xem bảy nhóm giải pháp',
+    reel: 'Tư liệu', play: 'Phát video', playlist: 'Chọn video',
+    listA: 'Bảy nhóm,', listB: 'một nền dữ liệu đã duyệt.',
+    legend: 'Cách đọc tình trạng',
     notes: {
       live: 'Đang chạy tại dự án thật',
-      pilot: 'Đã có bản chạy thử, đang hoàn thiện',
-      dev: 'Đang xây dựng, chưa đưa vào sử dụng',
-      custom: 'Làm theo từng dự án khi có yêu cầu',
+      pilot: 'Có bản chạy thử, đang hoàn thiện',
+      dev: 'Đang xây dựng',
+      custom: 'Làm theo yêu cầu từng dự án',
     } as Record<Status, string>,
     more: 'Xem chi tiết',
-    cmp: 'Tour 360°, mô hình 3D và bản sao số khác nhau thế nào?',
-    cmpLead: 'Ba thứ thường bị gọi chung là "số hóa 3D", nhưng phục vụ mục đích khác nhau.',
+    cmpLabel: 'Phân biệt',
+    cmpA: '360°, 3D hay bản sao số?', cmpB: 'Ba thứ khác nhau, phục vụ ba mục đích.',
     cmpRows: ['Dùng để', 'Đầu ra', 'Độ chính xác'],
     cmpCols: [
-      { name: 'Tour 360°', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Mô hình 3D', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Bản sao số', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu và mô tả tiêu chuẩn', 'Theo yêu cầu đo đạc đã thống nhất'], href: '/giai-phap/ban-sao-so' },
+      { name: 'Tour 360°', art: 'trai-nghiem-360-3d', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Mô hình 3D', art: 'so-hoa-di-san', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Bản sao số', art: 'ban-sao-so', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu', 'Theo yêu cầu đo đạc đã thống nhất'], href: '/giai-phap/ban-sao-so' },
     ],
-    chain: 'Chuỗi giá trị',
-    chainLead: 'Thu thập và số hóa → chuẩn hóa dữ liệu → trải nghiệm và AI → sáng tạo sản phẩm → phát huy giá trị văn hóa và du lịch.',
-    aud: 'Khách hàng và người sử dụng',
-    audLead: 'Website hướng đến các tổ chức; trải nghiệm của du khách, học sinh và cộng đồng là thước đo hiệu quả của giải pháp.',
-    audFit: 'Giải pháp liên quan',
-    prev: 'Trước', next: 'Tiếp',
+    chainLabel: 'Chuỗi giá trị', chainA: 'Số hóa một lần,', chainB: 'phát huy nhiều lần.',
+    layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước',
+    audLabel: 'Khách hàng', audA: 'Chúng tôi làm cho ai', audFit: 'Giải pháp phù hợp',
   },
   en: {
     title: 'Solutions',
     desc: 'Nam Kinh Digital’s seven solution groups: heritage digitization, heritage database, 360° and 3D experiences, digital twins, AI, cultural content and products, heritage tourism and economy.',
-    hero: 'Seven solution groups',
-    lead: 'From digitizing site records to data, experiences, cultural products and tourism. Each group works on its own, and all share one base of approved heritage data.',
-    list: 'Solutions',
-    legend: 'How to read the deployment status',
+    hero: 'Digital solutions for heritage, culture and tourism',
+    lead: 'Seven solution groups that work on their own and share one base of approved heritage data.',
+    list: 'Seven solution groups',
+    home: 'Home', crumbs: 'Breadcrumb',
+    jump: 'See the seven groups',
+    reel: 'Footage', play: 'Play video', playlist: 'Choose a video',
+    listA: 'Seven groups,', listB: 'one base of approved data.',
+    legend: 'How to read the status',
     notes: {
       live: 'Running in a real project',
-      pilot: 'A trial version exists and is being completed',
-      dev: 'Being built, not yet in use',
-      custom: 'Delivered project by project on request',
+      pilot: 'Trial version, being completed',
+      dev: 'Being built',
+      custom: 'Delivered on request',
     } as Record<Status, string>,
     more: 'Learn more',
-    cmp: 'How do 360° tours, 3D models and digital twins differ?',
-    cmpLead: 'All three are often lumped together as "3D digitization", but they serve different purposes.',
+    cmpLabel: 'Know the difference',
+    cmpA: '360°, 3D or digital twin?', cmpB: 'Three things for three purposes.',
     cmpRows: ['Used for', 'Output', 'Accuracy'],
     cmpCols: [
-      { name: '360° tour', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: '3D model', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Digital twin', cells: ['Research, management, restoration', 'A model with data layers and a standards description', 'To agreed measurement requirements'], href: '/giai-phap/ban-sao-so' },
+      { name: '360° tour', art: 'trai-nghiem-360-3d', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: '3D model', art: 'so-hoa-di-san', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-360-3d' },
+      { name: 'Digital twin', art: 'ban-sao-so', cells: ['Research, management, restoration', 'A model with data layers', 'To agreed measurement requirements'], href: '/giai-phap/ban-sao-so' },
     ],
-    chain: 'Value chain',
-    chainLead: 'Gather and digitize → standardize data → experiences and AI → create products → promote culture and tourism.',
-    aud: 'Customers and users',
-    audLead: 'The site speaks to organizations; the experience of visitors, students and communities is how our solutions are measured.',
-    audFit: 'Related solutions',
-    prev: 'Previous', next: 'Next',
+    chainLabel: 'Value chain', chainA: 'Digitize once,', chainB: 'create value many times.',
+    layers: 'Five stacked layers, each built on the one before',
+    audLabel: 'Clients', audA: 'Who we work for', audFit: 'Matching solutions',
   },
 }[lang];
 ---
 <BaseLayout title={t.title} description={t.desc}>
-  <PageHero
-    title={t.hero}
-    lead={t.lead}
-    crumbs={[{ label: t.title }]}
-    photo="heroPlace"
-  />
-
-  <section class="section" aria-labelledby="h-list">
-    <div class="container">
-      <h2 id="h-list" class="sr-only">{t.list}</h2>
-      <div class="legend" data-reveal>
-        <p class="legend-title">{t.legend}</p>
-        <ul>
-          {statuses.map((s) => <li><StatusTag status={s} /> <span>{t.notes[s]}</span></li>)}
-        </ul>
+  <!-- Phần đầu: chữ bên trái, trình phát video sản phẩm bên phải -->
+  <section class="sv-hero" data-hero>
+    <div class="sv-copy">
+      <nav aria-label={t.crumbs} class="crumbs">
+        <ol><li><a href={L('/')}>{t.home}</a></li><li><span aria-current="page">{t.title}</span></li></ol>
+      </nav>
+      <div class="sv-foot">
+        <h1>{t.hero}</h1>
+        <p class="lead">{t.lead}</p>
+        <SplitButton href="#nhom-giai-phap" label={t.jump} tone="maroon" />
       </div>
-      <ol class="cards">
+    </div>
+    <div class="reel" data-reel>
+      <p class="eyebrow reel-label">{t.reel}</p>
+      <div class="reel-media">
+        <video preload="none" playsinline poster={reel[0].poster} aria-label={reel[0].text[1]}>
+          <source src={reel[0].src} type="video/mp4" />
+        </video>
+        <button class="reel-play" type="button" aria-label={`${t.play}: ${reel[0].text[1]}`}>
+          <span class="reel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+          <span class="reel-cap"><span class="reel-loc">{reel[0].text[0]}</span><span class="reel-name">{reel[0].text[1]}</span></span>
+        </button>
+      </div>
+      <ul class="reel-list" aria-label={t.playlist}>
+        {reel.map((v, i) => (
+          <li>
+            <button type="button" class:list={['reel-item', { 'is-on': i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}
+              data-src={v.src} data-poster={v.poster} data-loc={v.text[0]} data-name={v.text[1]}>
+              <img src={v.poster} alt="" width="160" height="90" loading="lazy" decoding="async" />
+              <span class="ri-text"><span class="ri-name">{v.text[1]}</span><span class="ri-len">{v.len}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Bảy nhóm giải pháp: hàng danh mục; đầu phần kèm chú thích tình trạng -->
+  <section class="section groups" id="nhom-giai-phap" aria-labelledby="h-list">
+    <div class="container">
+      <div class="groups-head" data-reveal>
+        <SectionHead eyebrow={t.list} id="h-list" a={t.listA} b={t.listB} />
+        <dl class="legend" aria-label={t.legend}>
+          {statuses.map((st) => <div><dt><StatusTag status={st} /></dt><dd>{t.notes[st]}</dd></div>)}
+        </dl>
+      </div>
+      <ol class="rows">
         {services.map((s, i) => (
-          <li class:list={['card', `tone-${s.tone}`]} id={s.slug} data-reveal style={`--d:${(i % 3) * 90}ms`}>
-            <a class="card-link" href={L(`/giai-phap/${s.slug}`)}>
-              <div class="card-img"><Photo {...pic(s.slug, lang)} sizes="(min-width: 1080px) 30vw, (min-width: 720px) 45vw, 100vw" /></div>
-              <div class="card-body">
-                <div class="card-meta">
-                  <span class="num">{String(i + 1).padStart(2, '0')}</span>
-                  <StatusTag status={s.status} />
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.short}</p>
-                <span class="more">{t.more} <Icon name="arrow" size={16} /></span>
-              </div>
+          <li id={s.slug} data-reveal style={`--d:${(i % 4) * 60}ms`}>
+            <a class="row" href={L(`/giai-phap/${s.slug}`)}>
+              <span class="row-num">{pad(i + 1)}</span>
+              <span class="row-art"><IsoArt name={s.slug} /></span>
+              <span class="row-text"><strong>{s.name}</strong><span>{s.short}</span></span>
+              <span class="row-status"><StatusTag status={s.status} /></span>
+              <span class="row-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
             </a>
           </li>
         ))}
@@ -115,113 +150,269 @@ const t = {
     </div>
   </section>
 
+  <!-- Phân biệt 360° / 3D / bản sao số -->
   <section class="section section--tint" id="phan-biet" aria-labelledby="h-cmp">
     <div class="container">
-      <div class="section-head section-head--split" data-reveal>
-        <h2 id="h-cmp">{t.cmp}</h2>
-        <p class="lead">{t.cmpLead}</p>
+      <div class="head" data-reveal>
+        <p class="eyebrow">{t.cmpLabel}</p>
+        <TwoToneTitle id="h-cmp" a={t.cmpA} b={t.cmpB} />
       </div>
-      <div class="cmp">
-        {t.cmpCols.map((c, i) => (
-          <article data-reveal style={`--d:${i * 90}ms`}>
-            <h3>{c.name}</h3>
-            <dl>
-              {t.cmpRows.map((r, j) => <div><dt>{r}</dt><dd>{c.cells[j]}</dd></div>)}
-            </dl>
-            <a class="link" href={L(c.href)}>{t.more} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--dark" id="van-hanh" aria-labelledby="h-chain">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <h2 id="h-chain">{t.chain}</h2>
-        <p class="lead">{t.chainLead}</p>
-      </div>
-      <Process />
-    </div>
-  </section>
-
-  <section class="section" id="khach-hang" aria-labelledby="h-aud">
-    <div class="container">
-      <div class="section-head section-head--split">
-        <h2 id="h-aud">{t.aud}</h2>
-        <p class="lead">{t.audLead}</p>
-      </div>
-      <div class="car" data-carousel>
-        <div class="car-track" data-car-track>
-          {audiences.map((a, i) => (
-            <article class="aud-card">
-              <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 900px) 30vw, 80vw" />
-              <div class="aud-copy">
-                <span class="aud-fit">{a.product}</span>
-                <h3>{a.title}</h3>
-                <p>{a.text}</p>
-              </div>
-            </article>
+      <div class="cmp" role="table" aria-labelledby="h-cmp">
+        <div class="cmp-row cmp-headrow" role="row">
+          <span class="cmp-corner" role="columnheader"><span class="sr-only">{t.cmpLabel}</span></span>
+          {t.cmpCols.map((c) => (
+            <span class="cmp-col" role="columnheader">
+              <span class="cmp-art"><IsoArt name={c.art} /></span>
+              <strong>{c.name}</strong>
+            </span>
           ))}
         </div>
-        <div class="car-ctl">
-          <span class="car-prog"><i data-car-prog></i></span>
-          <div class="car-arrows">
-            <button type="button" data-car-prev aria-label={t.prev}><Icon name="left" /></button>
-            <button type="button" data-car-next aria-label={t.next}><Icon name="right" /></button>
+        {t.cmpRows.map((r, j) => (
+          <div class="cmp-row" role="row">
+            <span class="cmp-key" role="rowheader">{r}</span>
+            {t.cmpCols.map((c) => <span class="cmp-val" role="cell">{c.cells[j]}</span>)}
           </div>
+        ))}
+        <div class="cmp-row cmp-links" role="row">
+          <span role="cell"></span>
+          {t.cmpCols.map((c) => <span role="cell"><a class="link" href={L(c.href)}>{t.more} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a></span>)}
         </div>
       </div>
+      <!-- Màn hẹp: mỗi loại một thẻ (bảng chỉ hiện từ 860px) -->
+      <ul class="cmp-cards">
+        {t.cmpCols.map((c) => (
+          <li>
+            <span class="cmp-art"><IsoArt name={c.art} /></span>
+            <strong>{c.name}</strong>
+            <dl>{t.cmpRows.map((r, j) => <div><dt>{r}</dt><dd>{c.cells[j]}</dd></div>)}</dl>
+            <a class="link" href={L(c.href)}>{t.more} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Chuỗi giá trị: khối đỏ đô, năm tầng | năm bước -->
+  <section class="chain-sec section--maroon" id="van-hanh" aria-labelledby="h-chain" data-steps>
+    <div class="chain-left">
+      <p class="eyebrow">{t.chainLabel}</p>
+      <TwoToneTitle id="h-chain" a={t.chainA} b={t.chainB} />
+      <div class="chain-art"><IsoArt name="chain" label={t.layers} /></div>
+    </div>
+    <ol class="chain-steps">
+      {valueChain.map((step, i) => (
+        <li class:list={['step', { 'is-now': i === 0 }]} data-step={i}>
+          <span class="step-num">{pad(i + 1)}</span>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            <ul class="step-links">
+              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug)}</a></li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Khách hàng: bốn ô ảnh di tích -->
+  <section class="section" id="khach-hang" aria-labelledby="h-aud">
+    <div class="container">
+      <div class="head" data-reveal>
+        <p class="eyebrow">{t.audLabel}</p>
+        <h2 id="h-aud">{t.audA}</h2>
+      </div>
+      <ul class="aud">
+        {audiences.map((a, i) => (
+          <li class="aud-card" data-reveal style={`--d:${i * 80}ms`}>
+            <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 1080px) 25vw, (min-width: 640px) 50vw, 100vw" />
+            <div class="aud-copy">
+              <span class="aud-num">{pad(i + 1)}</span>
+              <h3>{a.title}</h3>
+              <p><span>{t.audFit}</span>{a.product}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <CtaBand />
 </BaseLayout>
 
+<script>
+  // Trình phát video phần đầu: chỉ tải video khi bấm phát; chọn video khác ở danh sách bên dưới
+  // ClientRouter: chạy lại mỗi lần trang được mở, không chỉ lần đầu
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-reel]').forEach((reel) => {
+      if (reel.dataset.bound) return;
+      reel.dataset.bound = '1';
+      const box = reel.querySelector<HTMLElement>('.reel-media')!;
+      const video = box.querySelector('video')!;
+      const play = box.querySelector<HTMLButtonElement>('.reel-play')!;
+      const label = play.getAttribute('aria-label')!.split(':')[0];
+      const start = () => { box.classList.add('is-on'); video.controls = true; video.play(); video.focus(); };
+      play.addEventListener('click', start);
+      reel.querySelectorAll<HTMLButtonElement>('.reel-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          if (item.classList.contains('is-on')) { if (video.paused) start(); return; }
+          reel.querySelectorAll('.reel-item').forEach((o) => { o.classList.remove('is-on'); o.setAttribute('aria-pressed', 'false'); });
+          item.classList.add('is-on'); item.setAttribute('aria-pressed', 'true');
+          const { src, poster, loc, name } = item.dataset;
+          video.pause();
+          video.poster = poster!;
+          video.querySelector('source')!.src = src!;
+          video.setAttribute('aria-label', name!);
+          video.load();
+          play.setAttribute('aria-label', `${label}: ${name}`);
+          play.querySelector('.reel-loc')!.textContent = loc!;
+          play.querySelector('.reel-name')!.textContent = name!;
+          start();
+        });
+      });
+    });
+  });
+</script>
+
 <style>
-  /* Chú thích tình trạng */
-  .legend { display: grid; gap: .8rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem); padding: 1rem 1.2rem; background: var(--ivory); }
-  .legend-title { font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-  .legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem 1.5rem; }
-  @media (min-width: 720px) { .legend ul { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .legend ul { grid-template-columns: repeat(4, 1fr); } }
-  .legend li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .86rem; color: var(--ink-soft); }
+  .eyebrow { margin-bottom: .6rem; }
+  .head { margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+  .head :global(.tt), .head h2 { max-width: 22ch; font-size: var(--fs-h2); }
 
-  /* Thẻ giải pháp */
-  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 1.5rem; }
-  @media (min-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .cards { grid-template-columns: repeat(3, 1fr); } }
-  .card-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
-  .card-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--ivory); }
-  .card-img :global(.photo) { transition: transform 1s var(--ease-out); }
-  .card-link:hover .card-img :global(.photo) { transform: scale(1.04); }
-  .card-body { display: flex; flex-direction: column; flex: 1; gap: .55rem; padding-top: 1rem; }
-  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .num { font-family: var(--font-mono); font-size: .9rem; font-weight: 500; color: var(--tone); }
-  .card h3 { font-size: 1.15rem; line-height: 1.3; }
-  .card p { color: var(--ink-soft); font-size: .93rem; }
-  .more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .4rem; font-size: .9rem; font-weight: 600; color: var(--tone); }
-  .more :global(svg) { transition: transform .25s var(--ease-out); }
-  .card-link:hover .more :global(svg) { transform: translateX(4px); }
+  /* ===== Phần đầu: chữ | trình phát video ===== */
+  .sv-hero { display: grid; gap: clamp(2rem, 4vw, 3rem); padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem); background: var(--stone); }
+  .sv-copy { display: flex; flex-direction: column; justify-content: flex-start; gap: 2rem; } /* chữ và nút nằm trên cao, ngang đầu trình phát video */
+  .sv-foot { display: grid; gap: 1.25rem; justify-items: start; }
+  .sv-hero h1 { max-width: 17ch; font-size: clamp(2.2rem, 1.3rem + 2.6vw, 4rem); text-wrap: balance; font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; }
+  .sv-hero .lead { max-width: 30rem; font-size: var(--fs-lead, var(--fs-base)); line-height: 1.55; color: var(--ink-soft); }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); font-weight: 500; }
+  .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: var(--ink); }
+  .crumbs a { color: var(--ink-soft); text-decoration: none; }
+  .crumbs a:hover { color: var(--maroon); }
+  @media (min-width: 1080px) {
+    .sv-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 5vw, 6rem); padding-top: clamp(1.5rem, 2.5vw, 2rem); }
+    .reel { padding-top: clamp(1.75rem, 3vw, 2.75rem); }
+    .sv-copy { gap: clamp(1rem, 1.9vw, 2rem); }
+  }
 
-  /* So sánh 360° / 3D / bản sao số */
-  .cmp { display: grid; gap: 1.25rem; }
-  @media (min-width: 860px) { .cmp { grid-template-columns: repeat(3, 1fr); } }
-  .cmp article { display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
-  .cmp article:last-child { box-shadow: inset 0 0 0 1px var(--maroon); }
-  .cmp h3 { font-size: 1.2rem; }
-  .cmp dl { display: grid; gap: .8rem; margin: 0; }
-  .cmp dt { font-family: var(--font-mono); font-size: .68rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
-  .cmp dd { margin: .2rem 0 0; font-size: .95rem; }
-  .cmp .link { margin-top: auto; }
+  .reel { display: grid; gap: 1rem; align-content: start; }
+  .reel-label { margin: 0; }
+  .reel-media { position: relative; overflow: hidden; background: var(--night); }
+  .reel-media video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .reel-play { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0; border: 0; color: #fff; text-align: left; cursor: pointer;
+    background: linear-gradient(to top, rgb(0 0 0 / .6), transparent 50%); }
+  .reel-icon { flex: none; display: grid; place-items: center; width: clamp(3.5rem, 5vw, 5rem); aspect-ratio: 1; background: var(--maroon); transition: transform .4s var(--ease-out); }
+  .reel-cap { display: grid; gap: .2rem; padding: 0 clamp(1rem, 2vw, 1.5rem) clamp(.7rem, 1.2vw, 1rem); }
+  .reel-loc { font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .75); }
+  .reel-name { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.015em; }
+  .reel-play:hover .reel-icon, .reel-play:focus-visible .reel-icon { transform: scale(1.06); }
+  .reel-play:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
+  .reel-media.is-on .reel-play { display: none; }
 
-  /* Khách hàng: thẻ ảnh dọc trong dải trượt */
-  .aud-card { position: relative; flex: none; display: flex; align-items: flex-end; width: clamp(260px, 28vw, 360px); aspect-ratio: 3 / 4; overflow: hidden; background: var(--lacquer); color: #fff; scroll-snap-align: start; }
-  .aud-card :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .reel-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, 1rem); list-style: none; margin: 0; padding: 0; }
+  .reel-item { display: grid; gap: .55rem; width: 100%; padding: .6rem 0 0; border: 0; border-top: 2px solid var(--hair-strong, #c9cbd0); background: none; color: var(--ink); text-align: left; cursor: pointer; transition: border-color .3s; }
+  .reel-item img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .7; transition: opacity .3s; }
+  .ri-text { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-size: var(--fs-sm); line-height: 1.35; }
+  .ri-name { color: var(--ink-soft); }
+  .ri-len { flex: none; font-size: var(--fs-xs); color: var(--ink-mute); }
+  .reel-item:hover img, .reel-item.is-on img { opacity: 1; }
+  .reel-item.is-on { border-top-color: var(--maroon); }
+  .reel-item.is-on .ri-name { color: var(--ink); }
+  @media (max-width: 639px) { .ri-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-xs); } }
+
+  /* ===== Bảy nhóm: hàng danh mục ===== */
+  .groups-head { display: grid; gap: 2rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 1080px) { .groups-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4rem; } }
+  .legend { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: .9rem 2rem; margin: 0; }
+  .legend div { display: grid; gap: .35rem; justify-items: start; }
+  .legend dd { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .rows > li { border-bottom: 1px solid var(--hair); }
+  .row { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 4.5rem; grid-template-areas: 'num text art' 'num status art'; align-items: center; gap: .6rem 1rem;
+    padding: 1.3rem 0; color: var(--ink); text-decoration: none; transition: background-color .3s, padding .4s var(--ease-out); }
+  .row-num { grid-area: num; align-self: start; padding-top: .35rem; font-size: var(--fs-sm); color: var(--ink-mute); }
+  .row-art { grid-area: art; display: grid; place-items: center; }
+  .row-art :global(.iso) { width: 100%; max-height: 64px; transition: transform .6s var(--ease-out); }
+  .row-text { grid-area: text; display: grid; gap: .4rem; }
+  .row-text strong { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 300; line-height: 1.15; letter-spacing: -0.02em; }
+  .row-text > span { max-width: 44rem; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
+  .row-status { grid-area: status; }
+  .row-go { display: none; }
+  @media (min-width: 960px) {
+    .row { grid-template-columns: 4rem 9rem minmax(0, 1fr) 11rem 3.25rem; grid-template-areas: 'num art text status go'; gap: 2rem; padding: 1.5rem 0; }
+    .row-num { align-self: center; padding: 0; font-size: var(--fs-base); }
+    .row-art :global(.iso) { max-height: 88px; }
+    .row-text strong { font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); }
+    .row-go { grid-area: go; display: grid; place-items: center; width: 3.25rem; aspect-ratio: 1; border: 1px solid var(--hair); color: var(--maroon); transition: background-color .3s, color .3s, border-color .3s; }
+    .row:hover { padding-inline: 1.25rem; background: #fdf6f5; }
+    .row:hover .row-art :global(.iso) { transform: translateY(-4px); }
+    .row:hover .row-go { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  }
+
+  /* ===== Phân biệt: bảng chia ô ===== */
+  .cmp { background: #fff; }
+  .cmp-row { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--hair); }
+  .cmp-row > span { padding: 1rem clamp(1rem, 1.6vw, 1.5rem); }
+  .cmp-key { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-mute); }
+  .cmp-val { font-size: var(--fs-base); }
+  .cmp-col { display: grid; gap: .8rem; }
+  .cmp-col strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; letter-spacing: -0.015em; }
+  .cmp-art :global(.iso) { width: 100%; max-width: 120px; max-height: 90px; }
+  .cmp-links { border-bottom: 0; }
+  .cmp { display: none; }
+  .cmp-cards { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; }
+  .cmp-cards li { display: grid; gap: .8rem; justify-items: start; padding: 1.2rem; background: #fff; }
+  .cmp-cards strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; }
+  .cmp-cards dl { display: grid; gap: .6rem; margin: 0; }
+  .cmp-cards dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-mute); }
+  .cmp-cards dd { margin: .15rem 0 0; }
+  @media (min-width: 860px) {
+    .cmp { display: block; }
+    .cmp-cards { display: none; }
+    .cmp-row { grid-template-columns: 1fr repeat(3, 2fr); }
+    .cmp-row > span + span { border-left: 1px solid var(--hair); }
+    .cmp-key { align-self: stretch; display: flex; align-items: center; }
+    .cmp-col:last-child, .cmp-row > .cmp-val:last-child { background: #fdf6f5; }
+  }
+
+  /* ===== Chuỗi giá trị: khối đỏ đô ===== */
+  .chain-sec { display: grid; gap: 2rem; padding: clamp(3rem, 7vw, 5.5rem) var(--gutter); color: #fff; }
+  .chain-left { display: flex; flex-direction: column; align-items: flex-start; }
+  .chain-left :global(.tt) { max-width: 14ch; font-size: var(--fs-h2); color: #fff; }
+  .chain-art { display: none; }
+  .chain-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, .2); }
+  .step { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid rgba(255, 255, 255, .2); transition: opacity .35s; }
+  .step-num { display: grid; place-items: center; min-width: 30px; height: 24px; padding-inline: .35rem; background: rgba(255, 255, 255, .14); font-size: var(--fs-xs); font-weight: 600; }
+  .step h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
+  .step p { margin-top: .35rem; max-width: 40rem; font-size: var(--fs-sm); color: rgba(255, 255, 255, .75); }
+  .step-links { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: .7rem 0 0; padding: 0; }
+  .step-links a { display: inline-flex; padding: .3rem .6rem; background: rgba(255, 255, 255, .12); font-size: var(--fs-xs); color: #fff; text-decoration: none; transition: background-color .25s, color .25s; }
+  .step-links a:hover { background: #fff; color: var(--maroon); }
+  /* Tầng ứng với bước đang rê chuột: trắng đặc; tầng dưới viền trắng; tầng trên nét đứt mờ */
+  .chain-art { --iso-line: rgba(255, 255, 255, .85); }
+  .chain-art :global(.slab polygon) { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .8); transition: fill .5s, opacity .5s; }
+  .chain-art :global(.slab:not(.is-on):not(.is-now) polygon) { fill: transparent; stroke-dasharray: 3 3; opacity: .45; }
+  .chain-art :global(.slab.is-now .f-top) { fill: #fff; }
+  .chain-art :global(.slab.is-now .f-l) { fill: #f4c2bc; }
+  .chain-art :global(.slab.is-now .f-r) { fill: #e39a92; }
+  @media (min-width: 1080px) {
+    .chain-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 6rem); }
+    .chain-art { position: relative; display: block; flex: 1; align-self: stretch; min-height: 240px; margin-top: 2rem; }
+    .chain-art :global(.iso) { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .chain-steps:hover .step:not(:hover) { opacity: .5; }
+  }
+
+  /* ===== Khách hàng: bốn ô ảnh ===== */
+  .aud { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .aud { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .aud { grid-template-columns: repeat(4, 1fr); } }
+  .aud-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; max-height: 70svh; overflow: hidden; background: var(--night); color: #fff; }
+  .aud-card :global(.photo) { position: absolute; inset: 0; z-index: -2; transition: transform 1.2s var(--ease-out); }
   .aud-card:hover :global(.photo) { transform: scale(1.04); }
-  .aud-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 9, 12, .92) 0%, rgba(8, 9, 12, .3) 60%, rgba(8, 9, 12, .05) 85%); }
-  .aud-copy { position: relative; z-index: 1; display: grid; gap: .45rem; padding: 1.4rem; }
-  .aud-fit { justify-self: start; padding: .25rem .55rem; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); font-family: var(--font-mono); font-size: .66rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
-  .aud-card h3 { font-size: 1.1rem; line-height: 1.3; color: #fff; }
-  .aud-card p { font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .82); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(14, 15, 18, .9) 0%, rgba(14, 15, 18, .25) 55%, rgba(14, 15, 18, .1) 100%); }
+  .aud-copy { display: grid; gap: .6rem; padding: 1.3rem; }
+  .aud-num { font-size: var(--fs-sm); color: rgba(255, 255, 255, .7); }
+  .aud-card h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
+  .aud-card p { display: grid; gap: .25rem; font-size: var(--fs-sm); color: #fff; }
+  .aud-card p span { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
 </style>

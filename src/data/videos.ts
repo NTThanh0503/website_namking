@@ -1,0 +1,25 @@
+// Video sản phẩm Nam Kinh đã làm. Nén H.264 720p (public/videos), ảnh bìa cắt từ chính video (public/images/video).
+// Dùng ở phần đầu trang Giải pháp và mục "Hình ảnh và demo" của trang chi tiết nhóm giải pháp tương ứng.
+import type { ServiceSlug } from './site';
+
+export interface ProductVideo {
+  service: ServiceSlug;
+  src: string;
+  poster: string;
+  len: string;
+  /** [địa điểm, tên video, mô tả] */
+  vi: [string, string, string];
+  en: [string, string, string];
+}
+
+export const productVideos: ProductVideo[] = [
+  { service: 'noi-dung-van-hoa', src: '/videos/cam-nang-di-san-binh-minh.mp4', poster: '/images/video/cam-nang-di-san-binh-minh.webp', len: '2:11',
+    vi: ['Xã Bình Minh, Hà Nội', 'Cẩm nang di sản xã Bình Minh', 'Giới thiệu di tích, lễ hội và cách tra cứu cẩm nang: sách lật trực tuyến, tour 360° và mã QR tại điểm di tích.'],
+    en: ['Binh Minh commune, Hanoi', 'Binh Minh heritage handbook', 'Relics, festivals and how to use the handbook: an online flipbook, 360° tours and QR codes at each site.'] },
+  { service: 'noi-dung-van-hoa', src: '/videos/toa-dam-binh-minh.mp4', poster: '/images/video/toa-dam-binh-minh.webp', len: '1:52',
+    vi: ['Xã Bình Minh, Hà Nội', 'Video mở đầu tọa đàm', 'Dựng từ tư liệu và ảnh lưu trữ: 80 năm Toàn quốc kháng chiến và dấu mốc Bác Hồ về thăm Bích Hòa năm 1959.'],
+    en: ['Binh Minh commune, Hanoi', 'Opening film for a seminar', 'Built from archive photos and records: 80 years since the National Resistance and President Ho Chi Minh’s 1959 visit to Bich Hoa.'] },
+  { service: 'tri-tue-nhan-tao', src: '/videos/phim-ai-le-mat.mp4', poster: '/images/video/phim-ai-le-mat.webp', len: '0:32',
+    vi: ['Làng Lệ Mật, Hà Nội', 'Phim ngắn AI: truyền thuyết giao long Lệ Mật', 'Toàn bộ hình ảnh dựng bằng AI, kể lại truyền thuyết chàng trai Lệ Mật xuống sông diệt giao long.'],
+    en: ['Le Mat village, Hanoi', 'AI short film: the Le Mat water-dragon legend', 'Fully AI-generated footage retelling the legend of the Le Mat youth who dived into the river to slay the water dragon.'] },
+];

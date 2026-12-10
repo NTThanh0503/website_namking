@@ -46,11 +46,11 @@ type SubItem = { label: string; desc?: string; href: string; all?: boolean };
 const posts = (await getPosts(lang)).slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString(locales[lang], { day: '2-digit', month: '2-digit', year: 'numeric' });
 // Ảnh bên trái mỗi menu thả xuống
-const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'projHeritage', '/tin-tuc': 'newsPhone' };
+const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'menuProjects', '/tin-tuc': 'menuNews' };
 const subs: Record<string, SubItem[]> = {
   '/gioi-thieu': t.about.map((a) => ({ label: a.label, desc: a.desc, href: L(`/gioi-thieu#${a.hash}`) })),
   '/du-an': [
-    ...services.filter((s) => projects.some((p) => p.category === s.slug)).map((s) => ({ label: s.name, desc: s.title, href: L(`/du-an?linh-vuc=${s.slug}`) })),
+    ...services.filter((s) => projects.some((p) => p.category === s.slug)).map((s) => ({ label: s.name, href: L(`/du-an?linh-vuc=${s.slug}`) })),
     { label: t.allProjects, href: L('/du-an'), all: true },
   ],
   '/tin-tuc': [
@@ -146,6 +146,8 @@ const subs: Record<string, SubItem[]> = {
 </header>
 
 <style>
+  /* Giữ nguyên như trước khi đổi phong cách: dùng lại khổ, lề và màu cũ */
+  .site-header { --container: 1280px; --gutter: clamp(1.1rem, 4vw, 2.5rem); --ivory: #f3f4f6; --lacquer: #0b0c10; }
   .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
   .site-header.is-scrolled { box-shadow: 0 10px 30px -26px rgba(11, 12, 16, .6); }
 

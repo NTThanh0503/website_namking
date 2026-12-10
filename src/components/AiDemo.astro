@@ -1,0 +1,128 @@
+---
+// Bản minh họa giao diện trợ lý hỏi đáp di sản (nhóm giải pháp 05, đang phát triển).
+// Câu trả lời soạn sẵn, lấy đúng từ hồ sơ Đình Nội trên cổng di sản Bình Minh; không gọi AI thật.
+// Câu thứ ba minh họa nguyên tắc: hồ sơ không có thì không đoán.
+import Photo from './Photo.astro';
+import StatusTag from './StatusTag.astro';
+import Icon from './Icon.astro';
+import { getLang } from '../i18n';
+import { pic } from '../data/photos';
+const lang = getLang(Astro.url);
+const t = {
+  vi: {
+    title: 'Trợ lý di sản', badge: 'Bản minh họa giao diện', list: 'Câu hỏi mẫu',
+    note: 'Câu trả lời trong bản minh họa được soạn sẵn từ hồ sơ Đình Nội trên cổng di sản Bình Minh. Trợ lý thật đang được phát triển và kiểm thử trên dữ liệu đã duyệt.',
+    caption: 'Bức giá tượng Lạc Long Quân trong Hậu cung Đình Nội, Bảo vật quốc gia',
+    src: 'Nguồn', none: 'Không có trong hồ sơ đã duyệt',
+    qa: [
+      {
+        q: 'Đình Nội Bình Đà thờ ai?',
+        a: 'Đình Nội, còn gọi là Đền Nội, là nơi người làng Bình Đà thờ Quốc Tổ Lạc Long Quân. Đình Ngoại cùng làng thờ Linh Lang Đại vương; cả hai nơi đều có vai trò trong lễ hội Bình Đà.',
+        sources: ['Hồ sơ Đình Nội · Cổng di sản Bình Minh'],
+      },
+      {
+        q: 'Bức giá tượng trong Hậu cung có gì đặc biệt?',
+        a: 'Đó là bức giá tượng gỗ sơn son thếp vàng khắc hình Lạc Long Quân ngự trên ngai, bên dưới là các lớp nhân vật, voi, ngựa và thuyền rồng. Bức giá tượng mang niên đại 1919 và được công nhận là Bảo vật quốc gia theo Quyết định 2382/QĐ-TTg ngày 25/12/2015.',
+        sources: ['Hồ sơ Đình Nội · Cổng di sản Bình Minh', 'Sách “Di tích và lễ hội”'],
+      },
+      {
+        q: 'Đình Nội được dựng vào năm nào?',
+        a: 'Hồ sơ đã duyệt chưa ghi năm khởi dựng đình, nên trợ lý không đưa ra con số để tránh sai lệch. Tư liệu hiện có ghi nhận hai dấu tích cùng niên đại 1919: tấm bia ở nhà bia và bức giá tượng trong Hậu cung.',
+        sources: [],
+      },
+    ],
+  },
+  en: {
+    title: 'Heritage assistant', badge: 'Interface preview', list: 'Sample questions',
+    note: 'The answers in this preview are written in advance from the Dinh Noi record on the Binh Minh heritage portal. The real assistant is being developed and tested on approved data.',
+    caption: 'The Lac Long Quan relief in Dinh Noi’s inner sanctum, a National Treasure',
+    src: 'Sources', none: 'Not in the approved records',
+    qa: [
+      {
+        q: 'Who is worshipped at Dinh Noi in Binh Da?',
+        a: 'Dinh Noi, also called Den Noi, is where Binh Da villagers worship the national ancestor Lac Long Quan. Dinh Ngoai in the same village honours Linh Lang Dai Vuong; both play a part in the Binh Da festival.',
+        sources: ['Dinh Noi record · Binh Minh heritage portal'],
+      },
+      {
+        q: 'What is special about the relief in the inner sanctum?',
+        a: 'It is a gilded red-lacquered wooden relief of Lac Long Quan on his throne, above rows of figures, elephants, horses and dragon boats. It dates from 1919 and was recognised as a National Treasure by Decision 2382/QD-TTg of 25 December 2015.',
+        sources: ['Dinh Noi record · Binh Minh heritage portal', 'The book “Di tich va le hoi”'],
+      },
+      {
+        q: 'In what year was Dinh Noi built?',
+        a: 'The approved records do not state when the communal house was first built, so the assistant gives no date rather than risk an error. The records do note two items both dated 1919: the stele in the stele house and the relief in the inner sanctum.',
+        sources: [],
+      },
+    ],
+  },
+}[lang];
+const photo = pic('tri-tue-nhan-tao', lang);
+---
+<div class="ai">
+  <figure class="ai-art">
+    <Photo src={photo.src} alt={photo.alt} pos={photo.pos} sizes="(min-width: 960px) 40vw, 100vw" />
+    <figcaption>{t.caption}</figcaption>
+  </figure>
+
+  <div class="ai-chat" data-tabs style="--active:0">
+    <div class="ai-head">
+      <span class="ai-mark"><Icon name="spark" size={18} /></span>
+      <strong>{t.title}</strong>
+      <span class="ai-badge">{t.badge}</span>
+      <StatusTag status="dev" />
+    </div>
+    <p class="ai-list-label">{t.list}</p>
+    <div class="ai-qs" role="tablist" aria-label={t.list}>
+      {t.qa.map((x, i) => (
+        <button type="button" role="tab" id={`aq-${i}`} aria-controls={`aa-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{x.q}</button>
+      ))}
+    </div>
+    {t.qa.map((x, i) => (
+      <div class="ai-turn" role="tabpanel" id={`aa-${i}`} aria-labelledby={`aq-${i}`} hidden={i !== 0}>
+        <p class="ai-q">{x.q}</p>
+        <div class:list={['ai-a', { 'ai-a--none': x.sources.length === 0 }]}>
+          <p>{x.a}</p>
+          <p class="ai-src">
+            <span>{t.src}:</span>
+            {x.sources.length ? x.sources.map((s) => <span class="chip">{s}</span>) : <span class="chip chip--none">{t.none}</span>}
+          </p>
+        </div>
+      </div>
+    ))}
+    <p class="ai-note">{t.note}</p>
+  </div>
+</div>
+
+<style>
+  .ai { display: grid; gap: 1.5rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  @media (min-width: 960px) { .ai { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
+  .ai-art { position: relative; margin: 0; min-height: 280px; overflow: hidden; background: var(--lacquer); }
+  .ai-art :global(.photo) { position: absolute; inset: 0; }
+  .ai-art figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.5rem 1rem .9rem; background: linear-gradient(0deg, rgba(10, 8, 8, .78), transparent); font-size: var(--fs-sm); color: #fff; }
+
+  .ai-chat { display: flex; flex-direction: column; gap: .9rem; padding: clamp(1.1rem, 2.5vw, 1.75rem); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+  .ai-head strong { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; }
+  .ai-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 0; background: var(--maroon); color: #fff; }
+  .ai-badge { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
+  .ai-list-label { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
+  .ai-qs { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .ai-qs button { padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 0; background: #fff; font: inherit; font-size: var(--fs-sm); color: var(--ink); text-align: left; cursor: pointer; transition: border-color .25s, background-color .25s, color .25s; }
+  .ai-qs button:hover { border-color: var(--maroon); color: var(--maroon); }
+  .ai-qs [aria-selected='true'] { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+
+  .ai-turn { display: grid; gap: .7rem; }
+  .ai-turn[hidden] { display: none; }
+  .ai-q { justify-self: end; max-width: 85%; margin: 0; padding: .6rem .9rem; border-radius: 0; background: var(--ivory); font-size: var(--fs-base); }
+  .ai-a { max-width: 92%; padding: .9rem 1rem; border-radius: 0; box-shadow: inset 3px 0 0 var(--maroon), inset 0 0 0 1px var(--line); }
+  .ai-a--none { box-shadow: inset 3px 0 0 #c8902e, inset 0 0 0 1px var(--line); }
+  .ai-a p { margin: 0; font-family: var(--font-serif); font-size: var(--fs-base); line-height: 1.65; }
+  .ai-a .ai-src { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .75rem; font-family: var(--font-sans); font-size: var(--fs-sm); color: var(--ink-soft); }
+  .chip { padding: .2rem .55rem; background: var(--ivory); font-size: var(--fs-sm); color: var(--ink); }
+  .chip--none { background: #f7eddc; }
+  .ai-note { margin: auto 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ai-turn:not([hidden]) { animation: ai-in .5s var(--ease-out); }
+    @keyframes ai-in { from { opacity: 0; transform: translateY(8px); } }
+  }
+</style>

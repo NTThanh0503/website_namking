@@ -1,16 +1,20 @@
 ---
-// Phần đầu cho các trang con: đường dẫn, tiêu đề, mô tả và (nếu có) ảnh người thật bên phải
+// Phần đầu các trang con ("Bản vẽ di sản"): khung chia đôi có đường kẻ dọc ở giữa, dải quét ở đáy.
+//   Không ảnh: đường dẫn góc trên trái, đoạn dẫn góc dưới trái; tiêu đề lớn nét mảnh ở nửa phải, canh đáy.
+//   Có ảnh:    đường dẫn trên, tiêu đề + đoạn dẫn dưới ở nửa trái; ảnh tràn kín nửa phải.
+//   tone: light (nền xám đá, mặc định) · dark (đen) · maroon (đỏ đô)
 import Photo from './Photo.astro';
 import { getLang, localizePath } from '../i18n';
 import { pic, type PhotoKey } from '../data/photos';
-interface Props { title: string; lead?: string; crumbs?: { label: string; href?: string }[]; seed?: number; photo?: PhotoKey }
-const { title, lead, crumbs = [], photo } = Astro.props;
+interface Props { title: string; lead?: string; crumbs?: { label: string; href?: string }[]; seed?: number; photo?: PhotoKey; tone?: 'light' | 'dark' | 'maroon' }
+const { title, lead, crumbs = [], photo, tone = 'light' } = Astro.props;
 const lang = getLang(Astro.url);
 const t = { vi: { crumbs: 'Đường dẫn', home: 'Trang chủ' }, en: { crumbs: 'Breadcrumb', home: 'Home' } }[lang];
+const hasSlot = Astro.slots.has('default');
 ---
-<section class:list={['page-hero', { 'has-photo': photo }]} data-hero>
-  <div class="container inner">
-    <div class="copy">
+<section class:list={['page-hero', `ph--${tone}`, { 'on-dark': tone !== 'light', 'has-photo': photo }]} data-hero>
+  <div class="ph-grid">
+    <div class="ph-left">
       {crumbs.length > 0 && (
         <nav aria-label={t.crumbs} class="crumbs">
           <ol>
@@ -19,25 +23,63 @@ const t = { vi: { crumbs: 'Đường dẫn', home: 'Trang chủ' }, en: { crumbs
           </ol>
         </nav>
       )}
-      <h1>{title}</h1>
-      {lead && <p class="lead">{lead}</p>}
-      <slot />
+      <div class="ph-foot">
+        {photo && <h1>{title}</h1>}
+        {lead && <p class="lead">{lead}</p>}
+        {hasSlot && <div class="ph-slot"><slot /></div>}
+      </div>
     </div>
-    {photo && (
-      <div class="ph"><Photo {...pic(photo, lang)} sizes="(min-width: 960px) 45vw, 100vw" eager /></div>
-    )}
+    <div class="ph-right">
+      {photo ? (
+        <div class="ph-photo"><Photo {...pic(photo, lang)} sizes="(min-width: 960px) 50vw, 100vw" eager /></div>
+      ) : (
+        <h1>{title}</h1>
+      )}
+    </div>
   </div>
 </section>
 <style>
-  .page-hero { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 3.5vw, 2.75rem); background: var(--ivory); }
-  .inner { display: grid; gap: 1.5rem; align-items: center; }
-  @media (min-width: 960px) { .has-photo .inner { grid-template-columns: 1.15fr .85fr; gap: 3rem; } }
-  h1 { font-size: var(--fs-3xl); max-width: 22ch; color: var(--ink); }
-  .lead { margin-top: .9rem; }
-  .ph { aspect-ratio: 16 / 10; max-height: 340px; width: 100%; border-radius: var(--radius-m); overflow: hidden; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: .82rem; color: var(--ink-soft); }
-  .crumbs li + li::before { content: '/'; margin-right: .5rem; opacity: .5; }
-  .crumbs a { text-decoration: none; }
-  .crumbs a:hover { color: var(--maroon); text-decoration: underline; }
-  .crumbs [aria-current] { color: var(--maroon); font-weight: 600; }
+  .page-hero { position: relative; background: var(--stone); border-bottom: 0; }
+  .ph--dark { background: var(--night); }
+  .ph--maroon { background: var(--maroon); }
+
+  .ph-grid { display: grid; }
+  .ph-left { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2rem, 4vw, 3.5rem); }
+  .ph-right { display: flex; align-items: flex-end; }
+  .ph-foot { display: grid; gap: 1rem; justify-items: start; }
+
+  h1 { font-size: var(--fs-4xl); font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; max-width: 16ch; color: var(--ink); }
+  .lead { max-width: 34rem; font-size: var(--fs-base); color: var(--ink-soft); }
+  .ph-slot { display: grid; gap: 1rem; justify-items: start; }
+
+  /* Màn hẹp: xếp dọc; tiêu đề (bản không ảnh) nằm dưới đường dẫn */
+  .ph-right > h1 { padding: 0 var(--gutter) clamp(2rem, 5vw, 3rem); }
+  .page-hero:not(.has-photo) .ph-grid { grid-template-rows: auto auto; }
+  .page-hero:not(.has-photo) .ph-left { order: 1; padding-top: clamp(1.25rem, 2.5vw, 2rem); }
+  .page-hero:not(.has-photo) .ph-right { order: 0; }
+  .page-hero:not(.has-photo) .ph-left { display: contents; }
+  .page-hero:not(.has-photo) .crumbs { order: -1; padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) 1.5rem; }
+  .page-hero:not(.has-photo) .ph-foot { order: 2; padding: 0 var(--gutter) clamp(2rem, 4vw, 3rem); }
+  .page-hero:not(.has-photo) .ph-foot:empty { display: none; }
+  .ph-photo { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; }
+  .ph-photo :global(.photo) { position: absolute; inset: 0; }
+
+  @media (min-width: 960px) {
+    .ph-grid { grid-template-columns: 1fr 1fr; min-height: clamp(340px, 48vh, 540px); }
+    .ph-right { border-left: 1px solid var(--hair); }
+    .page-hero:not(.has-photo) .ph-left { display: flex; order: 0; }
+    .page-hero:not(.has-photo) .ph-right { order: 1; }
+    .page-hero:not(.has-photo) .crumbs { padding: 0; }
+    .page-hero:not(.has-photo) .ph-foot { padding: 0; }
+    .ph-right > h1 { padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 3rem); }
+    .has-photo .ph-right { align-items: stretch; }
+    .ph-photo { aspect-ratio: auto; height: 100%; min-height: 100%; }
+  }
+
+  /* Đường dẫn: "Trang chủ ■ Giải pháp" */
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; padding: 0; margin: 0; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); }
+  .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: currentColor; }
+  .crumbs a { color: var(--ink-soft); text-decoration: none; }
+  .crumbs a:hover { color: var(--ink); text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--ink); }
 </style>

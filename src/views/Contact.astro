@@ -1,121 +1,193 @@
 ---
+// Trang Liên hệ (thiết kế lại, cùng kiểu trang Giải pháp, Dự án, Tin tức):
+//   phần đầu: tiêu đề lớn | số điện thoại lớn + email, địa chỉ, giờ làm việc
+//   → biểu mẫu (trắng) | ảnh phòng họp Nam Kinh + ba bước sau khi gửi
+//   → văn phòng: địa chỉ, giờ, nút chỉ đường | bản đồ (gọn trong lề)
+//   → câu hỏi thường gặp. Lời mời viết cho cả cơ quan quản lý và doanh nghiệp.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
-import { getLang } from '../i18n';
+import Photo from '../components/Photo.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { pic } from '../data/photos';
+import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
+const L = (href: string) => localizePath(href, lang);
 const { company } = getData(lang);
 const t = {
   vi: {
-    title: 'Liên hệ',
-    desc: `Liên hệ ${company.brand} (${company.name}) để được tư vấn số hóa điểm đến và nền tảng kinh doanh du lịch.`,
-    hero: 'Kể cho chúng tôi về điểm đến của bạn',
-    lead: 'Điền form hoặc gọi trực tiếp, chúng tôi phản hồi trong 24 giờ.',
-    form: 'Gửi yêu cầu tư vấn',
-    phone: 'Điện thoại', office: 'Văn phòng', hours: 'Giờ làm việc',
+    title: 'Liên hệ', home: 'Trang chủ', crumbs: 'Đường dẫn',
+    desc: `Liên hệ ${company.brand} (${company.name}) để trao đổi về số hóa, dữ liệu và phát huy giá trị di sản, văn hóa và du lịch.`,
+    hero: 'Cùng bàn về dự án của bạn',
+    lead: 'Dù bạn là cơ quan quản lý, ban quản lý di tích hay doanh nghiệp du lịch, làng nghề, hãy cho chúng tôi biết điều bạn cần.',
+    talk: 'Gọi trực tiếp', office: 'Văn phòng', hours: 'Giờ làm việc',
+    formLabel: 'Gửi yêu cầu', formA: 'Điền vài dòng,', formB: 'chúng tôi sẽ gọi lại.',
+    next: 'Sau khi bạn gửi',
+    steps: [
+      ['Gọi lại', 'Chúng tôi gọi lại trong giờ làm việc để hiểu rõ nhu cầu.'],
+      ['Hẹn trao đổi', 'Hẹn một buổi trao đổi trực tiếp hoặc trực tuyến.'],
+      ['Đề xuất', 'Gửi phương án và phạm vi phù hợp với đơn vị của bạn.'],
+    ],
+    mapLabel: 'Văn phòng', mapA: 'Ghé thăm', mapB: 'Nam Kinh.',
     map: `Bản đồ đường đến văn phòng ${company.name}`,
-    faq: 'Câu hỏi thường gặp',
     directions: 'Chỉ đường', openMaps: 'Mở Google Maps để chỉ đường đến văn phòng',
+    faqLabel: 'Hỏi đáp', faqA: 'Câu hỏi thường gặp.', faqB: 'Trước buổi trao đổi đầu tiên.',
   },
   en: {
-    title: 'Contact',
-    desc: `Contact ${company.brand} (${company.name}) for advice on destination digitization and travel business software.`,
-    hero: 'Tell us about your destination',
-    lead: 'Fill in the form or call us; we reply within 24 hours.',
-    form: 'Request a consultation',
-    phone: 'Phone', office: 'Office', hours: 'Working hours',
+    title: 'Contact', home: 'Home', crumbs: 'Breadcrumb',
+    desc: `Contact ${company.brand} (${company.name}) about digitizing, managing and promoting heritage, culture and tourism.`,
+    hero: 'Let’s talk about your project',
+    lead: 'Whether you are a public authority, a heritage site board or a tourism or craft-village business, tell us what you need.',
+    talk: 'Call us', office: 'Office', hours: 'Working hours',
+    formLabel: 'Send a request', formA: 'Leave a few lines,', formB: 'we will call you back.',
+    next: 'After you send it',
+    steps: [
+      ['Call back', 'We call you back during working hours to understand your needs.'],
+      ['Meet', 'We set up a conversation, in person or online.'],
+      ['Proposal', 'We send an approach and scope that fit your organization.'],
+    ],
+    mapLabel: 'Office', mapA: 'Visit', mapB: 'Nam Kinh.',
     map: `Map to the ${company.name} office`,
-    faq: 'Frequently asked questions',
     directions: 'Get directions', openMaps: 'Open Google Maps for directions to our office',
+    faqLabel: 'Questions', faqA: 'Frequently asked questions.', faqB: 'Before our first conversation.',
   },
 }[lang];
-const info = [
-  { icon: 'phone', label: t.phone, value: company.phone, href: company.phoneHref },
-  { icon: 'mail', label: 'Email', value: company.email, href: `mailto:${company.email}` },
-  { icon: 'pin', label: t.office, value: company.address, href: company.mapDirections, external: true, iconLabel: t.openMaps },
-  { icon: 'clock', label: t.hours, value: company.hours },
-];
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <BaseLayout title={t.title} description={t.desc}>
-  <PageHero
-    title={t.hero}
-    lead={t.lead}
-    crumbs={[{ label: t.title }]}
-    photo="contact"
-  />
+  <!-- Phần đầu: tiêu đề lớn | cách liên hệ nhanh -->
+  <section class="ct-hero" data-hero>
+    <nav aria-label={t.crumbs} class="crumbs">
+      <ol><li><a href={L('/')}>{t.home}</a></li><li><span aria-current="page">{t.title}</span></li></ol>
+    </nav>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <h1>{t.hero}</h1>
+        <p class="lead">{t.lead}</p>
+      </div>
+      <div class="quick">
+        <p class="q-label">{t.talk}</p>
+        <a class="big-phone" href={company.phoneHref}>{company.phone}</a>
+        <dl class="q-list">
+          {company.email && <div><dt>Email</dt><dd><a href={`mailto:${company.email}`}>{company.email}</a></dd></div>}
+          <div><dt>{t.office}</dt><dd><a href={company.mapDirections} target="_blank" rel="noopener" aria-label={`${company.address} – ${t.openMaps}`}>{company.address}</a></dd></div>
+          <div><dt>{t.hours}</dt><dd>{company.hours}</dd></div>
+        </dl>
+        {company.showSocials && (
+          <div class="socials">
+            {company.socials.map((s) => <a href={s.href} target="_blank" rel="noopener"><Icon name={s.icon} size={18} /> {s.name}</a>)}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
 
-  <section class="section">
-    <div class="container contact">
-      <div class="form-card" data-reveal>
-        <h2>{t.form}</h2>
+  <!-- Biểu mẫu | ảnh + ba bước -->
+  <section class="section form-sec" id="gui-yeu-cau" aria-labelledby="h-form">
+    <div class="container form-grid">
+      <div class="form-col">
+        <SectionHead eyebrow={t.formLabel} id="h-form" a={t.formA} b={t.formB} class="sec-head" />
         <ContactForm />
       </div>
-      <aside class="info" data-reveal style="--d:120ms">
-        <ul>
-          {info.map((i) => (
-            <li>
-              {i.href ? (
-                <a class="i-icon" href={i.href} target={i.external ? '_blank' : undefined} rel={i.external ? 'noopener' : undefined} aria-label={i.iconLabel ?? `${i.label}: ${i.value}`}><Icon name={i.icon} size={22} /></a>
-              ) : (
-                <span class="i-icon"><Icon name={i.icon} size={22} /></span>
-              )}
-              <span><small>{i.label}</small>{i.href ? <a href={i.href} target={i.external ? '_blank' : undefined} rel={i.external ? 'noopener' : undefined}>{i.value}</a> : <strong>{i.value}</strong>}</span>
-            </li>
+      <aside class="side" aria-label={t.next}>
+        <div class="side-photo"><Photo {...pic('aboutRoom', lang)} sizes="(min-width: 1080px) 38vw, 100vw" /></div>
+        <p class="eyebrow side-label">{t.next}</p>
+        <ol class="steps">
+          {t.steps.map(([h, p], i) => (
+            <li data-reveal style={`--d:${i * 80}ms`}><span class="s-num">{pad(i + 1)}</span><div><h3>{h}</h3><p>{p}</p></div></li>
           ))}
-        </ul>
-        <div class="socials">
-          {company.socials.map((s) => <a href={s.href} target="_blank" rel="noopener"><Icon name={s.icon} size={18} /> {s.name}</a>)}
-        </div>
+        </ol>
       </aside>
     </div>
   </section>
 
-  <section class="map-section">
-    <div class="container">
-      <div class="map-frame">
-        <iframe src={company.mapEmbed} title={t.map} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        <a class="btn btn--primary map-btn" href={company.mapDirections} target="_blank" rel="noopener" aria-label={t.openMaps}>
-          <Icon name="pin" size={18} /> {t.directions}
+  <!-- Văn phòng: thông tin | bản đồ -->
+  <section class="section section--tint map-sec" aria-labelledby="h-map">
+    <div class="container map-grid">
+      <div class="map-info">
+        <SectionHead eyebrow={t.mapLabel} id="h-map" a={t.mapA} b={t.mapB} class="sec-head" />
+        <p class="addr"><Icon name="pin" size={18} /> {company.address}</p>
+        <p class="hrs"><Icon name="clock" size={18} /> {company.hours}</p>
+        <a class="sbtn sbtn--maroon" href={company.mapDirections} target="_blank" rel="noopener" aria-label={t.openMaps}>
+          <span class="sbtn-label">{t.directions}</span>
+          <span class="sbtn-ic" aria-hidden="true"><Icon name="arrow" size={18} /></span>
         </a>
+      </div>
+      <div class="map">
+        <iframe src={company.mapEmbed} title={t.map} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
     </div>
   </section>
 
-  <section class="section" id="hoi-dap">
-    <div class="container faq-wrap">
-      <h2 data-reveal>{t.faq}</h2>
+  <!-- Câu hỏi thường gặp -->
+  <section class="section" id="hoi-dap" aria-labelledby="h-faq">
+    <div class="container faq-grid">
+      <SectionHead eyebrow={t.faqLabel} id="h-faq" a={t.faqA} b={t.faqB} class="sec-head" />
       <div data-reveal><Faq /></div>
     </div>
   </section>
 </BaseLayout>
+
 <style>
-  .contact { display: grid; gap: 2rem; align-items: start; }
-  @media (min-width: 980px) { .contact { grid-template-columns: 1.35fr .65fr; gap: 3rem; } }
-  .form-card { padding: clamp(1.25rem, 3vw, 2.2rem); border-radius: var(--radius-l); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 40px 100px -50px rgba(74, 7, 13, .5); }
-  .form-card h2 { font-size: var(--fs-xl); margin-bottom: 1.25rem; }
-  .info ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.8rem; }
-  .info li { display: flex; gap: 1rem; }
-  .i-icon { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line); }
-  .info small { display: block; color: var(--ink-soft); font-size: .88rem; }
-  .info a, .info strong { font-weight: 600; text-decoration: none; font-size: .97rem; line-height: 1.45; }
-  .info a:hover { color: var(--accent); }
-  .socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
-  .socials a { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; border-radius: var(--radius-s); text-decoration: none; font-weight: 600; font-size: .9rem; min-height: 44px; box-shadow: inset 0 0 0 1px var(--line); transition: background-color .25s, box-shadow .25s; }
-  .socials a:hover { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line); }
-  a.i-icon { transition: background-color .25s, box-shadow .25s, transform .25s; }
-  a.i-icon:hover, a.i-icon:active { background: var(--maroon); color: var(--ivory); box-shadow: 0 10px 22px -12px rgba(74, 7, 13, .8); transform: translateY(-1px); }
-  .map-frame { position: relative; overflow: hidden; border-radius: var(--radius-l); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-  iframe { display: block; width: 100%; height: 420px; border: 0; }
-  /* Bản đồ hơi ngả ấm cho hợp tông ngà (chỉ trên máy tính: điện thoại hay vẽ lỗi khi lọc màu khung nhúng) */
-  @media (hover: hover) and (pointer: fine) { iframe { filter: sepia(.18) saturate(.85); } }
-  .map-btn { position: absolute; right: 1rem; bottom: 1.6rem; }
-  @media (max-width: 640px) {
-    iframe { height: 320px; }
-    .map-btn { position: static; display: flex; width: 100%; border-radius: 0; min-height: 54px; }
+  :global(.sec-head) { margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+
+  /* ===== Phần đầu ===== */
+  .ct-hero { display: grid; gap: clamp(2.5rem, 6vw, 5rem); padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem); background: var(--stone); }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); font-weight: 500; }
+  .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: var(--ink); }
+  .crumbs a { color: var(--ink-soft); text-decoration: none; }
+  .crumbs a:hover { color: var(--maroon); }
+  .hero-main { display: grid; gap: 2.5rem; }
+  .hero-copy { display: grid; gap: 1.5rem; align-content: end; }
+  .ct-hero h1 { max-width: 12ch; font-size: clamp(2.8rem, 1.5rem + 4.6vw, 6.5rem); font-weight: 300; line-height: .98; letter-spacing: -0.05em; text-wrap: balance; }
+  .lead { max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); }
+  .quick { align-self: end; padding-top: 1rem; border-top: 1px solid var(--ink); }
+  .q-label { font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
+  .big-phone { display: inline-block; margin-top: .4rem; font-family: var(--font-display); font-size: clamp(2.4rem, 1.5rem + 2.8vw, 4.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; color: var(--ink); text-decoration: none; transition: color .25s; }
+  .big-phone:hover { color: var(--maroon); }
+  .q-list { display: grid; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; }
+  .q-list div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--hair); }
+  .q-list dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-mute); padding-top: .2rem; }
+  .q-list dd { margin: 0; font-weight: 500; line-height: 1.45; }
+  .q-list a { color: var(--ink); text-decoration: none; }
+  .q-list a:hover { color: var(--maroon); text-decoration: underline; text-underline-offset: 4px; }
+  .socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+  .socials a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .9rem; background: #fff; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; }
+  @media (min-width: 1080px) {
+    .hero-main { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(3rem, 6vw, 7rem); }
   }
-  .faq-wrap { max-width: 52rem; }
-  .faq-wrap h2 { margin-bottom: 1.2rem; }
+
+  /* ===== Biểu mẫu | ảnh + ba bước ===== */
+  .form-grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  .side { display: grid; align-content: start; gap: 1.25rem; }
+  .side-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--stone); }
+  .side-photo :global(.photo) { position: absolute; inset: 0; }
+  .side-label { margin: .75rem 0 0; }
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .steps li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--hair); }
+  .s-num { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.1; color: var(--maroon); }
+  .steps h3 { font-size: var(--fs-lg, 1.15rem); font-weight: 500; line-height: 1.3; }
+  .steps p { margin-top: .25rem; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  @media (min-width: 1080px) {
+    .form-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(3rem, 6vw, 7rem); }
+    .side { position: sticky; top: 96px; }
+  }
+
+  /* ===== Văn phòng: thông tin | bản đồ ===== */
+  .map-grid { display: grid; gap: clamp(2rem, 4vw, 3rem); }
+  .map-info { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .map-info :global(.sec-head) { margin-bottom: .5rem; }
+  .addr, .hrs { display: flex; align-items: flex-start; gap: .6rem; font-size: var(--fs-lead); line-height: 1.45; }
+  .hrs { font-size: var(--fs-base); color: var(--ink-soft); }
+  .addr :global(svg), .hrs :global(svg) { flex: none; margin-top: .25rem; color: var(--maroon); }
+  .map-info .sbtn { margin-top: .75rem; }
+  .map { position: relative; min-height: clamp(320px, 48svh, 460px); background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.35); }
+  @media (min-width: 1080px) { .map-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
+
+  /* ===== Hỏi đáp ===== */
+  .faq-grid { display: grid; gap: 1rem; }
+  @media (min-width: 1080px) { .faq-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 7rem); align-items: start; } }
 </style>

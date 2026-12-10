@@ -1,330 +1,530 @@
 ---
-// Trang chủ (gọn, nhiều hình, ít chữ), theo khung trong tài liệu định hướng 2027:
-//   Ảnh di tích thật toàn màn hình + thông điệp "Đánh thức giá trị di sản bằng công nghệ"
-//   Giới thiệu ngắn: câu định vị, con số, hình cổng đình số hóa
-//   Giải pháp: hệ thẻ bảy nhóm giải pháp, mỗi thẻ ghi tình trạng triển khai
-//   Chuỗi giá trị: dải chữ "digital" trên ảnh + năm bước số hóa → dữ liệu → AI → sáng tạo → phát huy
-//   Dự án nổi bật: hai cổng di sản số cấp xã
-// Chi tiết nằm ở trang con: Khách hàng, phân biệt 360°/3D/bản sao số → Giải pháp;
-// Khác biệt → Giới thiệu; Mô hình mẫu → Dự án; Hỏi đáp → Liên hệ.
+// Trang chủ. Thứ tự các phần theo yêu cầu (12/2026); bố cục từng phần giữ như trước, chỉ đổi chỗ và nhãn.
+// Trên máy tính mỗi phần cao đúng một khung hình (trừ thanh menu), chữ ngắn gọn. Không dùng dải sọc trang trí.
+//   1. Màn hình đầu (Hero.astro): đồ họa kỹ thuật số nền sáng + hàng ô kính mờ
+//   3. Con số (nền trắng): tiêu đề + liên kết, hàng bốn con số | bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ)
+//   3. Con số (nền trắng, chỉ số liệu): bốn con số 2×2 | hình vẽ cổng tam quan nửa nét vẽ nửa số hóa
+//   4. Giải pháp (xám đá): dải 7 thẻ, hình đẳng cự; rê chuột đổi sang ảnh di tích
+//   5. Dự án tiêu biểu / khách hàng đối tác (khối đen): dự án tràn khung, chuyển dự án bằng thanh chọn
+//   6. Chuỗi giá trị: dải chữ "digital" trên ảnh chạm gỗ, năm tầng | năm bước (rê chuột tô tầng tương ứng)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import Stats from '../components/Stats.astro';
-import GateArt from '../components/GateArt.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
-import StatusTag from '../components/StatusTag.astro';
+import IsoArt from '../components/IsoArt.astro';
+import EcoHub from '../components/EcoHub.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import SectionHead from '../components/SectionHead.astro';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, valueChain, caseStudies } = getData(lang);
+const { services, valueChain, caseStudies, stats, statusLabels } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!;
-// Ảnh dự án nổi bật: ảnh chính của Bình Minh, ảnh phụ của Đại Xuyên (ảnh chính đã dùng ở đầu trang)
-const featured = caseStudies.map((c, i) => (i === 0 ? { ...c, pic: c.image, picAlt: c.imageAlt } : { ...c, pic: c.image2, picAlt: c.image2Alt }));
+const pad = (n: number) => String(n).padStart(2, '0');
+// Ảnh di tích hiện khi rê chuột lên thẻ giải pháp (thay hai ảnh chụp giao diện bằng ảnh di tích)
+const cardPhoto: Record<string, string> = {
+  'co-so-du-lieu': '/images/du-an/dai-xuyen-dinh-co-che-quet.webp',
+  'trai-nghiem-360-3d': '/images/du-an/binh-minh-dinh-noi.webp',
+};
+const ecoHref = ['/giai-phap/co-so-du-lieu', '/giai-phap/so-hoa-di-san', '/giai-phap/noi-dung-van-hoa', '/giai-phap/du-lich-di-san', '/giai-phap/trai-nghiem-360-3d'];
 const t = {
   vi: {
-    about: {
-      label: 'Về chúng tôi',
-      title: 'Công nghệ để giữ gìn và phát huy giá trị di sản Việt.',
-      text: 'Nam Kinh Digital số hóa hồ sơ di tích, xây dựng cơ sở dữ liệu di sản, tạo trải nghiệm 360°, 3D và trí tuệ nhân tạo trên dữ liệu đã được duyệt, rồi kết nối với nội dung, sản phẩm văn hóa và du lịch địa phương.',
-      more: 'Về chúng tôi',
+    eco: {
+      label: 'Hệ sinh thái giải pháp', a: 'Một nền tảng dữ liệu,', b: 'cho cả di sản và doanh nghiệp.', art: 'Nền tảng dữ liệu nằm giữa năm nhóm sử dụng',
+      core: 'Nền tảng dữ liệu',
+      items: [
+        { role: 'Quản lý', name: 'Cơ quan nhà nước, xã phường', does: 'Duyệt và cập nhật hồ sơ' },
+        { role: 'Gìn giữ', name: 'Ban quản lý di tích, bảo tàng', does: 'Lưu tư liệu, hiện vật' },
+        { role: 'Sáng tạo', name: 'Làng nghề, hợp tác xã, thương hiệu địa phương', does: 'Kể chuyện, làm sản phẩm' },
+        { role: 'Kinh doanh', name: 'Doanh nghiệp, khu du lịch', does: 'Giới thiệu sản phẩm, tour 360°' },
+        { role: 'Trải nghiệm', name: 'Khách hàng, du khách, cộng đồng', does: 'Khám phá, tra cứu' },
+      ],
     },
-    svc: { label: 'Giải pháp', title: 'Bảy nhóm giải pháp cho di sản', more: 'Tất cả giải pháp', all: 'Xem bảy nhóm giải pháp', allText: 'Cách vận hành, chức năng, phạm vi và tình trạng triển khai của từng nhóm.' },
-    model: {
-      label: 'Chuỗi giá trị', title: 'Từ số hóa đến phát huy giá trị', more: 'Chuỗi giá trị', list: 'Chọn bước trong chuỗi giá trị', products: 'Giải pháp liên quan',
-      layers: 'Năm bước xếp chồng, bước sau dựa trên bước trước',
-      short: ['Số hóa', 'Dữ liệu', 'Trải nghiệm & AI', 'Sáng tạo', 'Phát huy'],
-    },
-    proj: { label: 'Dự án', title: 'Dự án nổi bật', more: 'Tất cả dự án', detail: 'Xem dự án', visit: 'Website dự án', newTab: '(mở tab mới)' },
+    num: { label: 'Công nghệ và con người', a: 'Di sản và thương hiệu Việt', b: 'lên môi trường số.', link: 'Về chúng tôi' },
+    svc: { label: 'Giải pháp', a: 'Bảy nhóm', b: 'giải pháp', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
+    model: { label: 'Chuỗi giá trị', a: 'Số hóa một lần,', b: 'phát huy nhiều lần.', more: 'Cách chúng tôi làm', layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước' },
+    proj: { label: 'Dự án', a: 'Dự án tiêu biểu', b: 'đã triển khai.', more: 'Tất cả dự án', detail: 'Xem dự án', visit: 'Website dự án', prev: 'Dự án trước', next: 'Dự án sau' },
   },
   en: {
-    about: {
-      label: 'About us',
-      title: 'Technology to preserve and promote Vietnam’s heritage.',
-      text: 'Nam Kinh Digital digitizes heritage records, builds heritage databases and creates 360°, 3D and AI experiences on approved data, then links them to local cultural content, products and tourism.',
-      more: 'About us',
+    eco: {
+      label: 'Solution ecosystem', a: 'One data platform', b: 'for heritage and businesses alike.', art: 'A data platform used by five groups',
+      core: 'Data platform',
+      items: [
+        { role: 'Manage', name: 'Public authorities, communes and wards', does: 'Approve and update records' },
+        { role: 'Preserve', name: 'Site boards and museums', does: 'Keep archives and artefacts' },
+        { role: 'Create', name: 'Craft villages, cooperatives, local brands', does: 'Tell stories, make products' },
+        { role: 'Business', name: 'Businesses and tourist sites', does: 'Product showcases, 360° tours' },
+        { role: 'Experience', name: 'Customers, visitors, communities', does: 'Explore and look up' },
+      ],
     },
-    svc: { label: 'Solutions', title: 'Seven solution groups for heritage', more: 'All solutions', all: 'See all seven solutions', allText: 'How each group works, its capabilities, scope and deployment status.' },
-    model: {
-      label: 'Value chain', title: 'From digitization to lasting value', more: 'Value chain', list: 'Choose a step in the value chain', products: 'Related solutions',
-      layers: 'Five stacked steps, each built on the one before',
-      short: ['Digitize', 'Data', 'Experience & AI', 'Create', 'Promote'],
-    },
-    proj: { label: 'Projects', title: 'Featured projects', more: 'All projects', detail: 'View project', visit: 'Project website', newTab: '(opens in a new tab)' },
+    num: { label: 'Technology and people', a: 'Vietnamese heritage and brands', b: 'going digital.', link: 'About us' },
+    svc: { label: 'Solutions', a: 'Seven', b: 'solution groups', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
+    model: { label: 'Value chain', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before' },
+    proj: { label: 'Projects', a: 'Featured projects', b: 'already in use.', more: 'All projects', detail: 'View project', visit: 'Project website', prev: 'Previous project', next: 'Next project' },
   },
 }[lang];
 ---
-<BaseLayout heroOver>
+<BaseLayout>
   <Hero />
 
-  <!-- VỀ CHÚNG TÔI: giới thiệu ngắn + con số + hình cổng đình -->
-  <section class="section about-sec" id="ve-chung-toi" aria-labelledby="h-about">
-    <div class="container about-grid">
-      <div class="about-copy">
-        <p class="eyebrow">{t.about.label}</p>
-        <h2 id="h-about">{t.about.title}</h2>
-        <p class="about-text">{t.about.text}</p>
-        <a class="link" href={L('/gioi-thieu')}>{t.about.more} <Icon name="arrow" size={18} /></a>
-        <div class="about-stats"><Stats /></div>
-      </div>
-      <div class="about-art"><GateArt /></div>
-    </div>
-  </section>
 
-  <!-- GIẢI PHÁP: hệ thẻ bảy nhóm -->
-  <section class="section svc-sec" id="giai-phap" aria-labelledby="h-svc">
-    <div class="container">
-      <div class="head-row">
-        <div>
-          <p class="eyebrow">{t.svc.label}</p>
-          <h2 id="h-svc">{t.svc.title}</h2>
-        </div>
-        <a class="link" href={L('/giai-phap')}>{t.svc.more} <Icon name="arrow" size={18} /></a>
-      </div>
-      <ol class="svc-grid">
-        {services.map((s, i) => (
-          <li>
-            <a class="svc-card" href={L(`/giai-phap/${s.slug}`)}>
-              <span class="svc-top">
-                <span class="svc-icon"><Icon name={s.icon} size={22} /></span>
-                <span class="svc-num">{String(i + 1).padStart(2, '0')}</span>
-              </span>
-              <strong>{s.title}</strong>
-              <span class="svc-short">{s.short}</span>
-              <StatusTag status={s.status} class="svc-st" />
-            </a>
-          </li>
-        ))}
+  <!-- 2. HỆ SINH THÁI GIẢI PHÁP: tiêu đề | mô hình lõi dữ liệu có chú thích, hàng 5 ô -->
+  <section class="eco-sec fit" id="he-sinh-thai" aria-labelledby="h-eco" data-inview>
+    <div class="eco-photo" aria-hidden="true"><img src="/images/eco-tech-light.svg" alt="" /></div>
+    <div class="eco-head">
+      <SectionHead eyebrow={t.eco.label} id="h-eco" a={t.eco.a} b={t.eco.b} stack />
+    </div>
+    <div class="eco-art"><EcoHub label={t.eco.art} items={t.eco.items} core={t.eco.core} /></div>
+    <!-- Năm nhóm nối thành một chuỗi: đường ray chung, mỗi nhóm một nút vuông, mũi tên giữa các nhóm -->
+    <ol class="eco-flow">
+      {t.eco.items.map((e, i) => (
         <li>
-          <a class="svc-card svc-card--all" href={L('/giai-phap')}>
-            <span class="svc-top"><span class="svc-icon"><Icon name="arrow" size={22} /></span></span>
-            <strong>{t.svc.all}</strong>
-            <span class="svc-short">{t.svc.allText}</span>
+          <a href={L(ecoHref[i])}>
+            <span class="ef-node" aria-hidden="true"></span>
+            <span class="ef-meta"><span class="ef-num">{pad(i + 1)}</span><span class="ef-role">{e.role}</span></span>
+            <strong>{e.name}</strong>
+            <span class="ef-go" aria-hidden="true"><Icon name="arrow" size={16} /></span>
           </a>
         </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 3. CON SỐ (nền trắng): cột trái tiêu đề + liên kết ở trên, hàng bốn con số ở dưới | cột phải bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ) -->
+  <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
+    <div class="num-photo" aria-hidden="true"><Photo src="/images/du-an/dai-xuyen-san-dinh-co-che.webp" alt="" sizes="100vw" pos="70% 60%" /></div>
+    <div class="num-copy">
+      <div class="num-head">
+        <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} href={L('/gioi-thieu')} label={t.num.link} stack />
+      </div>
+      <dl class="num-grid">
+        {stats.map((x) => (
+          <div class="num-cell">
+            <dt>{x.label}</dt>
+            <dd class="num-big"><span data-count={x.value}>{x.value}</span>{x.suffix}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="num-art" aria-hidden="true"></div>
+  </section>
+
+  <!-- 4. GIẢI PHÁP: dải ảnh tràn khung, mỗi giải pháp một ô ảnh; một đường kẻ ngang chạy qua giữa cả dải,
+       trên đường là nút tròn kính mờ chứa biểu tượng; dưới cùng nhãn tình trạng + tên (rê chuột hiện mô tả ngắn) -->
+  <section class="svc-sec fit" id="giai-phap" aria-labelledby="h-svc" data-inview>
+    <div class="container svc-in">
+      <SectionHead class="head-row" eyebrow={t.svc.label} id="h-svc" a={t.svc.a} b={t.svc.b} href={L('/giai-phap')} label={t.svc.more} />
+    </div>
+    <div class="svc-car" data-carousel>
+      <ol class="car-track svc-track" data-car-track>
+        {services.map((s) => {
+          const ph = cardPhoto[s.slug] ? { src: cardPhoto[s.slug], pos: undefined } : pic(s.slug, lang);
+          return (
+            <li>
+              <a class="sp" href={L(`/giai-phap/${s.slug}`)}>
+                <Photo src={ph.src} alt="" pos={ph.pos} sizes="(min-width: 1080px) 20vw, 80vw" />
+                <span class="sp-ic" aria-hidden="true"><Icon name={s.icon} size={26} /></span>
+                <span class="sp-txt">
+                  <span class="sp-tag">{statusLabels[s.status]}</span>
+                  <strong class="sp-title">{s.name}</strong>
+                  <span class="sp-more"><span class="sp-desc">{s.short}</span></span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ol>
+      <div class="container car-ctl">
+        <span class="car-prog"><i data-car-prog></i></span>
+        <div class="car-arrows">
+          <button type="button" data-car-prev aria-label={t.svc.prev}><Icon name="left" /></button>
+          <button type="button" data-car-next aria-label={t.svc.next}><Icon name="right" /></button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- CHUỖI GIÁ TRỊ: dải chữ lớn trên ảnh + năm bước -->
-  <section class="model-sec" id="chuoi-gia-tri" aria-labelledby="h-model">
+
+  <!-- 5. DỰ ÁN: nền trắng, tiêu đề lớn | băng chuyền ảnh dự án: ảnh giữa lớn, hai bên hé ảnh dự án kề, nút tròn trái phải, lướt vòng -->
+  <section class="proj-sec fit" id="du-an-noi-bat" aria-labelledby="h-proj" data-inview>
+    <SectionHead class="proj-head" eyebrow={t.proj.label} id="h-proj" href={L('/du-an')} label={t.proj.more} />
+    <div class="pc" data-pcar aria-roledescription="carousel" aria-label={t.proj.label}>
+      <div class="pc-view">
+        <ul class="pc-track" data-pcar-track>
+          {caseStudies.map((c, i) => (
+            <li class="pc-slide" data-pcar-slide aria-roledescription="slide" aria-label={`${i + 1} / ${caseStudies.length}`}>
+              <Photo src={c.image} alt={c.imageAlt} sizes="90vw" />
+              <div class="pc-info">
+                <p class="pc-meta"><span class:list={['pc-status', { 'is-live': c.live }]}>{c.status}</span><span><Icon name="pin" size={15} /> {c.location}</span></p>
+                <h3>{c.name}</h3>
+                <p class="pc-links">
+                  <a href={L(`/du-an#${c.slug}`)}>{t.proj.detail} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
+                  <a href={c.url} target="_blank" rel="noopener">{t.proj.visit} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name} {lang === 'vi' ? '(mở tab mới)' : '(opens in a new tab)'}</span></a>
+                </p>
+              </div>
+              <BrowserFrame src={c.screens[0].src} alt={c.screens[0].alt} url="" class="pc-frame" />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button type="button" class="pc-btn pc-prev" data-pcar-prev aria-label={t.proj.prev}><Icon name="arrow" size={20} /></button>
+      <button type="button" class="pc-btn pc-next" data-pcar-next aria-label={t.proj.next}><Icon name="arrow" size={20} /></button>
+    </div>
+  </section>
+
+  <!-- 6. CHUỖI GIÁ TRỊ (DIGITAL): dải chữ "digital" trên ảnh chạm gỗ, năm tầng | năm bước – phần cuối trang -->
+  <section class="model-sec fit" id="chuoi-gia-tri" aria-labelledby="h-model" data-inview>
     <div class="word-band" aria-hidden="true">
       <Photo {...pic('wordBand', lang)} sizes="100vw" />
       <span class="word">digital</span>
     </div>
-    <div class="model-body">
-      <div class="container">
-        <div class="head-row">
-          <div>
-            <p class="eyebrow">{t.model.label}</p>
-            <h2 id="h-model">{t.model.title}</h2>
-          </div>
-          <a class="link" href={L('/giai-phap#van-hanh')}>{t.model.more} <Icon name="arrow" size={18} /></a>
-        </div>
-        <div class="model-tabs" data-tabs style="--active:0">
-          <div class="model-tablist" role="tablist" aria-label={t.model.list} aria-orientation="vertical">
-            {valueChain.map((step, i) => (
-              <button type="button" role="tab" id={`mt-${i}`} aria-controls={`mp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="tab-num">{String(i + 1).padStart(2, '0')}</span>{step.title}</button>
-            ))}
-          </div>
-          {valueChain.map((step, i) => (
-            <div class="model-panel" role="tabpanel" id={`mp-${i}`} aria-labelledby={`mt-${i}`} hidden={i !== 0}>
-              <span class="model-icon"><Icon name={step.icon} size={24} /></span>
-              <h3>{step.title}</h3>
-              <p class="model-text">{step.text}</p>
-              <p class="model-label">{t.model.products}</p>
-              <ul class="model-products">
-                {step.solutions.map((slug) => {
-                  const s = svcName(slug);
-                  return <li><a href={L(`/giai-phap/${slug}`)}><Icon name={s.icon} size={16} /> {s.name}</a></li>;
-                })}
-              </ul>
-            </div>
-          ))}
-          <div class="layers" role="img" aria-label={t.model.layers}>
-            {valueChain.map((_, i) => valueChain.length - 1 - i).map((i) => (
-              <span class="layer" style={`--i:${i}`}><span>{t.model.short[i]}</span></span>
-            ))}
-          </div>
-        </div>
+    <div class="container chain" data-steps>
+      <div class="chain-side">
+        <SectionHead class="chain-head" eyebrow={t.model.label} id="h-model" a={t.model.a} b={t.model.b} href={L('/giai-phap#van-hanh')} label={t.model.more} stack />
+        <div class="chain-art"><IsoArt name="chain" label={t.model.layers} /></div>
       </div>
-    </div>
-  </section>
-
-  <!-- DỰ ÁN NỔI BẬT: hai cổng di sản số cấp xã -->
-  <section class="section proj-sec" id="du-an-noi-bat" aria-labelledby="h-proj">
-    <div class="container">
-      <div class="head-row">
-        <div>
-          <p class="eyebrow">{t.proj.label}</p>
-          <h2 id="h-proj">{t.proj.title}</h2>
-        </div>
-        <a class="link" href={L('/du-an')}>{t.proj.more} <Icon name="arrow" size={18} /></a>
-      </div>
-      <div class="proj-grid">
-        {featured.map((c) => (
-          <article class="proj" aria-labelledby={`fp-${c.slug}`}>
-            <a class="proj-img" href={L(`/du-an#${c.slug}`)} tabindex="-1" aria-hidden="true">
-              <Photo src={c.pic} alt="" sizes="(min-width: 900px) 45vw, 100vw" />
-            </a>
-            <div class="proj-meta">
-              <span class:list={['proj-status', { 'is-live': c.live }]}>{c.status}</span>
-              <span class="proj-loc"><Icon name="pin" size={15} /> {c.location}</span>
-            </div>
-            <h3 id={`fp-${c.slug}`}><a href={L(`/du-an#${c.slug}`)}>{c.name}</a></h3>
-            <p class="proj-sum">{c.summary}</p>
-            <dl class="proj-stats">
-              {c.stats.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
-            </dl>
-            <div class="proj-links">
-              <a class="link" href={L(`/du-an#${c.slug}`)}>{t.proj.detail} <Icon name="arrow" size={16} /><span class="sr-only">: {c.name}</span></a>
-              <a class="link" href={c.url} target="_blank" rel="noopener">{t.proj.visit} <span class="sr-only">{c.name} {t.proj.newTab}</span><Icon name="arrow" size={16} /></a>
-            </div>
-          </article>
+      <ol class="chain-steps">
+        {valueChain.map((step, i) => (
+          <li class:list={['step', { 'is-now': i === 0 }]} data-step={i}>
+            <span class="step-num">{pad(i + 1)}</span>
+            <h3>{step.title}</h3>
+            <ul class="step-links">
+              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug).name}</a></li>)}
+            </ul>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  /* Khoảng cách giữa các phần lớn + đường kẻ mảnh ngăn cách (theo bề rộng nội dung) */
-  .about-sec, .svc-sec, .model-sec, .proj-sec { margin-top: clamp(3rem, 8vw, 5rem); }
-  .svc-sec::before, .proj-sec::before { content: ''; position: absolute; top: 0; left: max(var(--gutter), (100% - var(--container)) / 2); right: max(var(--gutter), (100% - var(--container)) / 2); height: 1px; background: var(--line); }
-  @media (min-width: 960px) { .svc-sec, .model-sec, .proj-sec { margin-top: clamp(3.5rem, 11vh, 7rem); } }
-
-  /* Tiêu đề các phần: chữ mảnh, lớn, thoáng */
-  h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.1rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; }
-  .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 3rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
-  .head-row h2 { max-width: 22ch; }
-  .head-row > .link { margin-bottom: .4rem; }
-
-  /* ===== Về chúng tôi ===== */
-  .about-sec { padding-block: clamp(3rem, 7vw, 6rem); }
-  .about-grid { display: grid; gap: 2.5rem; }
-  .about-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
-  .about-copy .eyebrow { margin: 0; }
-  .about-copy h2 { max-width: 20ch; }
-  .about-text { max-width: 34rem; color: var(--ink-soft); font-size: 1.02rem; }
-  .about-stats { align-self: stretch; margin-top: auto; padding-top: clamp(2rem, 5vw, 4rem); }
-  .about-art { display: grid; place-items: center; }
-  @media (max-width: 959px) { .about-art { max-width: 640px; width: 100%; margin-inline: auto; } }
-  @media (min-width: 960px) {
-    .about-sec { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); }
-    .about-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(3rem, 6vw, 6rem); }
-    .about-art { margin-right: calc(var(--gutter) - (100vw - var(--sbw, 0px) - min(100vw - var(--sbw, 0px) - 2 * var(--gutter), var(--container))) / 2); }
+  /* Máy tính: mỗi phần cao đúng một khung hình (trừ thanh menu), không cao hơn.
+     Mọi phần dùng chung một khoảng đệm trên dưới --sec-pad; hình, thẻ và ảnh co giãn theo chỗ còn lại. */
+  @media (min-width: 1080px) and (min-height: 600px) {
+    /* chiều cao khả dụng = khung hình − thanh menu − 1px viền dưới thanh menu */
+    .fit { --sec-pad: clamp(2rem, 7svh, 4.5rem); height: calc(100svh - var(--header-h) - 1px); min-height: 560px; }
+    /* Cuộn trang: khi dừng gần một phần, trang tự khớp để phần đó vừa đúng khung hình (proximity: không ép, vẫn cuộn tự do tới chân trang) */
+    :global(html:has(main .hs)) { scroll-snap-type: y proximity; scroll-padding-top: calc(var(--header-h) + 1px); }
+    :global(.hs), .fit { scroll-snap-align: start; }
+    .eco-sec.fit { padding-block: 0 clamp(.5rem, 2svh, 1.5rem); }
+    .num-sec.fit { padding-block: var(--sec-pad); }
+    .svc-sec.fit .svc-in { padding-block: var(--sec-pad) 0; }
+    .proj-sec.fit { padding-block: var(--sec-pad); }
+    .proj-sec.fit .pc { min-height: 0; }
+    /* Phần cuối trang: cao tối thiểu một khung hình nhưng được cao thêm, để nền xám còn 28px dưới hàng 05 thay vì sát mép */
+    .model-sec.fit { height: auto; min-height: max(640px, calc(100svh - var(--header-h) - 1px)); }
+    .model-sec.fit .chain { padding-block: calc(var(--sec-pad) * .75) calc(var(--sec-pad) * .75 + 1.75rem); }
   }
 
-  /* ===== Giải pháp: hệ thẻ ===== */
-  .svc-sec { padding-top: clamp(3rem, 6vw, 4.5rem); padding-bottom: clamp(3.5rem, 7vw, 6rem); }
-  .svc-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-  @media (min-width: 640px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .svc-grid { grid-template-columns: repeat(4, 1fr); } }
-  .svc-grid > li { display: flex; background: var(--paper, #fff); }
-  .svc-card { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; width: 100%; padding: 1.4rem 1.3rem 1.3rem; color: inherit; text-decoration: none; transition: background-color .3s; }
-  .svc-card:hover { background: var(--ivory); }
-  .svc-top { display: flex; justify-content: space-between; align-items: center; align-self: stretch; margin-bottom: .3rem; }
-  .svc-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); color: var(--maroon); transition: background-color .3s, color .3s, box-shadow .3s; }
-  .svc-card:hover .svc-icon { background: var(--maroon); color: #fff; box-shadow: none; }
-  .svc-num { font-family: var(--font-mono); font-size: .8rem; font-weight: 500; color: var(--ink-soft); }
-  .svc-card strong { font-family: var(--font-display); font-size: 1.12rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
-  .svc-short { font-size: .9rem; line-height: 1.5; color: var(--ink-soft); }
-  .svc-card :global(.svc-st) { margin-top: auto; }
-  .svc-card--all { justify-content: flex-start; background: var(--lacquer); color: #fff; }
-  .svc-card--all:hover { background: var(--maroon); }
-  .svc-card--all .svc-icon { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-  .svc-card--all .svc-short { color: rgba(255, 255, 255, .78); }
-  .svc-card--all:hover .svc-icon { background: #fff; color: var(--maroon); }
+  /* Đầu các phần: components/SectionHead.astro (nhãn + tiêu đề hai tông + nút), ở đây chỉ chỉnh khoảng cách */
+  .svc-in :global(.head-row) { margin-bottom: clamp(1.25rem, 3svh, 2.25rem); }
 
-  /* ===== Chuỗi giá trị ===== */
-  .word-band { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: clamp(260px, 38vw, 540px); overflow: hidden; background: var(--lacquer); }
-  .word-band :global(.photo) { position: absolute; inset: 0; z-index: -2; }
-  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 9, 12, .1), rgba(8, 9, 12, .45)); }
-  .word { display: block; width: 100%; margin-bottom: 0; padding-bottom: .06em; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: clamp(5.5rem, 24vw, 24rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.06em; color: rgba(255, 255, 255, .92); white-space: nowrap; }
-  .model-body { padding-block: clamp(4rem, 8vw, 7rem); background: var(--ivory); }
-  .model-tabs { display: grid; gap: 1.75rem; }
-  .model-panel[hidden] { display: none; }
-  .model-tablist { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; }
-  .model-tablist::-webkit-scrollbar { display: none; }
-  .model-tablist button { flex: none; display: inline-flex; align-items: baseline; gap: .6rem; padding: .7rem 1rem; border: 1px solid var(--line); background: #fff; font-family: var(--font-mono); font-size: .74rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; text-align: left; color: var(--ink-soft); cursor: pointer; transition: color .25s, border-color .25s, background-color .25s; }
-  .tab-num { opacity: .6; }
-  .model-tablist button:hover { color: var(--ink); }
-  .model-tablist [aria-selected='true'] { color: #fff; background: var(--maroon); border-color: var(--maroon); }
-  .model-panel { display: grid; align-content: start; justify-items: start; gap: .8rem; }
-  .model-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: #fff; color: var(--maroon); box-shadow: inset 0 0 0 1px var(--line); }
-  .model-panel h3 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.03em; }
-  .model-text { max-width: 30rem; font-size: 1.05rem; color: var(--ink-soft); }
-  .model-label { margin-top: .9rem; font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-  .model-products { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-  .model-products a { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .8rem; background: #fff; border: 1px solid var(--line); font-size: .9rem; color: var(--ink); text-decoration: none; transition: border-color .25s, color .25s; }
-  .model-products a :global(svg) { color: var(--maroon); }
-  .model-products a:hover { border-color: var(--maroon); color: var(--maroon); }
-  /* Năm bước xếp chồng: bước đang chọn đỏ đậm, các bước bên dưới đỏ nhạt (mỗi bước dựa trên bước trước) */
-  .layers { display: none; }
+  /* ===== 2. Hệ sinh thái ===== */
+  /* Màu: nền xám đá (tách với phần đầu trắng) · chữ đen/xám · đỏ đô chỉ để nhấn (nhãn, lõi dữ liệu, nút chuỗi) */
+  /* Nền xám nhạt hơn --stone (#ecedef) một chút, chỉ riêng phần này */
+  /* Hệ sinh thái và Con số dùng chung một dải nền: xám rất nhạt ở đầu Hệ sinh thái, đậm dần xuống hết phần Con số.
+     --eco-bg là màu ở cuối phần (chỗ có hàng năm ô), dùng cho nền ô vuông trên đường ray */
+  .eco-sec { --eco-bg: #f6f7f8; position: relative; isolation: isolate; display: grid; background: linear-gradient(180deg, #fdfdfd 0%, var(--eco-bg) 100%); }
+  /* Nền đồ họa công nghệ tông SÁNG (public/images/eco-tech-light.svg, sinh bằng tools/make-eco-tech-light.py):
+     nền trắng ngà, lục giác + tia sáng đỏ đô nhạt, tâm sáng sau sơ đồ; nửa trái gần như trắng để tiêu đề dễ đọc */
+  .eco-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .eco-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+  .eco-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253, 253, 253, 0) 70%, var(--eco-bg) 92%); }
+  @media (max-width: 1079px) { .eco-photo img { object-position: 70% 30%; opacity: .7; } }
+  .eco-head { padding: clamp(2.5rem, 6svh, 4.5rem) var(--gutter) 1rem; }
+  .eco-head :global(.tt) { max-width: 19ch; }
+  .eco-art { display: grid; place-items: center; min-height: 0; padding: 1rem var(--gutter) 2rem; }
+  /* Mô hình có chú thích: chừa chỗ hai bên cho chữ */
+  /* Sơ đồ lõi dữ liệu (components/EcoHub.astro): chừa chỗ hai bên cho chú thích */
+  /* Màn hẹp: sơ đồ rộng hết khung, bỏ chú thích quanh vòng (năm nhóm đã liệt kê có số 01–05 ngay bên dưới), số trên nút to hơn */
+  .eco-art :global(.ehub) { width: min(100%, 420px); }
+  .eco-art :global(.eh-label) { display: none; }
+  .eco-art :global(.eh-num) { font-size: 22px; }
+  .eco-art :global(.eh-core-label) { width: 20%; font-size: var(--fs-xs); line-height: 1.2; }
+  @media (min-width: 1080px) {
+    .eco-sec { grid-template-columns: 5fr 7fr; grid-template-rows: minmax(0, 1fr) auto; }
+    /* Tiêu đề nằm cao hơn giữa cột một chút (đệm dưới lớn hơn đệm trên) */
+    .eco-head { display: flex; flex-direction: column; justify-content: center; padding-top: clamp(1.5rem, 4svh, 3rem); padding-bottom: clamp(8rem, 30svh, 17rem); }
+    /* Khung hình là "container" để mô hình co theo cả chiều rộng lẫn chiều cao còn lại */
+    .eco-art { container-type: size; margin: clamp(1rem, 3.5svh, 2.75rem) var(--gutter) clamp(1rem, 3svh, 2.25rem) 0; padding: 0; }
+    .eco-art :global(.ehub) { width: min(100cqw - 12rem, (100cqh - 2rem) * var(--ar)); }
+    .eco-art :global(.eh-label) { display: grid; max-width: 11rem; font-size: var(--fs-sm); }
+    .eco-art :global(.eh-num) { font-size: 12px; }
+    .eco-art :global(.eh-core-label) { width: 20%; font-size: var(--fs-sm); }
+    .eco-flow { grid-column: 1 / -1; }
+  }
+
+  /* Chuỗi năm nhóm: một đường ray đỏ đô mờ chạy suốt hàng, nút vuông của mỗi nhóm nằm trên ray,
+     mũi tên nhỏ ở chỗ nối giữa hai nhóm. Rê chuột: nền ô trắng, nút tô đỏ, hiện mũi tên đi tiếp. */
+  .eco-flow { --rail: clamp(1.1rem, 2.6svh, 1.5rem); position: relative; display: grid; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .eco-flow::before { content: ''; position: absolute; left: var(--gutter); right: var(--gutter); top: calc(var(--rail) + 5px); height: 1px; background: color-mix(in srgb, var(--maroon) 40%, transparent); }
+  @media (min-width: 720px) { .eco-flow { grid-template-columns: repeat(2, 1fr); } .eco-flow::before { display: none; } }
+  @media (min-width: 1080px) { .eco-flow { grid-template-columns: repeat(5, 1fr); } .eco-flow::before { display: block; } }
+  .eco-flow li { position: relative; }
+  .eco-flow a { position: relative; display: grid; align-content: start; gap: .55rem; height: 100%; padding: var(--rail) clamp(1rem, 1.6vw, 1.6rem) clamp(1.1rem, 2.6svh, 1.5rem); color: inherit; text-decoration: none; transition: background-color .3s; }
+  .eco-flow li:first-child a { padding-left: var(--gutter); }
+  @media (min-width: 1080px) {
+    /* mũi tên ở chỗ nối giữa hai nhóm, nằm trên ray */
+    .eco-flow li + li::before { content: ''; position: absolute; left: -4px; top: calc(var(--rail) + 1.5px); z-index: 1; width: 7px; height: 7px; border-top: 1.5px solid var(--maroon); border-right: 1.5px solid var(--maroon); transform: rotate(45deg); }
+  }
+  .ef-node { width: 11px; height: 11px; margin-bottom: .35rem; border: 2px solid var(--maroon); background: var(--eco-bg); transition: background-color .3s; }
+  .ef-meta { display: flex; align-items: baseline; gap: .6rem; }
+  .ef-num { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); color: var(--maroon); }
+  .ef-role { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
+  .eco-flow strong { padding-right: 1.5rem; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em; }
+  .ef-go { position: absolute; right: clamp(1rem, 1.6vw, 1.6rem); bottom: clamp(1.1rem, 2.6svh, 1.5rem); display: grid; color: var(--maroon); opacity: 0; transform: translateX(-4px); transition: opacity .3s, transform .3s var(--ease-out); }
+  .eco-flow a:hover { background: #fff; }
+  .eco-flow a:hover .ef-node { background: var(--maroon); }
+  .eco-flow a:hover .ef-go { opacity: 1; transform: none; }
+  .eco-flow a:hover .ef-node + .ef-meta .ef-role { color: var(--ink); }
+
+  /* Hiệu ứng khi cuộn tới (main.ts gắn is-pending rồi is-in, một lần):
+     chữ trượt lên → vòng ngoài nở ra → ba tấm dữ liệu rơi xuống xếp chồng → khối lõi đỏ rơi xuống, nảy nhẹ →
+     năm nút bật ra lần lượt kèm chú thích → đường ray kéo từ trái sang phải, năm ô hiện nối tiếp.
+     Sau đó một vệt sáng đỏ chạy dọc đường ray, như dữ liệu đi qua năm nhóm. */
   @media (prefers-reduced-motion: no-preference) {
-    .model-panel:not([hidden]) { animation: tab-in .7s var(--ease-out); }
-    @keyframes tab-in { from { opacity: 0; transform: translateY(14px); } }
+    .eco-sec.is-pending .eco-flow li, .eco-sec.is-pending .eco-head :global(:is(.sh-text > *, .sh > .sbtn)) { opacity: 0; }
+    .eco-sec.is-pending .eco-flow::before { transform: scaleX(0); }
+
+    .eco-sec.is-in .eco-head :global(.sh-text > *) { animation: eco-up .7s var(--ease-out) backwards; }
+    .eco-sec.is-in .eco-head :global(.sh-text > :nth-child(2)) { animation-delay: .1s; }
+    .eco-sec.is-in .eco-flow::before { transform-origin: left; animation: eco-rail 1s var(--ease-out) 1.2s backwards; }
+    .eco-sec.is-in .eco-flow li { animation: eco-up .55s var(--ease-out) backwards; }
+    .eco-sec.is-in .eco-flow li:nth-child(1) { animation-delay: 1.3s; }
+    .eco-sec.is-in .eco-flow li:nth-child(2) { animation-delay: 1.45s; }
+    .eco-sec.is-in .eco-flow li:nth-child(3) { animation-delay: 1.6s; }
+    .eco-sec.is-in .eco-flow li:nth-child(4) { animation-delay: 1.75s; }
+    .eco-sec.is-in .eco-flow li:nth-child(5) { animation-delay: 1.9s; }
+    /* Vệt sáng chạy dọc ray, lặp lại */
+    @media (min-width: 1080px) {
+      .eco-flow::after { content: ''; position: absolute; left: var(--gutter); top: calc(var(--rail) + 4px); width: 90px; height: 3px; background: linear-gradient(90deg, transparent, var(--maroon), transparent); opacity: 0; pointer-events: none; }
+      .eco-sec.is-in .eco-flow::after { animation: eco-run 4.5s ease-in-out 2.4s infinite; }
+    }
   }
-  @media (min-width: 960px) {
-    .model-tabs { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
-    .model-tablist { grid-column: 1; grid-row: 1; flex-direction: column; gap: 0; overflow: visible; border-top: 1px solid var(--line); }
-    .model-tablist button { padding: 1rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: .74rem; line-height: 1.4; }
-    .model-tablist [aria-selected='true'] { color: var(--maroon); background: none; border-color: var(--line); }
-    .model-tablist [aria-selected='true'] .tab-num { opacity: 1; }
-    .model-panel { grid-column: 2; grid-row: 1; }
-    .layers { grid-column: 3; grid-row: 1; align-self: center; display: grid; gap: 8px; justify-items: center; }
-    .layer { --on: clamp(0, var(--active) - var(--i) + 1, 1); --now: clamp(0, 1 - (var(--active) - var(--i)), 1); position: relative; display: grid; place-items: center; width: calc(100% - var(--i) * 13%); height: 56px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono); font-size: .64rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: hsl(0 0% calc(42% + var(--on) * 58%)); transition: color .4s; }
-    .layer::before { content: ''; position: absolute; inset: 0; background: var(--maroon); opacity: calc(var(--on) * (.42 + .58 * var(--now))); transition: opacity .5s var(--ease-out); }
-    .layer span { position: relative; padding-inline: .5rem; text-align: center; }
+  @keyframes eco-up { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes eco-rail { from { transform: scaleX(0); } }
+  @keyframes eco-run { 0% { opacity: 0; transform: translateX(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(100vw - 2 * var(--gutter) - 90px)); } }
+
+
+  /* ===== 3. Giải pháp: dải ảnh tràn khung ===== */
+  .svc-sec { display: flex; flex-direction: column; background: var(--stone); }
+  .svc-in { padding-block: clamp(2.5rem, 6svh, 4.5rem) 0; }
+  .svc-car { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  /* Năm ô một hàng trên máy tính (bảy giải pháp: kéo hoặc bấm mũi tên xem hai ô còn lại), ba ô trên máy tính bảng, hơn một ô trên điện thoại */
+  /* Dải thẻ lùi vào hai bên bằng --gutter như phần chữ (không sát mép màn hình) */
+  .svc-track { --cols: 1.25; flex: 1; min-height: 0; gap: 0; margin: 0 var(--gutter); padding: 0; list-style: none; }
+  @media (min-width: 720px) { .svc-track { --cols: 3; } }
+  @media (min-width: 1080px) { .svc-track { --cols: 5; } }
+  .svc-track > li { flex: 0 0 calc((100vw - var(--sbw, 0px) - 2 * var(--gutter)) / var(--cols)); scroll-snap-align: start; }
+  .sp { position: relative; display: block; height: clamp(380px, 56svh, 520px); overflow: hidden; color: #fff; text-decoration: none; background: var(--lacquer); }
+  @media (min-width: 1080px) and (min-height: 600px) { .sp { height: 100%; min-height: 320px; } }
+  .sp :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .sp::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14, 15, 18, .3) 0%, rgba(14, 15, 18, .12) 38%, rgba(14, 15, 18, .35) 62%, rgba(14, 15, 18, .85) 100%); transition: background-color .4s; }
+  /* Đường kẻ ngang qua giữa dải (nối liền giữa các ô) và vạch ngăn mảnh giữa hai ô */
+  .sp::after { content: ''; position: absolute; left: 0; right: 0; top: 46%; z-index: 2; height: 1px; background: rgba(255, 255, 255, .55); }
+  .svc-track > li + li .sp { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .14); }
+  .sp-ic { position: absolute; left: 50%; top: 46%; z-index: 3; display: grid; place-items: center; width: 84px; height: 84px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 50%; background: rgba(20, 22, 27, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transform: translate(-50%, -50%); transition: background-color .35s, border-color .35s, transform .5s var(--ease-out); }
+  .sp-txt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: .45rem; padding: clamp(1.25rem, 2vw, 1.75rem); }
+  .sp-tag { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+  .sp-title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+  /* Mô tả ngắn: ẩn, rê chuột thì mở ra (grid 0fr → 1fr) */
+  .sp-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
+  .sp-desc { min-height: 0; overflow: hidden; font-size: var(--fs-sm); line-height: 1.5; color: rgba(255, 255, 255, .85); }
+  .sp:hover :global(.photo), .sp:focus-visible :global(.photo) { transform: scale(1.05); }
+  .sp:hover .sp-ic, .sp:focus-visible .sp-ic { border-color: var(--maroon); background: var(--maroon); transform: translate(-50%, -50%) scale(1.06); }
+  .sp:hover .sp-more, .sp:focus-visible .sp-more { grid-template-rows: 1fr; }
+  .sp:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  @media (hover: none) { .sp-more { grid-template-rows: 1fr; } } /* màn cảm ứng: luôn hiện mô tả */
+  .svc-sec .car-ctl { width: min(100% - 2 * var(--gutter), var(--container)); margin-block: clamp(1rem, 2.4svh, 1.5rem) clamp(1.25rem, 3svh, 2rem); }
+
+  /* ===== 4. Chuỗi giá trị ===== */
+  /* Nền xám đá: xen kẽ với Dự án (trắng) phía trên → nhịp trắng · xám · trắng · xám từ Giải pháp trở xuống */
+  .model-sec { display: flex; flex-direction: column; background: var(--stone); }
+  .word-band { position: relative; isolation: isolate; flex: none; display: flex; align-items: flex-end; height: clamp(150px, 26svh, 280px); overflow: hidden; background: var(--lacquer); }
+  .word-band :global(.photo) { position: absolute; inset: 0; z-index: -2; }
+  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 9, 12, .25), rgba(8, 9, 12, .6)); }
+  .word { display: block; width: 100%; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: var(--fs-display); font-weight: 300; line-height: .82; letter-spacing: -0.06em; color: rgba(255, 255, 255, .92); white-space: nowrap; }
+
+  .chain { flex: 1; display: grid; gap: 2rem; min-height: 0; padding-block: clamp(2rem, 5svh, 3.5rem); }
+  .chain-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+  .chain-side :global(.tt) { max-width: 16ch; }
+  .chain-art { display: none; }
+  .chain-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .step { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem 1.1rem; padding: clamp(.9rem, 2.6svh, 1.6rem) 0; border-bottom: 1px solid var(--hair); transition: opacity .35s; }
+  .step-num { display: grid; place-items: center; min-width: 30px; height: 24px; padding-inline: .35rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); color: var(--maroon); }
+  .step h3 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.015em; }
+  .step-links { grid-column: 2; display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+  .step-links a { display: inline-flex; padding: .3rem .6rem; background: var(--paper); font-size: var(--fs-xs); color: var(--ink); text-decoration: none; transition: background-color .25s, color .25s; }
+  .step-links a:hover { background: var(--maroon); color: #fff; }
+  /* Năm tầng: tầng ứng với bước đang rê chuột tô đỏ đô, tầng dưới trắng, tầng trên chỉ còn nét đứt */
+  .chain-art :global(.slab polygon) { transition: fill .5s, opacity .5s; }
+  .chain-art :global(.slab:not(.is-on):not(.is-now) polygon) { fill: transparent; stroke-dasharray: 3 3; opacity: .45; }
+  .chain-art :global(.slab.is-now .f-top) { fill: #a3202c; }
+  .chain-art :global(.slab.is-now .f-l) { fill: #680a12; }
+  .chain-art :global(.slab.is-now .f-r) { fill: #4a070d; }
+  @media (min-width: 1080px) {
+    .chain { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 6rem); }
+    /* Hình co theo chỗ còn lại của cột (SVG giữ tỉ lệ, canh giữa) */
+    .chain-art { position: relative; flex: 1; display: block; align-self: stretch; min-height: 160px; max-height: 440px; margin-top: 1.5rem; }
+    .chain-art :global(.iso) { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .chain-steps { align-self: center; }
+    .step { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .step-links { grid-column: 3; justify-content: flex-end; }
+    .chain-steps:hover .step:not(:hover) { opacity: .45; }
   }
 
-  /* ===== Dự án nổi bật ===== */
-  .proj-sec { padding-top: clamp(3rem, 6vw, 4.5rem); }
-  .proj-grid { display: grid; gap: 3rem 2rem; }
-  @media (min-width: 900px) { .proj-grid { grid-template-columns: 1fr 1fr; } }
-  .proj { display: flex; flex-direction: column; align-items: flex-start; }
-  .proj-img { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ivory); }
-  .proj-img :global(.photo) { transition: transform 1s var(--ease-out); }
-  .proj:hover .proj-img :global(.photo) { transform: scale(1.03); }
-  .proj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 1.1rem; font-size: .82rem; color: var(--ink-soft); }
-  .proj-loc { display: inline-flex; align-items: center; gap: .3rem; }
-  .proj-status { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; }
-  .proj-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c8902e; }
-  .proj-status.is-live::before { background: #2f7a4f; }
-  .proj h3 { margin-top: .5rem; font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 500; letter-spacing: -0.02em; }
-  .proj h3 a { color: inherit; text-decoration: none; }
-  .proj h3 a:hover { color: var(--maroon); }
-  .proj-sum { margin-top: .5rem; color: var(--ink-soft); font-size: .95rem; }
-  .proj-stats { display: grid; grid-template-columns: repeat(3, 1fr); align-self: stretch; margin: 1.2rem 0 0; border-block: 1px solid var(--line); }
-  .proj-stats div { display: flex; flex-direction: column-reverse; gap: .2rem; padding: .85rem .8rem .85rem 0; }
-  .proj-stats div + div { padding-left: .8rem; border-left: 1px solid var(--line); }
-  .proj-stats dd { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--maroon); }
-  .proj-stats dt { font-size: .78rem; color: var(--ink-soft); }
-  .proj-links { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin-top: 1.1rem; }
-
-  /* ===== Máy tính: mỗi phần vừa đúng một khung hình (chiều cao màn hình trừ thanh menu) ===== */
-  @media (min-width: 960px) and (min-height: 600px) {
-    .about-sec, .svc-sec, .model-sec { --frame: calc(100svh - var(--header-h) - 1px); min-height: var(--frame); scroll-margin-top: var(--header-h); }
-    h2 { font-size: clamp(1.8rem, .9rem + 1.3vw + 1.5vh, 3rem); }
-    .head-row { margin-bottom: clamp(1.25rem, 3.5vh, 2.5rem); }
-
-    /* Về chúng tôi */
-    .about-sec { padding-block: clamp(2rem, 6vh, 4.5rem); }
-    .about-stats { padding-top: clamp(1.5rem, 5vh, 4rem); }
-    .about-art :global(.gate) { max-height: calc(var(--frame) - clamp(4rem, 12vh, 9rem)); }
-
-    /* Giải pháp: thẻ căn giữa khung */
-    .svc-sec { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(2.5rem, 6vh, 4rem); }
-    .svc-card { padding-block: clamp(1rem, 2.6vh, 1.5rem); }
-
-    /* Chuỗi giá trị: dải chữ thấp lại, phần nội dung lấp phần còn lại */
-    .model-sec { display: flex; flex-direction: column; }
-    .word-band { flex: none; height: clamp(180px, 30vh, 360px); }
-    .word { font-size: clamp(5rem, min(22vw, 22vh), 20rem); }
-    .model-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(1.75rem, 5vh, 4rem); }
-    .model-panel { gap: clamp(.5rem, 1.2vh, .8rem); }
-    .model-label { margin-top: clamp(.25rem, 1vh, .9rem); }
+  /* ===== 5. Dự án: băng chuyền ảnh lớn ở giữa, hai bên hé ảnh kề (main.ts: initProjCarousel) ===== */
+  .proj-sec { display: flex; flex-direction: column; gap: clamp(1.25rem, 3svh, 2rem); padding-block: clamp(2.5rem, 6svh, 4.5rem); background: #fff; }
+  .proj-sec :global(.proj-head) { padding-inline: var(--gutter); }
+  .pc { --pc-w: min(calc(100vw - 2 * var(--gutter)), 1600px); --pc-gap: clamp(.75rem, 1.4vw, 1.5rem); position: relative; flex: 1; min-height: 420px; }
+  /* Máy tính: ảnh giữa hẹp lại (ảnh gốc chỉ rộng 800–1400px, kéo quá rộng sẽ bị vỡ), hai bên hé ảnh kề rộng hơn */
+  @media (min-width: 1080px) { .pc { --pc-w: min(62vw, 980px); } }
+  .pc-view { position: absolute; inset: 0; overflow: hidden; }
+  .pc-track { display: flex; gap: var(--pc-gap); height: 100%; margin: 0; padding: 0; list-style: none; will-change: transform; }
+  .pc-track.is-anim { transition: transform .7s cubic-bezier(.65, 0, .25, 1); }
+  .pc-slide { position: relative; flex: 0 0 var(--pc-w); height: 100%; overflow: hidden; background: var(--stone); }
+  .pc-slide :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .pc-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14, 15, 18, .78) 0%, rgba(14, 15, 18, .2) 42%, transparent 65%); pointer-events: none; }
+  /* Ảnh không ở giữa: mờ nhẹ, chữ ẩn */
+  .pc-slide:not(.is-current) :global(.photo) { transform: scale(1.04); }
+  .pc-slide:not(.is-current)::before { content: ''; position: absolute; inset: 0; z-index: 2; background: rgba(255, 255, 255, .35); }
+  .pc-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: clamp(1.25rem, 3vw, 3rem); color: #fff; transition: opacity .5s; }
+  .pc-slide:not(.is-current) .pc-info { opacity: 0; }
+  .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 0 0 .9rem; font-size: var(--fs-sm); color: rgba(255, 255, 255, .85); }
+  .pc-meta > span:last-child { display: inline-flex; align-items: center; gap: .35rem; }
+  .pc-status { padding: .25rem .55rem; background: var(--maroon); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; }
+  .pc-status.is-live { background: var(--success); }
+  .pc-info h3 { max-width: 18ch; margin: 0; font-size: var(--fs-2xl); font-weight: 300; line-height: 1.05; letter-spacing: -0.03em; color: #fff; }
+  .pc-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.1rem 0 0; }
+  .pc-links a { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--fs-sm); font-weight: 500; color: #fff; text-decoration: none; }
+  .pc-links a:hover { text-decoration: underline; }
+  /* Khung trình duyệt nhỏ (ảnh chụp website dự án) ở góc phải dưới ảnh giữa, như trước */
+  .pc-slide :global(.pc-frame) { display: none; }
+  @media (min-width: 1080px) {
+    .pc-slide :global(.pc-frame) { position: absolute; right: calc(52px + 2.5rem); bottom: clamp(1.25rem, 3vw, 3rem); z-index: 1; display: block; width: min(34%, 480px); max-height: 62%; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7); transition: opacity .5s, transform .6s var(--ease-out); }
+    .pc-slide:not(.is-current) :global(.pc-frame) { opacity: 0; transform: translateY(12px); }
+    .pc-info { right: calc(34% + 52px + 4rem); } /* chừa chỗ cho khung và nút tròn bên phải */
   }
+  /* Nút vuông trắng viền mảnh nằm trên mép ảnh giữa (góc vuông, không bóng như mọi nút khác) */
+  .pc-btn { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 52px; height: 52px; margin-top: -26px; border: 1px solid var(--hair); border-radius: 0; background: var(--paper); color: var(--ink); cursor: pointer; transition: background-color .25s, color .25s; }
+  .pc-btn:hover { background: var(--maroon); color: #fff; }
+  .pc-prev { left: calc((100vw - var(--pc-w)) / 2 + 1.25rem); }
+  .pc-prev :global(svg) { transform: rotate(180deg); }
+  .pc-next { right: calc((100vw - var(--pc-w)) / 2 + 1.25rem); }
+
+  /* ===== 3. Con số (nền trắng, chữ mực; hình cổng xám nhạt bên phải với điểm đỏ nhấp nháy) ===== */
+  .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: linear-gradient(180deg, #f6f7f8 0%, #f0f1f3 100%); color: var(--ink); }
+  /* Ảnh di tích phủ cả phần, rõ hẳn ở nửa phải (không còn hình vẽ), mờ dần sang trái để chữ và số giữ nét;
+     trên và dưới tan vào màu nền dải chung để chỗ nối với phần trên vẫn liền */
+  .num-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .num-photo :global(.photo) { position: absolute; inset: 0; }
+  .num-photo::after { content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, #f6f7f8 0%, rgba(246, 247, 248, 0) 12%, rgba(240, 241, 243, 0) 88%, #f0f1f3 100%),
+      linear-gradient(270deg, rgba(246, 247, 248, 0) 0%, rgba(246, 247, 248, .08) 30%, rgba(246, 247, 248, .75) 50%, #f6f7f8 64%); }
+  /* Màn hẹp: ảnh hiện rõ ở phần dưới (chỗ trống thay cho hình), chữ và số phía trên vẫn trên nền sáng */
+  @media (max-width: 1079px) {
+    /* ảnh chỉ phủ nửa dưới nên thấy cả ngôi đình, không chỉ mặt sân; mép trên tan vào nền bằng mask (không lộ đường nối) */
+    .num-photo { top: auto; height: 62%; -webkit-mask-image: linear-gradient(0deg, #000 50%, transparent 92%); mask-image: linear-gradient(0deg, #000 50%, transparent 92%); }
+    .num-photo::after { background: none; }
+  }
+  /* Ranh giới hai phần: đường kẻ mảnh chạy hết bề ngang, đầu trái có vạch đỏ đô ngắn (cùng điểm nhấn đỏ của hai phần) */
+  .num-sec::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--hair); }
+  .num-sec::after { content: ''; position: absolute; top: -1px; left: var(--gutter); width: 72px; height: 3px; background: var(--maroon); }
+  @media (min-width: 1080px) { .num-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 4vw, 5rem); } }
+  .num-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 0; }
+  .num-head :global(.tt) { max-width: 22ch; }
+  /* Hàng số: nhãn chữ in hoa nằm trên một đường kẻ chung, số lớn bên dưới */
+  .num-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto auto; gap: 0 clamp(1rem, 1.6vw, 2rem); margin: 0; } /* khe giữa các cột số để số không dính nhau khi cột hẹp */
+  @media (min-width: 720px) { .num-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* subgrid: nhãn một dòng hay hai dòng thì đường kẻ và con số vẫn thẳng hàng */
+  .num-cell { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+  .num-cell:nth-child(n+3) { margin-top: 2rem; }
+  @media (min-width: 720px) { .num-cell:nth-child(n+3) { margin-top: 0; } }
+  .num-cell dt { display: flex; align-items: flex-end; padding: 0 1rem .75rem 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-xs); font-weight: 600; line-height: 1.35; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-soft); }
+  .num-big { margin: 0; padding-top: 1rem; font-family: var(--font-display); font-size: var(--fs-stat); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .num-cell:hover .num-big { color: var(--maroon); }
+  .num-art { position: relative; min-height: 320px; }
+  @media (min-width: 1080px) { .num-art { min-height: 0; } }
+  /* Hiệu ứng khi cuộn tới (main.ts gắn is-pending rồi is-in, một lần): tiêu đề và liên kết trượt lên,
+     bốn con số hiện lần lượt từ trái sang (số đếm tăng dần do initCounters) */
+  @media (prefers-reduced-motion: no-preference) {
+    .num-sec.is-pending .num-cell, .num-sec.is-pending .num-head :global(:is(.sh-text > *, .sh > .sbtn)) { opacity: 0; }
+    .num-sec.is-in .num-head :global(:is(.sh-text > *, .sh > .sbtn)) { animation: eco-up .7s var(--ease-out) backwards; }
+    .num-sec.is-in .num-head :global(.sh-text > :nth-child(2)) { animation-delay: .12s; }
+    .num-sec.is-in .num-head :global(.sh > .sbtn) { animation-delay: .24s; }
+    .num-sec.is-in .num-cell { animation: eco-up .6s var(--ease-out) backwards; }
+    .num-sec.is-in .num-cell:nth-child(1) { animation-delay: .3s; }
+    .num-sec.is-in .num-cell:nth-child(2) { animation-delay: .42s; }
+    .num-sec.is-in .num-cell:nth-child(3) { animation-delay: .54s; }
+    .num-sec.is-in .num-cell:nth-child(4) { animation-delay: .66s; }
+    .num-sec.is-in .num-cell dt { background: linear-gradient(var(--maroon), var(--maroon)) 0 100% / 0 1px no-repeat; animation: num-line .9s var(--ease-out) .5s forwards; }
+  }
+  @keyframes num-line { to { background-size: 100% 1px; } }
+
+  /* ===== Hiệu ứng khi cuộn tới của Giải pháp, Dự án, Chuỗi giá trị (main.ts gắn is-pending rồi is-in, một lần) =====
+     Cùng nhịp với Hệ sinh thái và Con số: chữ trượt lên trước, rồi phần hình của từng phần xuất hiện theo cách riêng. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Giải pháp: tiêu đề trượt lên, các ô ảnh lướt vào từ phải nối tiếp nhau, thanh tiến độ kéo ra */
+    .svc-sec.is-pending :is(.svc-track > li, .car-ctl), .svc-sec.is-pending :global(.head-row > *) { opacity: 0; }
+    .svc-sec.is-in :global(.head-row > *) { animation: eco-up .7s var(--ease-out) backwards; }
+    .svc-sec.is-in :global(.head-row > :nth-child(2)) { animation-delay: .15s; }
+    .svc-sec.is-in .svc-track > li { animation: rv-slide .8s var(--ease-out) calc(.25s + var(--i, 5) * .1s) backwards; }
+    .svc-sec.is-in .svc-track > li:nth-child(1) { --i: 0; }
+    .svc-sec.is-in .svc-track > li:nth-child(2) { --i: 1; }
+    .svc-sec.is-in .svc-track > li:nth-child(3) { --i: 2; }
+    .svc-sec.is-in .svc-track > li:nth-child(4) { --i: 3; }
+    .svc-sec.is-in .svc-track > li:nth-child(5) { --i: 4; }
+    .svc-sec.is-in .car-ctl { animation: sec-fade .6s var(--ease-out) 1s backwards; }
+    .svc-sec.is-in .car-ctl :global(.car-prog) { transform-origin: left; animation: rv-grow 1s var(--ease-out) 1.05s backwards; }
+
+    /* Dự án: tiêu đề trượt lên, khung ảnh mở rộng từ giữa ra hai bên, ảnh giữa thu nhẹ về đúng cỡ,
+       rồi chữ dự án, khung website và hai nút tròn lần lượt hiện */
+    .proj-sec.is-pending .pc-btn, .proj-sec.is-pending :global(.proj-head > *) { opacity: 0; }
+    .proj-sec.is-pending .pc-view { clip-path: inset(0 18%); }
+    .proj-sec.is-in :global(.proj-head > *) { animation: eco-up .7s var(--ease-out) backwards; }
+    .proj-sec.is-in :global(.proj-head > :nth-child(2)) { animation-delay: .12s; }
+    .proj-sec.is-in .pc-view { animation: pc-open 1.1s cubic-bezier(.65, 0, .25, 1) .2s backwards; }
+    .proj-sec.is-in .pc-slide.is-current :global(.photo) { animation: pc-zoom 1.6s var(--ease-out) .2s backwards; }
+    .proj-sec.is-in .pc-slide.is-current .pc-info > * { animation: eco-up .7s var(--ease-out) backwards; }
+    .proj-sec.is-in .pc-slide.is-current .pc-info > :nth-child(1) { animation-delay: .8s; }
+    .proj-sec.is-in .pc-slide.is-current .pc-info > :nth-child(2) { animation-delay: .9s; }
+    .proj-sec.is-in .pc-slide.is-current .pc-info > :nth-child(3) { animation-delay: 1s; }
+    .proj-sec.is-in .pc-slide.is-current :global(.pc-frame) { animation: rv-rise .8s var(--ease-out) 1s backwards; }
+    .proj-sec.is-in .pc-btn { animation: pc-pop .5s cubic-bezier(.3, 1.5, .5, 1) 1.2s backwards; }
+
+    /* Chuỗi giá trị: ảnh chạm gỗ thu nhẹ, chữ "digital" trồi lên từ mép dưới dải ảnh;
+       tiêu đề trượt lên, năm tầng xếp chồng từ dưới lên, năm bước lướt vào từ phải */
+    .model-sec.is-pending :is(.chain-side > *, .chain-steps > li), .model-sec.is-pending :global(.slab) { opacity: 0; }
+    .model-sec.is-pending .word { transform: translateY(100%); }
+    .model-sec.is-in .word-band :global(.photo) { animation: pc-zoom 1.8s var(--ease-out) backwards; }
+    .model-sec.is-in .word { animation: word-up 1.1s cubic-bezier(.2, .8, .2, 1) .15s backwards; }
+    .model-sec.is-in .chain-side > * { animation: eco-up .7s var(--ease-out) backwards; }
+    .model-sec.is-in .chain-side > :nth-child(1) { animation-delay: .35s; }
+    .model-sec.is-in .chain-side > :nth-child(2) { animation-delay: .5s; }
+    .model-sec.is-in :global(.slab) { animation: rv-drop .6s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+    .model-sec.is-in :global(.slab[data-i="0"]) { animation-delay: .8s; }
+    .model-sec.is-in :global(.slab[data-i="1"]) { animation-delay: .92s; }
+    .model-sec.is-in :global(.slab[data-i="2"]) { animation-delay: 1.04s; }
+    .model-sec.is-in :global(.slab[data-i="3"]) { animation-delay: 1.16s; }
+    .model-sec.is-in :global(.slab[data-i="4"]) { animation-delay: 1.28s; }
+    .model-sec.is-in .chain-steps > li { animation: rv-slide .7s var(--ease-out) backwards; }
+    .model-sec.is-in .chain-steps > li:nth-child(1) { animation-delay: .5s; }
+    .model-sec.is-in .chain-steps > li:nth-child(2) { animation-delay: .6s; }
+    .model-sec.is-in .chain-steps > li:nth-child(3) { animation-delay: .7s; }
+    .model-sec.is-in .chain-steps > li:nth-child(4) { animation-delay: .8s; }
+    .model-sec.is-in .chain-steps > li:nth-child(5) { animation-delay: .9s; }
+  }
+  @keyframes sec-fade { from { opacity: 0; } }
+  @keyframes rv-slide { from { opacity: 0; transform: translateX(56px); } }
+  @keyframes rv-drop { from { opacity: 0; transform: translateY(-24px); } }
+  @keyframes rv-rise { from { opacity: 0; transform: translateY(28px); } }
+  @keyframes rv-grow { from { transform: scaleX(0); } }
+  @keyframes pc-open { from { clip-path: inset(0 18%); } to { clip-path: inset(0 0); } }
+  @keyframes pc-zoom { from { transform: scale(1.14); } }
+  @keyframes pc-pop { from { opacity: 0; transform: scale(.4); } }
+  @keyframes word-up { from { transform: translateY(100%); } }
 </style>

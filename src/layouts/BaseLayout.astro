@@ -62,7 +62,7 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
       brand: [company.brand, company.community],
       slogan: company.tagline,
       telephone: company.phone,
-      email: company.email,
+      email: company.email || undefined,
       address: company.address,
       url: Astro.site?.toString(),
     })} />

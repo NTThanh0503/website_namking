@@ -20,22 +20,24 @@ export const company = {
   // Tên pháp lý đầy đủ (hiện ở chân trang): sửa đúng theo giấy phép kinh doanh, vd: 'Công ty TNHH ...'
   legalName: 'NAM KINH GROUP',
   positioning: 'Nền tảng công nghệ phát triển giá trị di sản',
-  tagline: 'Đánh thức giá trị di sản bằng công nghệ',
+  tagline: 'Đánh thức giá trị di sản và thương hiệu bằng công nghệ',
   description:
     'Nam Kinh Digital – thương hiệu công nghệ của NAM KINH GROUP – phát triển giải pháp số hóa, quản lý dữ liệu, bảo tồn và phát huy giá trị di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
   phone: '0946 142 888',
   phoneHref: 'tel:+84946142888',
   hotline: '0946 142 888',
-  email: 'lienhe@example.com',
+  email: 'info@namking.vn', // để trống thì email được ẩn khắp website
   address: '158 Chùa Láng, Quận Ba Đình, TP. Hà Nội',
   hours: 'Thứ 2 – Thứ 7, 8:30 – 17:30',
-  taxCode: '0300000000',
   // Link nhúng CHÍNH THỨC: Google Maps → tìm địa chỉ → Chia sẻ → Nhúng bản đồ → copy phần src="..."
   // (link dạng /maps?q=...&output=embed bị Google chặn trên một số điện thoại)
   mapEmbed:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.2466603034454!2d105.80055879999999!3d21.0228143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab5cbba0580d%3A0x97078b7d5e123009!2zMTU4IFAuIENow7lhIEzDoW5nLCBMw6FuZywgSMOgIE7hu5lpLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1794887977863!5m2!1svi!2s',
   // Mở Google Maps (ứng dụng trên điện thoại) và chỉ đường từ vị trí hiện tại đến văn phòng
   mapDirections: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`,
+  // Kênh mạng xã hội: đang ẩn (chưa có đường dẫn thật). Điền href thật rồi đổi showSocials thành true để hiện lại
+  // ở chân trang và trang Liên hệ.
+  showSocials: false,
   socials: [
     { name: 'Facebook Nam Kinh Digital', href: 'https://facebook.com/', icon: 'facebook' },
     { name: 'Zalo', href: 'https://zalo.me/', icon: 'zalo' },
@@ -258,7 +260,7 @@ export const services: Service[] = [
     ],
     outputs: ['Kho tri thức và phạm vi dữ liệu', 'Bộ câu hỏi kiểm thử', 'Bản demo có kiểm duyệt', 'Thuyết minh đa ngôn ngữ đã được người kiểm tra'],
     forWho: ['Ban quản lý di tích, bảo tàng', 'Điểm đến đón khách quốc tế', 'Đội biên tập nội dung văn hóa'],
-    demo: 'Đang chuẩn bị bản demo hỏi đáp trên dữ liệu di tích đã duyệt, kèm danh sách câu hỏi kiểm thử và người kiểm duyệt.',
+    demo: 'Bản minh họa bên dưới cho thấy cách trợ lý trả lời: chỉ dựa trên hồ sơ đã duyệt, luôn ghi nguồn, và nói rõ khi hồ sơ không có thông tin. Bản demo chạy thật đang được chuẩn bị cùng danh sách câu hỏi kiểm thử và người kiểm duyệt.',
     limits: [
       'AI chỉ trả lời trong phạm vi dữ liệu đã được duyệt',
       'AI có thể sai; mọi nội dung công bố đều qua người kiểm duyệt',
@@ -362,10 +364,10 @@ export const differences = {
 
 // Các con số (cần người kiểm duyệt xác nhận trước khi công bố)
 export const stats = [
-  { value: 7, suffix: '', label: 'Nhóm giải pháp' },
-  { value: 5, suffix: '', label: 'Bước chuỗi giá trị' },
+  { value: 146, suffix: '', label: 'Di tích trong danh mục số' },
+  { value: 28, suffix: '', label: 'Di tích quốc gia' },
   { value: 2, suffix: '', label: 'Cổng di sản số cấp xã' },
-  { value: 140, suffix: '+', label: 'Di tích đã số hóa' },
+  { value: 5, suffix: '+', label: 'Tour 360° đã phát hành' },
 ];
 
 export type Project = {
@@ -397,6 +399,8 @@ export type CaseStudy = {
   imageAlt: string;
   image2: string;
   image2Alt: string;
+  // Ảnh chụp màn hình cổng di sản (giao diện sản phẩm), ảnh đầu dùng ở trang chủ
+  screens: { src: string; alt: string }[];
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -420,6 +424,10 @@ export const caseStudies: CaseStudy[] = [
     imageAlt: 'Đình Nội và ao sen nhìn từ trên cao, giữa những mái nhà làng Bình Đà',
     image2: '/images/du-an/binh-minh-den-vi.webp',
     image2Alt: 'Tòa Tiền tế Đền Vĩ nhìn từ sân đền',
+    screens: [
+      { src: '/images/san-pham/binh-minh-trang-chu.webp', alt: 'Trang chủ cổng di sản số Bình Minh: video flycam và số liệu di tích' },
+      { src: '/images/san-pham/binh-minh-ban-do.webp', alt: 'Bản đồ số 72 di tích xã Bình Minh với ranh giới xã và bộ lọc' },
+    ],
   },
   {
     slug: 'dai-xuyen',
@@ -441,6 +449,11 @@ export const caseStudies: CaseStudy[] = [
     imageAlt: 'Toàn cảnh Đình Cổ Chế bên hồ, mái ngói đỏ giữa làng và đồng ruộng, nhìn từ trên cao',
     image2: '/images/du-an/dai-xuyen-dinh-kim-quy.webp',
     image2Alt: 'Mặt chính Đình Kim Quy mái ngói, hai đèn đá trước thềm, lúc hoàng hôn',
+    screens: [
+      { src: '/images/san-pham/dai-xuyen-danh-muc.webp', alt: 'Danh mục 74 di tích Đại Xuyên, tìm và lọc theo cấp xếp hạng, loại hình, miền làng' },
+      { src: '/images/san-pham/dai-xuyen-tour-360.webp', alt: 'Tour 360° Đình Cổ Chế: chọn tham quan theo lộ trình hoặc tự do' },
+      { src: '/images/san-pham/dai-xuyen-trang-chu.webp', alt: 'Trang chủ cổng di sản số Đại Xuyên' },
+    ],
   },
 ];
 

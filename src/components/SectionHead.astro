@@ -1,0 +1,32 @@
+---
+// Đầu phần dùng chung cho trang chủ: nhãn "■ Nhãn" + tiêu đề hai tông (nửa sau xám) + nút tách đôi "xem thêm" (tùy chọn).
+// Mọi phần trang chủ dùng cùng một khuôn này để cỡ chữ, độ đậm, giãn chữ và khoảng cách giống nhau.
+//   stack: nút nằm dưới tiêu đề (dùng khi đầu phần nằm trong một cột hẹp); mặc định nút nằm bên phải, canh đáy.
+//   Không truyền `a`: không có tiêu đề lớn, chính nhãn "■ Nhãn" là tiêu đề h2 của phần (vd. phần Dự án).
+import TwoToneTitle from './TwoToneTitle.astro';
+import SplitButton from './SplitButton.astro';
+interface Props { eyebrow: string; a?: string; b?: string; id: string; href?: string; label?: string; stack?: boolean; class?: string }
+const { eyebrow, a, b, id, href, label, stack = false, class: className } = Astro.props;
+---
+<div class:list={['sh', { 'sh--stack': stack, 'sh--label': !a }, className]}>
+  <div class="sh-text">
+    {a ? (
+      <>
+        <p class="eyebrow">{eyebrow}</p>
+        <TwoToneTitle id={id} a={a} b={b} />
+      </>
+    ) : (
+      <h2 class="eyebrow" id={id}>{eyebrow}</h2>
+    )}
+  </div>
+  {href && label && <SplitButton href={href} label={label} />}
+</div>
+
+<style>
+  .sh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem 3rem; }
+  .sh--stack { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+  .sh--label { align-items: center; }
+  .sh-text { min-width: 0; }
+  .sh--label .eyebrow { margin: 0; }
+  .sh :global(.tt) { max-width: 20ch; font-size: var(--fs-h2); font-weight: 300; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+</style>

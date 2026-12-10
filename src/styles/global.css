@@ -1,7 +1,9 @@
 /* =============================================================
-   HỆ THỐNG THIẾT KẾ – NAM KINH GROUP, hướng "Công nghệ"
-   Đỏ đô của logo làm màu thương hiệu, trên nền trắng – xám lạnh và khối đen
-   kiểu công ty công nghệ; chữ mono cho nhãn, số liệu; lưới mảnh làm nền.
+   HỆ THỐNG THIẾT KẾ – NAM KINH GROUP: "Bản vẽ di sản" (12/2026, xem docs/de-xuat-phong-cach-moi.md)
+   · Nền xám đá lạnh + thẻ trắng; tách lớp bằng đường kẻ mảnh, không bóng đổ.
+   · Khối nhấn lớn: đỏ đô (màu logo) và đen; đầu trang chủ luôn sáng.
+   · Tiêu đề nét mảnh cỡ lớn, có thể hai tông (nửa sau màu xám); nhãn phần dạng "■ Nhãn".
+   · Nút tách đôi: ô chữ + ô vuông mũi tên (.sbtn, components/SplitButton.astro).
    Đổi màu, chữ tại phần :root.
    ============================================================= */
 :root {
@@ -11,9 +13,15 @@
   --maroon: #680a12;        /* Đỏ đô – màu logo, nút chính */
   --maroon-bright: #7e1019; /* rê chuột nút chính */
   --maroon-deep: #4a070d;
-  --lacquer: #0b0c10;       /* Đen công nghệ – khối tối, chân trang */
-  --maroon-ink: #0b0c10;    /* (tên cũ, giữ để tương thích) */
-  --ivory: #f3f4f6;         /* Xám lạnh – nền khối phụ */
+  --maroon-tint: #f7eced;   /* đỏ đô rất nhạt: nền chọn, nền nhấn nhẹ */
+  --lacquer: #14161b;       /* Xám than – chân trang, dải liên hệ */
+  --lacquer-2: #1e2128;
+  --maroon-ink: #14161b;    /* (tên cũ, giữ để tương thích) */
+  --ivory: #ecedef;         /* Xám đá lạnh – nền khối xen kẽ (= --stone) */
+  --stone: #ecedef;
+  --son: #c8202e;           /* Đỏ son: đường tiến độ, hàng đang chọn, nút trên nền tối */
+  --night: #0e0f12;         /* Đen: chân trang, khối câu chuyện */
+  --hair: rgba(17, 19, 24, .12); /* đường kẻ lưới */
   --gold: #c8202e;          /* Đỏ tín hiệu – đường kẻ nhấn */
   --gold-light: #ff5a66;    /* đỏ tín hiệu sáng trên nền tối */
   --signal: #ff5a66;
@@ -21,21 +29,24 @@
   --crimson: #b8434d;
   --blush: #f4c2bc;
 
-  /* Nền & chữ */
+  /* Nền & chữ: trắng sáng, xám trung tính */
   --paper: #ffffff;
-  --surface: #f3f4f6;
+  --surface: #f5f6f8;
   --white: #ffffff;
-  --mist: #dde0e6;
-  --line: #e3e5ea;
-  --ink: #0f1115;
-  --ink-soft: #5b616d;
+  --mist: #e2e5ea;
+  --line: #e6e8ec;
+  --ink: #111318;
+  --ink-soft: #5a606c;
+  --ink-mute: #8a8f99;      /* nửa sau của tiêu đề hai tông */
+  --ink-lead: #2b2f37;      /* đoạn dẫn đậm hơn chữ phụ */
+  --chip: #fbe9e7;          /* nền hồng nhạt của chip, ô số 01–05 */
 
   /* Vai trò màu (đổi lại trong .on-dark) */
   --accent: var(--maroon);
   --accent-soft: rgba(104, 10, 18, 0.06);
   --accent-line: rgba(104, 10, 18, 0.28);
   --btn-bg: var(--maroon); --btn-fg: #ffffff; --btn-hover: var(--maroon-bright);
-  --glow: 0 18px 40px -28px rgba(11, 12, 16, 0.5);
+  --glow: 0 18px 40px -28px rgba(17, 19, 24, 0.4);
   --dot: transparent;
   --success: #2e7d4f;
   --danger: #b3261e;
@@ -44,24 +55,40 @@
   --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-brand: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif; /* chữ logo */
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --font-serif: var(--font-display);
+  --font-serif: var(--font-display); /* không dùng chữ có chân: giữ một giọng chữ công nghệ */
 
-  /* Thang chữ tỉ lệ ~1.25, cỡ chữ nội dung 16px */
+  /* Thang chữ DUY NHẤT của website – không dùng cỡ chữ lẻ trong thành phần. Xếp từ nhỏ đến lớn theo vai trò:
+     Chữ:     xs nhãn in hoa, chip, ghi chú · sm chữ phụ, nút · base nội dung · lg đoạn dẫn ngắn · lead đoạn dẫn Hero
+     Tiêu đề: xl tiêu đề thẻ nhỏ · h3 tiêu đề thẻ lớn · 2xl tiêu đề con lớn (bước, tên dự án trên ảnh)
+              h2 tiêu đề phần · 3xl tiêu đề dải liên hệ · 4xl tiêu đề đầu trang con · hero tiêu đề trang chủ
+     Số & chữ trang trí: stat con số lớn · display chữ trang trí rất lớn ("digital") */
+  --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
-  --fs-lg: 1.0625rem;
-  --fs-xl: clamp(1.08rem, 1rem + .25vw, 1.2rem);
+  --fs-lg: 1.125rem;
+  --fs-lead: clamp(1.05rem, .95rem + .4vw, 1.3rem);
+  --fs-xl: clamp(1.2rem, 1.1rem + .3vw, 1.35rem);
+  --fs-h3: clamp(1.3rem, 1.1rem + .6vw, 1.6rem);
   --fs-2xl: clamp(1.6rem, 1.25rem + 1.1vw, 2.1rem);
+  --fs-h2: clamp(1.8rem, 1.2rem + 2vw, 3rem);
   --fs-3xl: clamp(1.9rem, 1.35rem + 1.8vw, 2.6rem);
-  --fs-4xl: clamp(2.1rem, 1.3rem + 2.6vw, 3.3rem);
+  --fs-4xl: clamp(2.2rem, 1.2rem + 3.2vw, 4.6rem);
+  --fs-hero: clamp(2.4rem, 1.2rem + 3.6vw, 5rem);   /* luôn lớn hơn h2 rõ một bậc */
+  --fs-stat: clamp(2.6rem, min(4.4vw, 10svh), 5.5rem);
+  --fs-display: clamp(5rem, min(19vw, 30svh), 20rem);
 
   /* Góc vuông: ảnh, khối và nút (phong cách tập đoàn hiện đại) */
   --radius-s: 0px;
   --radius-m: 0px;
   --radius-l: 0px;
 
-  --container: 1280px;
-  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  /* Giãn chữ cho nhãn chữ đơn cách in hoa; hai mức bóng đổ (nổi nhẹ, nổi rõ) */
+  --ls-label: .06em;        /* nhãn chữ nhỏ in hoa: mọi nhãn, chip trạng thái dùng chung */
+  --shadow-1: 0 10px 30px -22px rgba(17, 19, 24, .45);
+  --shadow-2: 0 24px 48px -24px rgba(17, 19, 24, .4);
+
+  --container: 1680px;      /* gần tràn khung, như bản vẽ */
+  --gutter: clamp(1.25rem, 6.8vw, 8.25rem); /* lề hai bên ~130px trên màn 1920: nội dung lùi vào giữa, không sát mép (theo trang chủ 12/2026) */
   --section: clamp(2.75rem, 5vw, 4rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -69,12 +96,14 @@
 }
 
 /* Khối nền tối (son đen): đảo màu chữ, viền, điểm nhấn và nút */
-.on-dark, .section--dark {
+.on-dark, .section--dark, .section--maroon {
   --surface: rgba(255, 255, 255, 0.05);
   --white: rgba(255, 255, 255, 0.06);
   --line: rgba(255, 255, 255, 0.12);
   --ink: #f5f6f8;
-  --ink-soft: rgba(235, 238, 243, 0.68);
+  --ink-soft: rgba(235, 238, 243, 0.7);
+  --ink-mute: rgba(235, 238, 243, 0.45);
+  --hair: rgba(255, 255, 255, 0.14);
   --accent: var(--signal);
   --accent-soft: rgba(255, 90, 102, 0.1);
   --accent-line: rgba(255, 90, 102, 0.4);
@@ -90,7 +119,7 @@ html { interpolate-size: allow-keywords; -webkit-text-size-adjust: 100%; scroll-
 html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--maroon) 55%, transparent) var(--ivory); }
 html::-webkit-scrollbar { width: 10px; }
 html::-webkit-scrollbar-track { background: var(--ivory); }
-html::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--maroon) 55%, transparent); border-radius: 10px; border: 2px solid var(--ivory); }
+html::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--maroon) 55%, transparent); border-radius: 0; border: 2px solid var(--ivory); }
 html::-webkit-scrollbar-thumb:hover { background: var(--maroon); }
 body {
   margin: 0;
@@ -109,8 +138,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 button, input, textarea, select { font: inherit; color: inherit; }
 
 h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
-h1 { font-size: var(--fs-3xl); line-height: 1.04; letter-spacing: -0.025em; }
-h2 { font-size: var(--fs-2xl); line-height: 1.08; letter-spacing: -0.02em; }
+/* Tiêu đề lớn nét mảnh, giãn dòng chặt */
+h1 { font-size: var(--fs-3xl); font-weight: 300; line-height: 1.04; letter-spacing: -0.035em; }
+h2 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
+/* Tiêu đề hai tông: phần sau màu xám (components/TwoToneTitle.astro) */
+.tt-soft { color: var(--ink-mute); }
 h3 { font-size: var(--fs-xl); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
 p { margin: 0; text-wrap: pretty; }
 
@@ -124,21 +156,21 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- Bố cục ---------- */
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
 .section { position: relative; padding-block: var(--section); }
-.section--tint { background-color: var(--ivory); background-image: radial-gradient(rgba(15, 17, 21, .09) 1px, transparent 1.2px); background-size: 24px 24px; }
-.brand-bg, .section--dark { background-color: var(--lacquer); }
-/* Khối tối: lưới mảnh + quầng đỏ mờ ở góc */
-.section--dark { background-image: radial-gradient(60rem 30rem at 100% 0%, rgba(200, 32, 46, .22), transparent 60%), linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: auto, 64px 64px, 64px 64px; background-position: 0 0, -1px -1px, -1px -1px; }
-.section--dark .lead { color: var(--ink-soft); }
+.section--tint { background-color: var(--stone); }
+.brand-bg { background-color: var(--lacquer); }
+/* Khối đậm: đen trơn hoặc đỏ đô trơn, chữ sáng */
+.section--dark { background-color: var(--night); }
+.section--maroon { background-color: var(--maroon); }
+.section--dark .lead, .section--maroon .lead { color: var(--ink-soft); }
 
 .section-head { display: grid; gap: .7rem; max-width: 46rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .section-head--split { max-width: none; grid-template-columns: 1fr; align-items: end; }
 @media (min-width: 900px) { .section-head--split { grid-template-columns: 1fr 1fr; gap: 3rem; } }
-.lead { font-size: 1rem; color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
+.lead { font-size: var(--fs-base); color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
 
-/* Nhãn nhỏ phía trên tiêu đề: chữ mono in hoa, ô vuông đỏ */
-.eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
-.eyebrow::before { content: ''; width: 7px; height: 7px; background: var(--maroon); }
-.on-dark .eyebrow::before, .section--dark .eyebrow::before { background: var(--gold-light); }
+/* Nhãn phần "■ Nhãn": ô vuông nhỏ màu chữ + chữ thường cỡ nhỏ */
+.eyebrow { display: inline-flex; align-items: center; gap: .7rem; margin: 0 0 1rem; font-family: var(--font-sans); font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); font-weight: 500; letter-spacing: 0; line-height: 1.3; text-transform: none; color: var(--ink); }
+.eyebrow::before { content: ''; flex: none; width: 10px; height: 10px; background: currentColor; }
 .glow-text { color: var(--accent); }
 
 /* Hiệu ứng trang trí của bản cũ: đã bỏ, giữ lớp rỗng để không vỡ trang nào còn dùng */
@@ -155,7 +187,7 @@ p { margin: 0; text-wrap: pretty; }
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
   min-height: 44px; padding: .65rem 1.2rem; border-radius: var(--radius-s); border: 0;
   background: var(--b-bg); color: var(--b-fg);
-  font-weight: 600; font-size: .92rem; line-height: 1.2; text-decoration: none; cursor: pointer;
+  font-weight: 600; font-size: var(--fs-base); line-height: 1.2; text-decoration: none; cursor: pointer;
   transition: background-color .2s, color .2s, box-shadow .2s;
 }
 .btn--primary { --b-bg: var(--btn-bg); --b-fg: var(--btn-fg); }
@@ -167,14 +199,32 @@ p { margin: 0; text-wrap: pretty; }
 .btn svg { transition: transform .25s var(--ease-out); }
 .btn:hover svg { transform: translateX(3px); }
 
-/* Liên kết dạng "XEM THÊM ›": chữ in hoa nhỏ, mũi tên trượt khi rê chuột */
+/* Liên kết chữ "Xem thêm →": chữ thường cỡ nhỏ, mũi tên trượt khi rê chuột */
 .link {
-  display: inline-flex; align-items: center; gap: .45rem; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: .45rem; font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; text-transform: none;
   color: var(--ink); text-decoration: none; transition: color .2s;
 }
 .link svg { width: 15px; height: 15px; color: var(--accent); transition: transform .25s var(--ease-out); }
 .link:hover { color: var(--accent); }
 .link:hover svg { transform: translateX(4px); }
+
+/* ---------- Nút tách đôi: ô chữ + ô vuông mũi tên (components/SplitButton.astro) ----------
+   .sbtn--light: ô chữ trắng · .sbtn--maroon: ô chữ đỏ đô · .sbtn--son: ô chữ đỏ son (trên nền tối, ảnh) */
+.sbtn {
+  --sb-bg: #fff; --sb-fg: #111318; --sb-ic-bg: #111318; --sb-ic-fg: #fff; /* màu cố định: không đảo trong khối tối */
+  display: inline-flex; align-items: stretch; gap: 0; min-height: 44px; padding: 3px; background: var(--sb-bg); color: var(--sb-fg);
+  font-size: var(--fs-sm); font-weight: 500; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; border: 0;
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, .12); transition: background-color .25s, color .25s;
+}
+.sbtn-label { display: flex; align-items: center; padding: .55rem 1.6rem .55rem .9rem; }
+.sbtn-ic { display: grid; place-items: center; flex: none; width: 38px; background: var(--sb-ic-bg); color: var(--sb-ic-fg); transition: background-color .25s; }
+.sbtn-ic svg { transition: transform .3s var(--ease-out); }
+.sbtn:hover .sbtn-ic svg, .sbtn:focus-visible .sbtn-ic svg { transform: translateX(3px); }
+.sbtn--maroon { --sb-bg: var(--maroon); --sb-fg: #fff; box-shadow: none; }
+.sbtn--maroon:hover { --sb-bg: var(--maroon-bright); }
+.sbtn--son { --sb-bg: var(--son); --sb-fg: #fff; box-shadow: none; }
+.sbtn--son:hover { --sb-bg: #b01b28; }
+.sbtn--light:hover { --sb-ic-bg: var(--maroon); }
 
 /* ---------- Tông màu theo giải pháp ---------- */
 .tone-lagoon { --tone: var(--maroon); --tone-strong: var(--maroon-deep); --tone-soft: rgba(104, 10, 18, 0.07); }
@@ -183,20 +233,21 @@ p { margin: 0; text-wrap: pretty; }
 
 .chip {
   display: inline-flex; align-items: center; gap: .4rem; min-height: 26px;
-  padding: .15rem .55rem; border-radius: 4px; font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .02em;
+  padding: .15rem .55rem; border-radius: 0; font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--ls-label);
   background: var(--tone-soft, var(--accent-soft)); color: var(--tone, var(--accent));
 }
 
-/* Hiện dần khi cuộn tới, chạy một lần (lớp rv-wait / rv-go do main.ts gắn) */
+/* Hiện dần khi cuộn tới, chạy một lần (lớp rv-wait / rv-go do main.ts gắn).
+   Ngắn và nhẹ để không có lúc người xem thấy khối trống; bắt đầu chạy trước khi khối vào màn hình. */
 @media (prefers-reduced-motion: no-preference) {
   .rv-wait { opacity: 0 !important; }
-  .rv-go { animation: rv-up .9s var(--ease-out) var(--d, 0ms) backwards; }
-  .rv-go[data-reveal="img"] { animation: rv-img 1.2s var(--ease-out) var(--d, 0ms) backwards; }
-  .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.8s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go { animation: rv-up .55s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] { animation: rv-img .7s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.1s var(--ease-out) var(--d, 0ms) backwards; }
 }
-@keyframes rv-up { from { opacity: 0; transform: translateY(28px); } }
-@keyframes rv-img { from { opacity: 0; clip-path: inset(18% 0 0 0); transform: translateY(36px); } }
-@keyframes rv-zoom { from { transform: scale(1.18); } }
+@keyframes rv-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rv-img { from { opacity: 0; clip-path: inset(10% 0 0 0); transform: translateY(18px); } }
+@keyframes rv-zoom { from { transform: scale(1.08); } }
 
 /* Thanh tiến độ cuộn trang (thay cho thanh cuộn đã ẩn) */
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; background: var(--maroon); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
@@ -225,6 +276,6 @@ p { margin: 0; text-wrap: pretty; }
 .car-prog { position: relative; flex: 1; height: 2px; background: var(--line); overflow: hidden; }
 .car-prog i { position: absolute; inset: 0 auto 0 0; width: 20%; background: var(--ink); transition: width .2s linear; }
 .car-arrows { display: flex; gap: .5rem; }
-.car-arrows button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
+.car-arrows button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
 .car-arrows button:hover:not([disabled]) { background: var(--maroon); border-color: var(--maroon); color: #fff; }
 .car-arrows button[disabled] { opacity: .35; cursor: default; }

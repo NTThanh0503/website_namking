@@ -10,7 +10,7 @@ const t = {
     subject: `Yêu cầu tư vấn mới từ website ${company.name}`,
     name: 'Họ và tên', namePh: 'Nguyễn Văn An', phone: 'Số điện thoại', optional: '(không bắt buộc)', emailPh: 'ban@congty.vn',
     interest: 'Bạn quan tâm đến', message: 'Nội dung cần tư vấn',
-    messagePh: 'Ví dụ: Xưởng gốm làng nghề, muốn có tour 360° và nhận đặt lịch trải nghiệm trực tuyến.',
+    messagePh: 'Ví dụ: Xã có 40 di tích, muốn số hóa hồ sơ và làm tour 360°. Hoặc: khu du lịch cần bản đồ hành trình và trang giới thiệu điểm đến.',
     submit: 'Gửi yêu cầu tư vấn',
     invalid: 'Vui lòng điền đủ họ tên, số điện thoại và nội dung cần tư vấn.', sending: 'Đang gửi…',
     success: 'Đã gửi yêu cầu. Chúng tôi sẽ gọi lại cho bạn trong giờ làm việc.',
@@ -20,7 +20,7 @@ const t = {
     subject: `New consultation request from the ${company.name} website (English)`,
     name: 'Full name', namePh: 'John Smith', phone: 'Phone number', optional: '(optional)', emailPh: 'you@company.com',
     interest: 'You are interested in', message: 'How can we help?',
-    messagePh: 'E.g. a craft village pottery workshop wanting a 360° tour and online experience bookings.',
+    messagePh: 'E.g. a commune with 40 heritage sites wanting digital records and 360° tours. Or: a tourist area needing a journey map and a destination page.',
     submit: 'Send request',
     invalid: 'Please fill in your name, phone number and message.', sending: 'Sending…',
     success: 'Request sent. We will call you back during working hours.',
@@ -55,7 +55,7 @@ import Icon from './Icon.astro';
       {services.map((s, i) => (
         <label class={`choice tone-${s.tone}`}>
           <input type="checkbox" name="dich_vu" value={s.name} checked={i === 0} />
-          <span><Icon name={s.icon} size={18} /> {s.name}</span>
+          <span>{s.name}</span>
         </label>
       ))}
     </div>
@@ -67,36 +67,39 @@ import Icon from './Icon.astro';
   </label>
 
   <div class="submit-row">
-    <button class="btn btn--primary" type="submit"><Icon name="send" size={18} /> {t.submit}</button>
+    <button class="sbtn sbtn--maroon" type="submit"><span class="sbtn-label">{t.submit}</span><span class="sbtn-ic" aria-hidden="true"><Icon name="arrow" size={18} /></span></button>
     <p class="status" data-status role="status" aria-live="polite"></p>
   </div>
 </form>
 
 <style>
-  .form { display: grid; gap: 1.2rem; }
-  .row2 { display: grid; gap: 1.2rem; }
+  .form { display: grid; gap: 1.3rem; }
+  .row2 { display: grid; gap: 1.3rem; }
   @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
-  .field { display: grid; gap: .45rem; border: 0; padding: 0; margin: 0; min-width: 0; }
-  .field > span, legend { font-weight: 600; font-size: .95rem; padding: 0; margin-bottom: .45rem; }
-  .field em { font-weight: 400; color: var(--ink-soft); }
+  .field { display: grid; gap: .45rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .field > span, legend { margin-bottom: .4rem; padding: 0; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-mute); }
+  .field em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; }
   input:not([type='checkbox']), textarea {
-    width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 0; background: var(--white);
-    box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s; resize: vertical;
+    width: 100%; padding: .85rem 1rem; border: 0; border-radius: 0; background: var(--stone);
+    box-shadow: inset 0 -1px 0 var(--hair); font-size: var(--fs-base); transition: box-shadow .25s, background-color .25s; resize: vertical;
   }
-  input:hover, textarea:hover { box-shadow: inset 0 0 0 1px var(--accent-line); }
-  input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft); }
+  input:hover, textarea:hover { box-shadow: inset 0 -1px 0 var(--ink-mute); }
+  input:focus, textarea:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 1.5px var(--maroon); }
   .was-validated :invalid { box-shadow: inset 0 0 0 1.5px var(--danger); }
-  ::placeholder { color: #a08e8f; }
+  ::placeholder { color: #8b8f98; }
 
-  .choices { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 1px; background: var(--hair); box-shadow: 0 0 0 1px var(--hair); }
+  .choice { position: relative; flex: 1 1 auto; }
   .choice input { position: absolute; opacity: 0; pointer-events: none; }
-  .choice span { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem 1rem; border-radius: var(--radius-s); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; font-weight: 600; font-size: .95rem; transition: background-color .25s, color .25s, box-shadow .25s; }
-  .choice input:checked + span { background: var(--tone-soft); color: var(--tone); box-shadow: inset 0 0 0 1.5px var(--tone); }
-  .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .choice span { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 44px; padding: .55rem .9rem; background: #fff; font-size: var(--fs-sm); font-weight: 500; text-align: center; cursor: pointer; transition: background-color .2s, color .2s; }
+  .choice span:hover { background: var(--stone); }
+  .choice input:checked + span { background: var(--maroon); color: #fff; }
+  .choice input:focus-visible + span { outline: 2px solid var(--maroon); outline-offset: 2px; position: relative; z-index: 1; }
 
   .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: .4rem; }
+  button.sbtn { border: 0; font: inherit; font-weight: 500; cursor: pointer; }
   button[data-loading] { opacity: .7; cursor: progress; }
-  .status { font-size: .95rem; }
+  .status { font-size: var(--fs-sm); }
   .status[data-state='success'] { color: var(--success); font-weight: 600; }
   .status[data-state='error'] { color: var(--danger); font-weight: 600; }
 </style>

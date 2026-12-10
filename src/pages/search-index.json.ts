@@ -34,7 +34,7 @@ async function build(lang: Lang): Promise<SearchEntry[]> {
   const L = (u: string) => localizePath(u, lang);
   const posts = await getPosts(lang);
   return [
-    ...pages[lang].map((p) => ({ type: 'page' as const, ...p, text: p.url === '/lien-he' ? `${p.text} ${company.phone} ${company.email} ${company.address}` : p.text, url: L(p.url) })),
+    ...pages[lang].map((p) => ({ type: 'page' as const, ...p, text: p.url === '/lien-he' ? `${p.text} ${company.phone} ${company.email ?? ''} ${company.address}` : p.text, url: L(p.url) })),
     ...services.map((s) => ({
       type: 'service' as const,
       title: s.title,

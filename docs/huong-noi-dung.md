@@ -58,7 +58,11 @@ Mỗi trang giải pháp trả lời đủ bảy câu: vấn đề (`problem`), 
 
 ## 6. Việc cần làm khi có dữ liệu thật
 
-- Thay số điện thoại, email, mã số thuế, tên pháp lý, đội ngũ trong `src/data/site.ts`.
-- Xác nhận tình trạng từng chức năng và các con số (140+ di tích, 72/74 di tích, 14 di tích quốc gia).
+- Thay tên pháp lý, đội ngũ trong `src/data/site.ts` (email: info@namking.vn).
+- Xác nhận tình trạng từng chức năng và các con số trang chủ: 146 di tích trong danh mục số (72 + 74), 28 di tích quốc gia (14 + 14), 5+ tour 360°, 21 điểm nhìn tour Đình Cổ Chế.
+- Ảnh di sản lấy từ hai cổng Bình Minh, Đại Xuyên (`public/images/du-an`); ảnh chụp giao diện ở `public/images/san-pham`. Khi giao diện cổng thay đổi, chụp lại ảnh màn hình.
+- Phần đầu trang chủ: mô hình 3D minh họa một ngôi đình làng Bắc Bộ dạng nét khung, vẽ bằng code (`src/scripts/model3d.ts`), không dùng ảnh. Nền đỏ đô theo logo. Ghi rõ "minh họa" vì không phải bản quét của di tích cụ thể.
+- Quy chuẩn giao diện ở `src/styles/global.css` (`:root`): chỉ dùng cỡ chữ `--fs-*`, bóng `--shadow-1/2`, góc vuông, phông Inter Tight / Inter / JetBrains Mono. Không thêm cỡ chữ, bóng hay bo góc lẻ trong từng thành phần.
+- Bản minh họa hỏi đáp AI (`src/components/AiDemo.astro`) dùng câu trả lời soạn sẵn từ hồ sơ Đình Nội; thay bằng demo thật khi trợ lý sẵn sàng.
 - Bổ sung demo: sơ đồ kho dữ liệu, màn hình quản trị, demo AI có kiểm duyệt, mô hình 3D, bản sao số mẫu.
 - Quyết định giữ, thu gọn hay bỏ phần Kể Miền Di Sản (tài liệu 2027 chỉ vận hành nội dung dưới thương hiệu Nam Kinh Digital).

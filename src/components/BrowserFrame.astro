@@ -1,0 +1,26 @@
+---
+// Khung trình duyệt chứa ảnh chụp màn hình sản phẩm (cổng di sản số): thanh địa chỉ + ảnh giao diện thật.
+interface Props {
+  src: string;
+  alt: string;
+  url?: string; // địa chỉ hiện trên thanh trình duyệt, vd: disanbinhminh.com/ban-do; chuỗi rỗng: ô địa chỉ trắng, không chữ
+  class?: string;
+  eager?: boolean;
+}
+const { src, alt, url, class: cls, eager = false } = Astro.props;
+---
+<figure class:list={['bf', cls]}>
+  <div class="bf-bar" aria-hidden="true">
+    <span class="bf-dots"><i></i><i></i><i></i></span>
+    {url !== undefined && <span class="bf-url">{url || ' '}</span>}
+  </div>
+  <img src={src} alt={alt} width="1440" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</figure>
+<style>
+  .bf { margin: 0; overflow: hidden; border-radius: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15, 17, 21, .08), var(--shadow-2); }
+  .bf-bar { display: flex; align-items: center; gap: .7rem; height: 26px; padding-inline: .7rem; background: #f3f1ee; border-bottom: 1px solid rgba(15, 17, 21, .08); }
+  .bf-dots { display: inline-flex; gap: 5px; }
+  .bf-dots i { width: 8px; height: 8px; border-radius: 0; background: #d6d1cb; }
+  .bf-url { flex: 1; min-width: 0; overflow: hidden; padding: .1rem .6rem; border-radius: 0; background: #fff; font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.5; color: var(--ink-soft); white-space: nowrap; text-overflow: ellipsis; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; object-fit: cover; object-position: top; }
+</style>

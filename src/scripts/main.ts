@@ -85,12 +85,13 @@ function initMenu() {
    Tự gắn data-reveal cho các khối chính của mọi trang: "img" (thẻ ảnh: hé lộ từ dưới lên + ảnh thu về khung),
    "up" (chữ, thẻ: trượt lên và hiện dần). Phần tử cùng hàng hiện nối tiếp nhau. */
 const RV_IMG = ['.stack-card', '.aud-card', '.proj-item', '.news-grid > *', '.facts-art', '.about-art', '.word-band'];
-const RV_UP = ['.eco-intro > *', '.eco-strip', '.head-row', '[data-tabs]', '.about-copy > .eyebrow', '.about-copy > h2', '.about-copy > .link', '.eco > li', '.section-head', '.facts-copy > h2', '.facts-copy > .link', '.stat', '.tiers > li', '.process > li', '.process-title', '.chain > li', '.diffs > *', '.faq-grid > *', '.car-ctl'];
+const RV_UP = ['.proj-grid > *', '.eco-intro > *', '.eco-strip', '.head-row', '[data-tabs]', '.about-copy > .eyebrow', '.about-copy > h2', '.about-copy > .link', '.eco > li', '.section-head', '.facts-copy > h2', '.facts-copy > .link', '.stat', '.tiers > li', '.process > li', '.process-title', '.chain > li', '.diffs > *', '.faq-grid > *', '.car-ctl'];
 function initReveal() {
   const main = document.querySelector('main');
   if (!main) return;
   const mark = (el: Element, kind: string) => {
-    if (el.hasAttribute('data-reveal') || el.closest('[data-hero]')) return;
+    // Phần có data-inview tự lo hiệu ứng riêng (CSS của trang) nên không gắn hiệu ứng chung
+    if (el.hasAttribute('data-reveal') || el.closest('[data-hero]') || el.closest('[data-inview]')) return;
     el.setAttribute('data-reveal', kind);
   };
   RV_IMG.forEach((sel) => main.querySelectorAll(sel).forEach((el) => mark(el, 'img')));
@@ -106,8 +107,11 @@ function initReveal() {
   els.forEach((el) => {
     if (el.style.getPropertyValue('--d')) return;
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute('data-reveal'));
-    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 5) * 90}ms`);
+    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 4) * 60}ms`);
   });
+  // Chỉ chờ hiệu ứng với khối còn ở phía dưới màn hình; khối đang thấy hoặc đã cuộn qua (mở lại trang, bấm liên kết #mục) hiện ngay
+  const vh = window.innerHeight;
+  const pending = els.filter((el) => { const r = el.getBoundingClientRect(); return r.top >= vh; });
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
@@ -115,8 +119,27 @@ function initReveal() {
       en.target.classList.add('rv-go');
       io.unobserve(en.target);
     });
-  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-  els.forEach((el) => { el.classList.add('rv-wait'); io.observe(el); });
+  }, { rootMargin: '0px 0px 8% 0px', threshold: 0 });
+  pending.forEach((el) => { el.classList.add('rv-wait'); io.observe(el); });
+}
+
+/* ---------- Hiệu ứng riêng của từng phần khi cuộn tới (một lần) ----------
+   Phần có data-inview: còn ở dưới màn hình thì gắn is-pending (ẩn), khi lộ ~25% thì đổi sang is-in để CSS của phần đó chạy. */
+function initInView() {
+  if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  const vh = window.innerHeight;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.replace('is-pending', 'is-in');
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.25 });
+  document.querySelectorAll<HTMLElement>('[data-inview]:not(.is-in)').forEach((el) => {
+    if (el.getBoundingClientRect().top < vh * 0.75) { el.classList.add('is-in'); return; } // đang thấy sẵn: chạy luôn
+    el.classList.add('is-pending');
+    io.observe(el);
+  });
 }
 
 /* ---------- Đếm số ---------- */
@@ -161,8 +184,11 @@ function initTabs() {
       root.style.setProperty('--active', String(i));
       if (focus) tabs[i].focus();
     };
+    const hover = root.hasAttribute('data-tabs-hover');
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => select(i));
+      // data-tabs-hover: rê chuột lên mục cũng chọn mục (danh sách chữ lớn)
+      if (hover) t.addEventListener('mouseenter', () => select(i));
       t.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select((i + 1) % tabs.length, true); }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
@@ -254,7 +280,7 @@ function initCarousels() {
     if (!track) return;
     const step = () => {
       const item = track.firstElementChild as HTMLElement | null;
-      return item ? item.offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0') : track.clientWidth * 0.8;
+      return item ? item.offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) : track.clientWidth * 0.8;
     };
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
@@ -296,6 +322,84 @@ function initCarousels() {
 function initHero() {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) requestAnimationFrame(() => hero.classList.add('is-ready'));
+  // Phần đầu trang chủ: mô hình 3D đình làng (tải riêng, chỉ khi trang có khung vẽ)
+  const m3 = document.querySelector<HTMLCanvasElement>('[data-m3]');
+  if (m3 && !m3.dataset.bound) {
+    m3.dataset.bound = '1';
+    import('./model3d').then((m) => m.mountModel(m3, reduceMotion()));
+  }
+}
+
+/* ---------- Chuỗi giá trị (trang chủ): rê chuột / chọn một bước thì tô tầng tương ứng trong hình năm tầng ---------- */
+function initSteps() {
+  document.querySelectorAll<HTMLElement>('[data-steps]').forEach((root) => {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const slabs = [...root.querySelectorAll<SVGGElement>('.slab')];
+    const set = (i: number) => {
+      steps.forEach((s, j) => s.classList.toggle('is-now', j === i));
+      slabs.forEach((g) => { const k = Number(g.dataset.i); g.classList.toggle('is-now', k === i); g.classList.toggle('is-on', k < i); });
+    };
+    steps.forEach((s, i) => {
+      s.addEventListener('mouseenter', () => set(i));
+      s.addEventListener('focusin', () => set(i));
+    });
+    set(0);
+  });
+}
+
+/* ---------- Băng chuyền dự án (trang chủ): ảnh giữa lớn, hai bên hé ảnh kề, lướt vòng không có điểm cuối ----------
+   Nhân bản slide đầu và cuối (và thêm một vòng nếu ít slide) để hai bên luôn có ảnh; khi trượt tới bản sao thì
+   nhảy về slide thật tương ứng mà không có chuyển động. Hỗ trợ nút, phím mũi tên và vuốt/kéo. */
+function initProjCarousel() {
+  document.querySelectorAll<HTMLElement>('[data-pcar]').forEach((root) => {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const track = root.querySelector<HTMLElement>('[data-pcar-track]');
+    const real = [...root.querySelectorAll<HTMLElement>('[data-pcar-slide]')];
+    if (!track || real.length < 2) return;
+    const n = real.length;
+    const ghost = (el: HTMLElement) => { const c = el.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', ''); c.removeAttribute('aria-label'); return c; };
+    // Trước: hai slide cuối; sau: hai slide đầu (đủ cho hai bên hé ra kể cả khi chỉ có 2 dự án)
+    const before = [real[(n - 2 + n) % n], real[n - 1]].map(ghost);
+    const after = [real[0], real[1 % n]].map(ghost);
+    before.forEach((c) => track.insertBefore(c, real[0]));
+    after.forEach((c) => track.appendChild(c));
+    const all = [...track.children] as HTMLElement[];
+    const off = before.length;
+    let i = off;
+    const place = (anim: boolean) => {
+      const s = all[i];
+      const view = track.parentElement!;
+      const x = s.offsetLeft - (view.clientWidth - s.offsetWidth) / 2;
+      track.classList.toggle('is-anim', anim && !reduceMotion());
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+      all.forEach((el, j) => el.classList.toggle('is-current', j === i));
+      real.forEach((el) => el.toggleAttribute('inert', el !== all[i]));
+    };
+    const settle = () => {
+      if (i < off) i += n; else if (i >= off + n) i -= n; else return;
+      place(false);
+    };
+    let timer = 0;
+    // transitionend có thể không tới (tab ẩn, giảm chuyển động): hẹn giờ dự phòng để luôn về slide thật
+    const go = (d: number) => { settle(); void track.offsetWidth; i += d; place(true); clearTimeout(timer); timer = window.setTimeout(settle, 760); };
+    track.addEventListener('transitionend', (e) => { if (e.target === track) settle(); });
+    root.querySelector('[data-pcar-prev]')?.addEventListener('click', () => go(-1));
+    root.querySelector('[data-pcar-next]')?.addEventListener('click', () => go(1));
+    root.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); });
+    // Vuốt / kéo ngang
+    let sx = 0, sy = 0, down = false;
+    root.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('a, button')) return; down = true; sx = e.clientX; sy = e.clientY; });
+    window.addEventListener('pointerup', (e) => {
+      if (!down) return; down = false;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy)) go(dx < 0 ? 1 : -1);
+    });
+    window.addEventListener('resize', () => place(false));
+    place(false);
+  });
 }
 
 /* ---------- Form liên hệ (Web3Forms – không cần backend) ---------- */
@@ -338,6 +442,7 @@ document.addEventListener('astro:page-load', () => {
   syncLangLinks();
   initScroll();
   initReveal();
+  initInView();
   initCounters();
   initToTop();
   initTabs();
@@ -347,4 +452,6 @@ document.addEventListener('astro:page-load', () => {
   initHeroSlider();
   initCarousels();
   initForms();
+  initSteps();
+  initProjCarousel();
 });

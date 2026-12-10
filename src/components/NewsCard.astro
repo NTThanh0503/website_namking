@@ -1,30 +1,56 @@
 ---
+// Thẻ bài viết. feature: bản lớn chia đôi (ảnh | chữ) cho bài mới nhất ở trang Tin tức.
 import type { Post } from '../i18n/posts';
 import { getLang, localizePath, locales } from '../i18n';
 import { getData } from '../data';
-import ArtTile from './ArtTile.astro';
-interface Props { post: Post; index?: number }
-const { post, index = 0 } = Astro.props;
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+interface Props { post: Post; index?: number; feature?: boolean }
+const { post, feature = false } = Astro.props;
 const lang = getLang(Astro.url);
 const { services } = getData(lang);
 const href = localizePath(`/tin-tuc/${post.id}`, lang);
 const svc = services.find((s) => s.slug === post.data.category)!;
 const date = post.data.date.toLocaleDateString(locales[lang], { day: '2-digit', month: '2-digit', year: 'numeric' });
+const read = { vi: 'Đọc bài', en: 'Read article' }[lang];
 ---
-<article class:list={['news', `tone-${svc.tone}`]}>
+<article class:list={['news', { 'news--feature': feature }]}>
   <a href={href} class="cover" tabindex="-1" aria-hidden="true">
-    <ArtTile image={post.data.image} icon={svc.icon} ratio="16 / 10" />
+    <Photo src={post.data.image} alt="" sizes={feature ? '(min-width: 960px) 50vw, 100vw' : '(min-width: 1040px) 33vw, (min-width: 700px) 50vw, 100vw'} />
   </a>
-  <div class="meta"><span class="chip">{svc.name}</span><time datetime={post.data.date.toISOString()}>{date}</time></div>
-  <h3><a href={href}>{post.data.title}</a></h3>
-  <p>{post.data.description}</p>
+  <div class="body">
+    <div class="meta"><span class="chip">{svc.name}</span><time datetime={post.data.date.toISOString()}>{date}</time></div>
+    <h3><a href={href}>{post.data.title}</a></h3>
+    <p>{post.data.description}</p>
+    <span class="more" aria-hidden="true">{read} <Icon name="arrow" size={16} /></span>
+  </div>
 </article>
 <style>
-  .news { display: flex; flex-direction: column; gap: .7rem; }
-  .news:hover :global(.photo) { transform: scale(1.03); }
-  .meta { display: flex; gap: .8rem; align-items: center; font-size: .82rem; color: var(--ink-soft); }
-  h3 { font-size: 1.08rem; }
-  h3 a { text-decoration: none; }
-  h3 a:hover { color: var(--maroon); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  p { color: var(--ink-soft); font-size: .9rem; }
+  .news { position: relative; display: flex; flex-direction: column; height: 100%; background: #fff; }
+  .cover { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--stone); }
+  .cover :global(.photo) { transition: transform .6s var(--ease-out); }
+  .news:hover .cover :global(.photo) { transform: scale(1.03); }
+  .body { display: flex; flex: 1; flex-direction: column; gap: .8rem; padding: 1.2rem clamp(1.1rem, 1.6vw, 1.5rem) 1.5rem; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; font-size: var(--fs-sm); color: var(--ink-mute); }
+  .chip { padding: .2rem .55rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; color: var(--maroon); }
+  h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  .news:has(h3 a:focus-visible) { outline: 2px solid var(--maroon); outline-offset: 2px; }
+  p { font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
+  .more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .6rem; font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
+  .more :global(svg) { transition: transform .3s var(--ease-out); }
+  .news:hover .more :global(svg) { transform: translateX(3px); }
+  .news:hover h3 { color: var(--maroon); }
+
+  @media (min-width: 960px) {
+    .news--feature { display: grid; grid-template-columns: 1fr 1fr; min-height: clamp(400px, 56svh, 560px); }
+    .news--feature .cover { aspect-ratio: auto; position: relative; }
+    .news--feature .cover :global(.photo) { position: absolute; inset: 0; }
+    .news--feature .body { justify-content: center; gap: 1.1rem; padding: clamp(2rem, 4vw, 4rem) var(--gutter); }
+    .news--feature h3 { font-size: var(--fs-4xl); line-height: 1.08; letter-spacing: -0.03em; max-width: 18ch; }
+    .news--feature p { max-width: 36rem; font-size: var(--fs-base); }
+    .news--feature .more { margin-top: 1rem; }
+  }
 </style>

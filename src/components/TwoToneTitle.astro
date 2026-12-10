@@ -1,0 +1,7 @@
+---
+// Tiêu đề hai tông: phần đầu màu chữ, phần sau màu xám (.tt-soft trong global.css).
+// Một câu vừa là tiêu đề vừa là đoạn dẫn. Ví dụ: <TwoToneTitle as="h2" a="Số hóa một lần," b="phát huy giá trị lâu dài." />
+interface Props { as?: 'h1' | 'h2' | 'h3' | 'p'; a: string; b?: string; id?: string; class?: string }
+const { as: Tag = 'h2', a, b, id, class: className } = Astro.props;
+---
+<Tag id={id} class:list={['tt', className]}>{a}{b && <> <span class="tt-soft">{b}</span></>}</Tag>

@@ -1,78 +1,368 @@
 ---
+// Trang Dự án (thiết kế lại):
+//   phần đầu: tiêu đề lớn + mục lục trang + bốn con số (lấy từ dữ liệu hai dự án, không tự đặt)
+//   → hai dự án đã triển khai: đầu dự án một hàng (số · tên · tình trạng · nút), ảnh lớn | thông tin, dải giao diện cổng
+//   → video sản phẩm (ba video, chỉ tải khi bấm phát)
+//   → mô hình mẫu dạng hàng danh mục có bộ lọc theo lĩnh vực (menu Dự án dẫn tới đây bằng ?linh-vuc=)
+//   → khối đỏ đô bốn thông điệp → dải liên hệ cuối trang (giữ kiểu cũ).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
-import CaseStudies from '../components/CaseStudies.astro';
-import Testimonials from '../components/Testimonials.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { getLang } from '../i18n';
+import SectionHead from '../components/SectionHead.astro';
+import SplitButton from '../components/SplitButton.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { productVideos } from '../data/videos';
+import { pic } from '../data/photos';
+import { getLang, localizePath } from '../i18n';
+import { getData } from '../data';
 const lang = getLang(Astro.url);
+const L = (href: string) => localizePath(href, lang);
+const { testimonials, caseStudies, projects, services } = getData(lang);
+const pad = (n: number) => String(n).padStart(2, '0');
+const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
+const cats = services.filter((s) => projects.some((p) => p.category === s.slug));
+const videos = productVideos.map((v) => ({ ...v, text: v[lang] }));
+// Con số tổng: cộng từ số liệu của từng dự án (ô 1 = di tích trong danh mục, ô 2 = di tích quốc gia)
+const sum = (k: number) => caseStudies.reduce((n, c) => n + Number(c.stats[k].value), 0);
 const t = {
   vi: {
-    title: 'Dự án',
-    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, cùng các mô hình mẫu cho di tích, bảo tàng, làng nghề và khu du lịch.',
-    hero: 'Dự án',
-    lead: 'Cổng di sản số cấp xã đã triển khai tại Hà Nội, và các mô hình mẫu cho thấy giải pháp áp dụng cho từng loại đơn vị.',
-    casesLabel: 'Đã triển khai',
-    casesTitle: 'Cổng di sản số cấp xã',
-    casesLead: 'Mỗi xã một website riêng: danh mục di tích có nguồn, bản đồ số, tour 360° và đời sống văn hóa của làng, để người dân và du khách cùng khám phá.',
-    modelsLabel: 'Mô hình mẫu',
-    modelsTitle: 'Giải pháp cho từng loại đơn vị',
-    modelsLead: 'Mô hình minh họa, chưa phải dự án đã bàn giao. Chọn giải pháp để xem mô hình phù hợp.',
+    title: 'Dự án', home: 'Trang chủ', crumbs: 'Đường dẫn',
+    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, video sản phẩm, cùng các mô hình mẫu cho di tích, bảo tàng, làng nghề và khu du lịch.',
+    lead: 'Hai cổng di sản số cấp xã tại Hà Nội, các video đã sản xuất và mô hình mẫu cho từng loại đơn vị.',
+    toc: 'Trên trang này', tocVideo: 'Video sản phẩm', tocModels: 'Mô hình mẫu',
+    stats: ['Cổng di sản số cấp xã', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
+    casesLabel: 'Đã triển khai', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
+    visit: 'Xem website', newTab: '(mở tab mới)', scope: 'Hạng mục', screens: 'Giao diện cổng di sản',
+    videoLabel: 'Video sản phẩm', videoA: 'Hình ảnh, tư liệu', videoB: 'thành câu chuyện.', play: 'Phát video',
+    modelsLabel: 'Mô hình mẫu', modelsA: 'Giải pháp cho từng loại đơn vị.', modelsB: 'Mô hình minh họa, chưa phải dự án đã bàn giao.',
+    filter: 'Lọc mô hình theo lĩnh vực', all: 'Tất cả', unit: 'mô hình',
     quotes: 'Thông điệp của chúng tôi',
     cta: 'Di sản của địa phương bạn có thể là dự án tiếp theo',
   },
   en: {
-    title: 'Projects',
-    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, plus pilot models for heritage sites, museums, craft villages and tourist areas.',
-    hero: 'Projects',
-    lead: 'Commune-level digital heritage portals delivered in Hanoi, and pilot models showing how our solutions fit each kind of organization.',
-    casesLabel: 'Delivered',
-    casesTitle: 'Commune digital heritage portals',
-    casesLead: 'A dedicated website for each commune: a sourced heritage register, a digital map, 360° tours and village culture, for residents and visitors alike.',
-    modelsLabel: 'Pilot models',
-    modelsTitle: 'Solutions for every kind of organization',
-    modelsLead: 'Illustrative models, not delivered projects. Pick a solution to see the relevant models.',
+    title: 'Projects', home: 'Home', crumbs: 'Breadcrumb',
+    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, product videos, plus pilot models for heritage sites, museums, craft villages and tourist areas.',
+    lead: 'Two commune digital heritage portals in Hanoi, the videos we have produced and pilot models for each kind of organization.',
+    toc: 'On this page', tocVideo: 'Product videos', tocModels: 'Pilot models',
+    stats: ['Commune heritage portals', 'Sites catalogued', 'National-level sites', 'Product videos'],
+    casesLabel: 'Delivered', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
+    visit: 'Visit the site', newTab: '(opens in a new tab)', scope: 'Scope', screens: 'Portal screens',
+    videoLabel: 'Product videos', videoA: 'Images and records', videoB: 'turned into stories.', play: 'Play video',
+    modelsLabel: 'Pilot models', modelsA: 'Solutions for every kind of organization.', modelsB: 'Illustrative models, not delivered projects.',
+    filter: 'Filter models by area', all: 'All', unit: 'models',
     quotes: 'Our message',
     cta: 'Your local heritage could be our next project',
   },
 }[lang];
+const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
 ---
 <BaseLayout title={t.title} description={t.desc}>
-  <PageHero
-    title={t.hero}
-    lead={t.lead}
-    crumbs={[{ label: t.title }]}
-    photo="projEco"
-  />
-  <section class="section" id="da-trien-khai" aria-labelledby="h-cases">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.casesLabel}</p>
-        <h2 id="h-cases">{t.casesTitle}</h2>
-        <p class="lead">{t.casesLead}</p>
+  <!-- Phần đầu: tiêu đề lớn | đoạn dẫn + mục lục; hàng con số bên dưới -->
+  <section class="pj-hero on-dark" data-hero>
+    <div class="hero-bg" aria-hidden="true"><Photo {...pic('projectsBg', lang)} alt="" sizes="100vw" eager /></div>
+    <nav aria-label={t.crumbs} class="crumbs">
+      <ol><li><a href={L('/')}>{t.home}</a></li><li><span aria-current="page">{t.title}</span></li></ol>
+    </nav>
+    <div class="hero-main">
+      <h1>{t.title}</h1>
+      <div class="hero-side">
+        <p class="lead">{t.lead}</p>
+        <nav class="toc" aria-label={t.toc}>
+          <ol>
+            {caseStudies.map((c, i) => <li><a href={`#${c.slug}`}><span>{pad(i + 1)}</span>{c.name}<Icon name="arrow" size={15} /></a></li>)}
+            <li><a href="#video-san-pham"><span>{pad(caseStudies.length + 1)}</span>{t.tocVideo}<Icon name="arrow" size={15} /></a></li>
+            <li><a href="#mo-hinh-mau"><span>{pad(caseStudies.length + 2)}</span>{t.tocModels}<Icon name="arrow" size={15} /></a></li>
+          </ol>
+        </nav>
       </div>
-      <CaseStudies />
     </div>
+    <dl class="hero-stats">
+      {heroStats.map((n, i) => <div><dt>{t.stats[i]}</dt><dd><span data-count={n}>{n}</span></dd></div>)}
+    </dl>
   </section>
-  <section class="section section--tint" id="mo-hinh-mau" aria-labelledby="h-models">
+
+  <!-- Hai dự án đã triển khai -->
+  <section class="section cases-sec" id="da-trien-khai" aria-labelledby="h-cases">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.modelsLabel}</p>
-        <h2 id="h-models">{t.modelsTitle}</h2>
-        <p class="lead">{t.modelsLead}</p>
+      <SectionHead eyebrow={t.casesLabel} id="h-cases" a={t.casesA} b={t.casesB} class="sec-head" />
+      {caseStudies.map((c, i) => (
+        <article class:list={['pj', { 'pj--flip': i % 2 === 1 }]} id={c.slug} aria-labelledby={`pj-${c.slug}`}>
+          <header class="pj-head" data-reveal>
+            <span class="pj-idx">{pad(i + 1)}</span>
+            <div class="pj-title">
+              <p class="pj-tag">{c.tagline}</p>
+              <h3 id={`pj-${c.slug}`}>{c.name}</h3>
+            </div>
+            <div class="pj-side">
+              <p class="pj-meta">
+                <span class:list={['pj-status', { 'is-live': c.live }]}>{c.status}</span>
+                <span class="pj-loc"><Icon name="pin" size={15} /> {c.location}</span>
+              </p>
+              <SplitButton href={c.url} label={t.visit} tone="maroon" external />
+            </div>
+          </header>
+          <div class="pj-body">
+            <div class="pj-photo" data-reveal><Photo src={c.image} alt={c.imageAlt} sizes="(min-width: 1080px) 58vw, 100vw" /></div>
+            <div class="pj-info" data-reveal style="--d:90ms">
+              <p class="pj-sum">{c.summary}</p>
+              <dl class="pj-stats">{c.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+              <p class="pj-label">{t.scope}</p>
+              <ul class="pj-scope">{c.features.map((f) => <li>{f}</li>)}</ul>
+              <div class="pj-photo2"><Photo src={c.image2} alt={c.image2Alt} sizes="(min-width: 1080px) 40vw, 100vw" /></div>
+            </div>
+          </div>
+          <div class="pj-screens">
+            <p class="sr-only">{t.screens}</p>
+            <ul class:list={['screens', `n${c.screens.length}`]}>
+              {c.screens.map((sc, j) => <li data-reveal style={`--d:${j * 80}ms`}><BrowserFrame src={sc.src} alt={sc.alt} url={host(c.url)} /></li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Video sản phẩm: nền tối, ba video -->
+  <section class="section vid-sec" id="video-san-pham" aria-labelledby="h-vid">
+    <div class="container">
+      <SectionHead eyebrow={t.videoLabel} id="h-vid" a={t.videoA} b={t.videoB} class="sec-head" />
+      <ul class="vids">
+        {videos.map((v, i) => (
+          <li class="vid" data-reveal style={`--d:${i * 90}ms`}>
+            <div class="vid-media">
+              <video preload="none" playsinline poster={v.poster} aria-label={v.text[1]}>
+                <source src={v.src} type="video/mp4" />
+              </video>
+              <button class="vid-play" type="button" aria-label={`${t.play}: ${v.text[1]}`}>
+                <span class="vid-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+                <span class="vid-len">{v.len}</span>
+              </button>
+            </div>
+            <p class="vid-loc">{v.text[0]} · <a href={L(`/giai-phap/${v.service}`)}>{svcName(v.service)}</a></p>
+            <h3>{v.text[1]}</h3>
+            <p class="vid-text">{v.text[2]}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mô hình mẫu: hàng danh mục, lọc theo lĩnh vực -->
+  <section class="section section--tint models-sec" id="mo-hinh-mau" aria-labelledby="h-models">
+    <div class="container" data-filter>
+      <SectionHead eyebrow={t.modelsLabel} id="h-models" a={t.modelsA} b={t.modelsB} class="sec-head" />
+      <div class="filters" role="group" aria-label={t.filter}>
+        <button type="button" data-filter-btn="all" aria-pressed="true">{t.all}</button>
+        {cats.map((s) => <button type="button" data-filter-btn={s.slug} aria-pressed="false">{s.name}</button>)}
+        <span class="count" data-filter-count data-unit={t.unit} aria-live="polite">{projects.length} {t.unit}</span>
       </div>
-      <ProjectGrid />
+      <ol class="models">
+        {projects.map((p, i) => (
+          <li class="model" data-cat={p.category} data-reveal style={`--d:${(i % 3) * 60}ms`}>
+            <div class="m-img">{p.image && <Photo src={p.image} alt={p.title} sizes="(min-width: 960px) 14rem, 100vw" />}</div>
+            <div class="m-main">
+              <p class="m-meta"><a class="m-chip" href={L(`/giai-phap/${p.category}`)}>{svcName(p.category)}</a><span>{p.location} · {p.year}</span></p>
+              <h3>{p.title}</h3>
+              <p class="m-client">{p.client}</p>
+            </div>
+            <p class="m-sum">{p.summary}</p>
+            <p class="m-goal">{p.result}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
-  <section class="section quotes">
-    <div class="container" data-reveal>
-      <h2 class="sr-only">{t.quotes}</h2>
-      <Testimonials />
-    </div>
+
+  <!-- Bốn thông điệp: khối đỏ đô -->
+  <section class="msg section--maroon" aria-labelledby="h-msg">
+    <h2 id="h-msg" class="eyebrow">{t.quotes}</h2>
+    <ul class="msg-list">
+      {testimonials.map((m, i) => (
+        <li>
+          <span class="msg-num">{pad(i + 1)}</span>
+          <p class="msg-q">{m.quote}</p>
+          <p class="msg-who"><strong>{m.name}</strong><span>{m.role}</span></p>
+        </li>
+      ))}
+    </ul>
   </section>
+
   <CtaBand title={t.cta} />
 </BaseLayout>
+
+<script>
+  // Video sản phẩm: chỉ tải khi bấm phát; phát video này thì dừng video khác
+  // ClientRouter: chạy lại mỗi lần trang được mở, không chỉ lần đầu
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('.vid-play').forEach((btn) => {
+      if (btn.dataset.bound) return; // nút này đã gắn sự kiện (hai trang dùng chung lớp .vid-play)
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const box = btn.parentElement!;
+        const v = box.querySelector('video')!;
+        document.querySelectorAll<HTMLVideoElement>('.vid video').forEach((o) => { if (o !== v) o.pause(); });
+        box.classList.add('is-on');
+        v.controls = true;
+        v.play();
+        v.focus();
+      });
+    });
+    // Mở từ menu Dự án (?linh-vuc=...): cuộn thẳng tới phần mô hình mẫu đã lọc
+    if (new URLSearchParams(location.search).has('linh-vuc')) {
+      const sec = document.getElementById('mo-hinh-mau');
+      if (sec) requestAnimationFrame(() => window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
+    }
+  });
+</script>
+
 <style>
-  .quotes { border-block: 1px solid var(--line); background: radial-gradient(40rem 24rem at 50% 0%, rgba(184, 67, 77, .1), transparent 70%), var(--surface); }
+  :global(.sec-head) { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  section[id] { scroll-margin-top: 72px; }
+
+  /* ===== Phần đầu ===== */
+  /* Nền: ảnh văn phòng công ty phủ lớp tối (trái đậm hơn để tiêu đề nổi), chữ trắng */
+  .pj-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: clamp(2rem, 4vw, 3.5rem); padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2.5rem, 5vw, 4rem); background: var(--night); color: #fff; }
+  .hero-bg { position: absolute; inset: 0; z-index: -2; }
+  .hero-bg :global(.photo) { width: 100%; height: 100%; object-fit: cover; }
+  .pj-hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgb(14 15 18 / .8) 0%, rgb(14 15 18 / .45) 50%, rgb(14 15 18 / .7) 100%), linear-gradient(0deg, rgb(14 15 18 / .55), transparent 40%); }
+  .pj-hero h1, .pj-hero .crumbs [aria-current], .pj-hero .toc a, .pj-hero .hero-stats dd { color: #fff; }
+  .pj-hero .crumbs li + li::before { background: #fff; }
+  .pj-hero .crumbs a { color: rgb(255 255 255 / .7); }
+  .pj-hero .lead, .pj-hero .hero-stats dt { color: rgb(255 255 255 / .78); }
+  .pj-hero .toc ol { border-top-color: rgb(255 255 255 / .7); }
+  .pj-hero .toc a { border-bottom-color: rgb(255 255 255 / .2); }
+  .pj-hero .toc a span { color: rgb(255 255 255 / .55); }
+  .pj-hero .toc a :global(svg) { color: #fff; }
+  .pj-hero .toc a:hover { color: #fff; background: rgb(255 255 255 / .06); }
+  .pj-hero .hero-stats div { border-top-color: rgb(255 255 255 / .25); }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); font-weight: 500; }
+  .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: var(--ink); }
+  .crumbs a { color: var(--ink-soft); text-decoration: none; }
+  .crumbs a:hover { color: var(--maroon); }
+  .hero-main { display: grid; gap: 2rem; }
+  .pj-hero h1 { font-size: clamp(4rem, 2rem + 9vw, 11rem); font-weight: 300; line-height: .9; letter-spacing: -0.055em; }
+  .hero-side { display: grid; gap: 1.5rem; align-content: end; }
+  .lead { max-width: 32rem; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .toc a { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--hair); color: var(--ink); text-decoration: none; font-weight: 500; transition: color .25s, padding .35s var(--ease-out); }
+  .toc a span { font-size: var(--fs-sm); font-weight: 400; color: var(--ink-mute); }
+  .toc a :global(svg) { color: var(--maroon); transform: rotate(90deg); }
+  .toc a:hover { padding-left: .5rem; color: var(--maroon); }
+  @media (min-width: 1080px) {
+    .hero-main { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(3rem, 6vw, 7rem); }
+  }
+  .hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; margin: 0; }
+  @media (min-width: 960px) { .hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .hero-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--hair); }
+  .hero-stats dt { font-size: var(--fs-sm); color: var(--ink-soft); }
+  .hero-stats dd { margin: 0; font-family: var(--font-display); font-size: clamp(2.4rem, 1.5rem + 2vw, 3.8rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+
+  /* ===== Hai dự án đã triển khai ===== */
+  .pj + .pj { margin-top: clamp(4rem, 8vw, 7rem); }
+  .pj-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.5rem; padding: 1.25rem 0 clamp(1.5rem, 3vw, 2.25rem); border-top: 1px solid var(--ink); }
+  .pj-idx { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 300; line-height: 1; color: var(--maroon); }
+  .pj-tag { font-size: var(--fs-sm); font-weight: 500; color: var(--ink-soft); }
+  .pj-head h3 { margin-top: .35rem; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.035em; }
+  .pj-side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .pj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .pj-status { padding: .25rem .55rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); }
+  .pj-status.is-live { background: #e3f1e8; color: #1f6b42; }
+  .pj-loc { display: inline-flex; align-items: center; gap: .3rem; }
+  @media (min-width: 960px) {
+    .pj-head { grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: end; }
+    .pj-side { grid-column: auto; flex-direction: column; align-items: flex-end; }
+  }
+
+  .pj-body { display: grid; gap: clamp(1.5rem, 3vw, 3rem); }
+  .pj-photo { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--stone); }
+  .pj-photo :global(.photo), .pj-photo2 :global(.photo) { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out); }
+  .pj:hover .pj-photo :global(.photo) { transform: scale(1.025); }
+  .pj-info { display: flex; flex-direction: column; gap: 1.1rem; }
+  .pj-sum { font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); }
+  .pj-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .5rem 0 0; border-top: 1px solid var(--hair); }
+  .pj-stats div { display: flex; flex-direction: column-reverse; gap: .35rem; padding: .9rem .75rem 0 0; }
+  .pj-stats dd { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 1.4rem + 2vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.045em; }
+  .pj-stats dt { font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-soft); }
+  .pj-label { margin-top: .6rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-mute); }
+  .pj-scope { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.4rem 0 0; padding: 0; list-style: none; }
+  .pj-scope li { padding: .35rem .65rem; background: var(--stone); font-size: var(--fs-sm); }
+  .pj-photo2 { display: none; position: relative; overflow: hidden; background: var(--stone); }
+  @media (min-width: 1080px) {
+    .pj-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .pj--flip .pj-photo { order: 1; }
+    .pj-photo { aspect-ratio: auto; min-height: 100%; }
+    .pj-photo2 { display: block; flex: 1; min-height: 180px; margin-top: .6rem; }
+  }
+
+  .pj-screens { margin-top: clamp(1.5rem, 3vw, 2.5rem); padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--stone); }
+  .screens { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .screens > li { min-width: 0; }
+  @media (min-width: 720px) { .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .screens.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* ===== Video sản phẩm: nền tối ===== */
+  .vid-sec { background: var(--night); color: #fff; }
+  .vid-sec :global(.eyebrow) { color: #fff; }
+  .vid-sec :global(.tt) { color: #fff; }
+  .vids { display: grid; gap: clamp(2rem, 3vw, 2.5rem) clamp(1rem, 2vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 760px) { .vids { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .vids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .vid { display: grid; align-content: start; gap: .6rem; }
+  .vid-media { position: relative; margin-bottom: .5rem; overflow: hidden; background: #000; }
+  .vid video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .vid-play { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0; border: 0; color: #fff; cursor: pointer; background: linear-gradient(to top, rgb(0 0 0 / .45), transparent 45%); }
+  .vid-icon { display: grid; place-items: center; width: 3.5rem; aspect-ratio: 1; background: var(--maroon); transition: transform .4s var(--ease-out); }
+  .vid-len { padding: 0 1rem; line-height: 3.5rem; font-size: var(--fs-sm); letter-spacing: .04em; background: rgb(0 0 0 / .55); }
+  .vid-play:hover .vid-icon, .vid-play:focus-visible .vid-icon { transform: scale(1.06); }
+  .vid-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .vid-media.is-on .vid-play { display: none; }
+  .vid-loc { font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
+  .vid-loc a { color: rgb(255 255 255 / .85); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
+  .vid-loc a:hover { color: #fff; text-decoration-color: #fff; }
+  .vid h3 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
+  .vid-text { font-size: var(--fs-sm); line-height: 1.55; color: rgb(255 255 255 / .7); }
+
+  /* ===== Mô hình mẫu: hàng danh mục ===== */
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1.5rem; }
+  .filters button { min-height: 40px; padding: .45rem .9rem; border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); transition: background-color .2s, color .2s, box-shadow .2s; }
+  .filters button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .filters button[aria-pressed='true'] { background: var(--maroon); color: #fff; box-shadow: none; }
+  .count { margin-left: auto; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .models { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .model { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .75rem 1.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--hair); }
+  .model.is-hidden { display: none; }
+  .model.pop { animation: pop .55s var(--ease-out); }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px); } }
+  .m-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; }
+  .m-img :global(.photo) { position: absolute; inset: 0; }
+  .m-main { display: grid; align-content: start; gap: .35rem; }
+  .m-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font-size: var(--fs-xs); color: var(--ink-soft); }
+  .m-chip { padding: .2rem .5rem; background: var(--chip); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); text-decoration: none; }
+  .m-chip:hover { background: var(--maroon); color: #fff; }
+  .model h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; }
+  .m-client { font-size: var(--fs-sm); color: var(--ink-soft); }
+  .m-sum, .m-goal { grid-column: 1 / -1; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  .m-goal { font-weight: 500; color: var(--ink); }
+  @media (min-width: 960px) {
+    .model { grid-template-columns: 11rem minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr); align-items: center; gap: 2rem; padding: 1.5rem 0; }
+    .m-sum, .m-goal { grid-column: auto; }
+    .m-goal { padding-left: 1.25rem; border-left: 1px solid var(--hair); }
+  }
+
+  /* ===== Bốn thông điệp: khối đỏ đô ===== */
+  .msg { padding: clamp(3rem, 6vw, 5rem) var(--gutter); color: #fff; }
+  .msg .eyebrow { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); font-family: var(--font-sans); font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); font-weight: 500; letter-spacing: 0; color: #fff; }
+  .msg-list { display: grid; list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, .2); }
+  @media (min-width: 720px) { .msg-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .msg-list { grid-template-columns: repeat(4, 1fr); } }
+  .msg-list li { display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem 1.5rem 1.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, .2); }
+  @media (min-width: 1080px) { .msg-list li { border-bottom: 0; } .msg-list li + li { padding-left: 1.5rem; border-left: 1px solid rgba(255, 255, 255, .2); } }
+  .msg-num { font-size: var(--fs-sm); color: rgba(255, 255, 255, .6); }
+  .msg-q { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; }
+  .msg-who { display: grid; gap: .15rem; margin-top: auto; font-size: var(--fs-sm); }
+  .msg-who strong { font-weight: 500; }
+  .msg-who span { color: rgba(255, 255, 255, .7); }
 </style>

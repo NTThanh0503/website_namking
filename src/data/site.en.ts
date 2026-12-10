@@ -12,7 +12,7 @@ export const company: typeof vi.company = {
   ...vi.company,
   community: 'Ke Mien Di San',
   positioning: 'The technology platform for developing heritage value',
-  tagline: 'Awakening the value of heritage through technology',
+  tagline: 'Awakening the value of heritage and brands through technology',
   description:
     'Nam Kinh Digital, the technology brand of NAM KINH GROUP, builds solutions to digitize, manage, preserve and promote cultural heritage, craft villages, museums and destinations.',
   address: '158 Chua Lang, Ba Dinh District, Hanoi, Vietnam',
@@ -198,7 +198,7 @@ export const services: Service[] = [
     ],
     outputs: ['A knowledge base and data scope', 'A test question set', 'A reviewed demo', 'Multilingual guides checked by people'],
     forWho: ['Site management boards and museums', 'Destinations welcoming international visitors', 'Cultural content editorial teams'],
-    demo: 'A Q&A demo on approved heritage data is being prepared, with a test question list and a named reviewer.',
+    demo: 'The preview below shows how the assistant answers: only from approved records, always citing sources, and saying clearly when the records have no answer. A working demo is being prepared with a test question list and a named reviewer.',
     limits: [
       'AI only answers within approved data',
       'AI can be wrong; everything published is reviewed by people',
@@ -298,10 +298,10 @@ export const differences: typeof vi.differences = {
 };
 
 export const stats: typeof vi.stats = [
-  { value: 7, suffix: '', label: 'Solution groups' },
-  { value: 5, suffix: '', label: 'Value chain steps' },
+  { value: 146, suffix: '', label: 'Sites in digital registers' },
+  { value: 28, suffix: '', label: 'National-ranked sites' },
   { value: 2, suffix: '', label: 'Commune heritage portals' },
-  { value: 140, suffix: '+', label: 'Heritage sites digitized' },
+  { value: 5, suffix: '+', label: '360° tours published' },
 ];
 
 export const caseStudies: typeof vi.caseStudies = [
@@ -325,6 +325,10 @@ export const caseStudies: typeof vi.caseStudies = [
     imageAlt: 'Dinh Noi communal house and its lotus pond from above, among the roofs of Binh Da village',
     image2: '/images/du-an/binh-minh-den-vi.webp',
     image2Alt: 'The front hall of Vi Temple seen from the courtyard',
+    screens: [
+      { src: '/images/san-pham/binh-minh-trang-chu.webp', alt: 'The Binh Minh heritage portal home page: drone video and site figures' },
+      { src: '/images/san-pham/binh-minh-ban-do.webp', alt: 'The digital map of 72 sites in Binh Minh commune with boundary and filters' },
+    ],
   },
   {
     slug: 'dai-xuyen',
@@ -346,6 +350,11 @@ export const caseStudies: typeof vi.caseStudies = [
     imageAlt: 'Co Che communal house beside its lake, red tile roofs among the village and fields, from above',
     image2: '/images/du-an/dai-xuyen-dinh-kim-quy.webp',
     image2Alt: 'The front of Kim Quy communal house with two stone lanterns, at sunset',
+    screens: [
+      { src: '/images/san-pham/dai-xuyen-danh-muc.webp', alt: 'The Dai Xuyen register of 74 sites, searchable and filterable by rank, type and village' },
+      { src: '/images/san-pham/dai-xuyen-tour-360.webp', alt: 'The Co Che 360° tour: guided route or free exploration' },
+      { src: '/images/san-pham/dai-xuyen-trang-chu.webp', alt: 'The Dai Xuyen heritage portal home page' },
+    ],
   },
 ];
 
