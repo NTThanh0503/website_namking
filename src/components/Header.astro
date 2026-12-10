@@ -10,7 +10,7 @@ import Photo from './Photo.astro';
 import { pic, type PhotoKey } from '../data/photos';
 
 const lang = getLang(Astro.url);
-const { nav, company, services, projects } = getData(lang);
+const { nav, company, caseStudies } = getData(lang);
 const L = (href: string) => localizePath(href, lang);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
@@ -24,7 +24,7 @@ const t = {
       { label: 'Hai thương hiệu', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
       { label: 'Lộ trình phát triển', desc: 'Giai đoạn 2026–2029', hash: 'chang-duong' },
     ],
-    allProjects: 'Tất cả dự án', allProjectsDesc: 'Xem toàn bộ dự án đã thực hiện',
+    videos: 'Video sản phẩm', allProjects: 'Tất cả dự án', allProjectsDesc: 'Xem toàn bộ dự án đã thực hiện',
     allNews: 'Xem tất cả bài viết',
   },
   en: {
@@ -36,7 +36,7 @@ const t = {
       { label: 'Two brands', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
       { label: 'Roadmap', desc: '2026–2029 phases', hash: 'chang-duong' },
     ],
-    allProjects: 'All projects', allProjectsDesc: 'Browse every project we have delivered',
+    videos: 'Product videos', allProjects: 'All projects', allProjectsDesc: 'Browse every project we have delivered',
     allNews: 'Read all articles',
   },
 }[lang];
@@ -50,7 +50,8 @@ const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'menuP
 const subs: Record<string, SubItem[]> = {
   '/gioi-thieu': t.about.map((a) => ({ label: a.label, desc: a.desc, href: L(`/gioi-thieu#${a.hash}`) })),
   '/du-an': [
-    ...services.filter((s) => projects.some((p) => p.category === s.slug)).map((s) => ({ label: s.name, href: L(`/du-an?linh-vuc=${s.slug}`) })),
+    ...caseStudies.map((c) => ({ label: c.name, href: L(`/du-an#${c.slug}`) })),
+    { label: t.videos, href: L('/du-an#video-san-pham') },
     { label: t.allProjects, href: L('/du-an'), all: true },
   ],
   '/tin-tuc': [
@@ -244,14 +245,6 @@ const subs: Record<string, SubItem[]> = {
 
 <style is:global>
   .site-header.menu-open { background: #fff; box-shadow: none; }
-  /* Trang có ảnh toàn màn hình: menu trong suốt, chữ trắng; cuộn xuống thì trở lại nền trắng */
   .site-header { transition: background-color .35s, border-color .35s, box-shadow .3s; }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) { background: transparent; border-bottom-color: rgba(255, 255, 255, .18); }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) .logo { --logo: #fff; }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) :is(.top, .icon-btn) { color: #fff; }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) .top::after { background: #fff; }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) .icon-btn:hover { color: #fff; background: rgba(255, 255, 255, .14); }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) .bar-lang .lang a { color: rgba(255, 255, 255, .75); }
-  html.has-hero .site-header:not(.is-scrolled):not(.menu-open) .bar-lang .lang a[aria-current='true'] { color: #fff; background: rgba(255, 255, 255, .12); box-shadow: inset 0 -2px 0 #fff; }
   html.menu-locked, html.search-open { overflow: hidden; }
 </style>

@@ -103,14 +103,14 @@ export const services: Service[] = [
     slug: 'so-hoa-di-san',
     name: 'Số hóa di sản',
     title: 'Số hóa di sản',
-    short: 'Chuyển tư liệu, thông tin, hình ảnh và hồ sơ di tích sang môi trường số.',
+    short: 'Chuyển tư liệu, hình ảnh và hồ sơ của di tích, hiện vật hay bộ sưu tập sang môi trường số.',
     intro:
       'Mỗi di tích hoặc hiện vật có một bản ghi số có tổ chức: tên gọi, vị trí, nguồn tư liệu, hình ảnh, video, câu chuyện và thông tin liên quan. Bản ghi này dùng để quản lý hồ sơ, giới thiệu với cộng đồng và làm nền cho các giải pháp dữ liệu, trải nghiệm và trí tuệ nhân tạo.',
     icon: 'scan',
     tone: 'lagoon',
     status: 'live',
     problem:
-      'Hồ sơ di tích thường nằm rải rác ở bản giấy, ảnh chụp riêng lẻ và trí nhớ của người trông coi. Thông tin khó tra cứu, dễ thất lạc và chưa đến được với người dân, học sinh hay du khách.',
+      'Hồ sơ di tích, hiện vật hay tư liệu của doanh nghiệp thường nằm rải rác ở bản giấy, ảnh chụp riêng lẻ và trí nhớ của người trông coi. Thông tin khó tra cứu, dễ thất lạc và chưa đến được với người dân, khách hàng hay du khách.',
     how: [
       'Khảo sát, thống nhất phạm vi tư liệu và đơn vị duyệt nội dung',
       'Thu thập tư liệu, chụp ảnh, quay video, ghi chép câu chuyện tại di tích',
@@ -124,11 +124,11 @@ export const services: Service[] = [
       { title: 'Mã QR tại di tích', text: 'Quét mã ngay tại di tích để mở trang giới thiệu, không cần cài ứng dụng.', status: 'custom' },
     ],
     outputs: ['Hồ sơ số cho từng di tích, hiện vật', 'Trang giới thiệu di tích', 'Bản đồ số', 'Mã QR đặt tại di tích'],
-    forWho: ['UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị văn hóa', 'Làng nghề, khu du lịch có di tích'],
+    forWho: ['UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị văn hóa', 'Làng nghề, khu du lịch có di tích', 'Doanh nghiệp có bộ sưu tập, tư liệu hay sản phẩm truyền thống'],
     demo: 'Hồ sơ di tích và bản đồ số trên cổng di sản số xã Bình Minh và xã Đại Xuyên.',
     limits: [
-      'Nội dung chỉ đưa lên khi đã đối chiếu nguồn và được đơn vị quản lý duyệt',
-      'Tư liệu do đơn vị quản lý cung cấp vẫn thuộc quyền của đơn vị đó',
+      'Nội dung chỉ đưa lên khi đã đối chiếu nguồn và được đơn vị quản lý hoặc chủ sở hữu duyệt',
+      'Tư liệu do khách hàng cung cấp vẫn thuộc quyền của khách hàng',
       'Đo đạc chính xác phục vụ nghiên cứu, tu bổ thuộc giải pháp Bản sao số',
     ],
     proof: 'Đã triển khai: cổng di sản số xã Bình Minh và xã Đại Xuyên',
@@ -137,7 +137,7 @@ export const services: Service[] = [
     slug: 'co-so-du-lieu',
     name: 'Cơ sở dữ liệu di sản',
     title: 'Cơ sở dữ liệu và quản trị dữ liệu di sản',
-    short: 'Chuẩn hóa, lưu trữ, phân quyền, tìm kiếm, liên kết, cập nhật và phân tích dữ liệu di sản.',
+    short: 'Chuẩn hóa, lưu trữ, phân quyền, tìm kiếm, liên kết, cập nhật và phân tích dữ liệu di sản, văn hóa và du lịch.',
     intro:
       'Giá trị của dữ liệu nằm ở chỗ nó được tổ chức, dùng được, cập nhật và kiểm soát theo thời gian. Đây là nhóm giải pháp riêng, không phải dịch vụ chụp ảnh hay làm website: chúng tôi xây kho dữ liệu có cấu trúc cho di tích, hiện vật, lễ hội, nhân vật và tư liệu, kèm quy trình duyệt và phân quyền cập nhật.',
     icon: 'database',
@@ -160,7 +160,7 @@ export const services: Service[] = [
       { title: 'Kho tri thức cho AI', text: 'Dữ liệu đã được phân loại và phê duyệt, làm nguồn cho hỏi đáp, tìm kiếm và thuyết minh.', status: 'dev' },
     ],
     outputs: ['Cấu trúc dữ liệu và danh mục thống nhất', 'Màn hình quản trị có phân quyền', 'Quy trình duyệt và cập nhật', 'Báo cáo tương tác mẫu', 'Dữ liệu xuất được khi bàn giao'],
-    forWho: ['Cơ quan quản lý văn hóa, du lịch', 'UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị lưu trữ tư liệu'],
+    forWho: ['Cơ quan quản lý văn hóa, du lịch', 'UBND xã, phường; ban quản lý di tích', 'Bảo tàng, đơn vị lưu trữ tư liệu', 'Doanh nghiệp du lịch, lữ hành cần dữ liệu điểm đến'],
     demo: 'Danh mục di tích có cấu trúc trên cổng di sản số Bình Minh và Đại Xuyên. Sơ đồ kho dữ liệu, màn hình quản trị và báo cáo mẫu đang được chuẩn bị để giới thiệu.',
     limits: [
       'Quyền sở hữu, quyền sử dụng, sao lưu và xuất dữ liệu được thống nhất bằng văn bản trước khi triển khai',
@@ -179,7 +179,7 @@ export const services: Service[] = [
     tone: 'lantern',
     status: 'live',
     problem:
-      'Nhiều người chưa thể đến tận nơi, nhiều gian thờ và hiện vật không mở cửa thường xuyên. Ảnh chụp thông thường không cho thấy được không gian và bố cục của cả công trình.',
+      'Nhiều người chưa thể đến tận nơi; nhiều gian thờ, hiện vật hay không gian trưng bày không mở cửa thường xuyên. Ảnh chụp thông thường không cho thấy được không gian và bố cục của cả công trình.',
     how: [
       'Khảo sát, chọn điểm chụp và những chi tiết cần chú thích',
       'Chụp ảnh 360°, flycam; chụp hoặc quét hiện vật cần dựng 3D',
@@ -193,7 +193,7 @@ export const services: Service[] = [
       { title: 'Nhúng đa kênh', text: 'Đưa tour và mô hình vào trang di tích, bản đồ số và màn hình trưng bày tại chỗ.', status: 'live' },
     ],
     outputs: ['Tour 360° có chú thích', 'Ảnh flycam', 'Mô hình 3D có ghi chú (theo yêu cầu)'],
-    forWho: ['Ban quản lý di tích, bảo tàng', 'Khu du lịch, làng cổ, điểm đến', 'Trường học dùng làm học liệu'],
+    forWho: ['Ban quản lý di tích, bảo tàng', 'Khu du lịch, làng cổ, điểm đến', 'Khách sạn, khu nghỉ dưỡng, phòng trưng bày của doanh nghiệp', 'Trường học dùng làm học liệu'],
     demo: 'Tour 360° Đình Nội, Đình Ngoại, Đền Vĩ, Chùa Khê Tang, Miếu Thượng Thanh trên cổng di sản số Bình Minh.',
     limits: [
       'Tour 360° và mô hình 3D dùng để giới thiệu, không thay cho hồ sơ đo đạc',
@@ -213,7 +213,7 @@ export const services: Service[] = [
     tone: 'lagoon',
     status: 'custom',
     problem:
-      'Khi tu bổ, nghiên cứu hay theo dõi xuống cấp, đơn vị quản lý cần số liệu kích thước và hiện trạng đáng tin cậy, lưu được lâu và so sánh được qua từng thời điểm.',
+      'Khi tu bổ, nghiên cứu hay theo dõi xuống cấp, đơn vị quản lý hay chủ đầu tư cần số liệu kích thước và hiện trạng đáng tin cậy, lưu được lâu và so sánh được qua từng thời điểm.',
     how: [
       'Thống nhất mục đích sử dụng và yêu cầu độ chính xác',
       'Đo đạc, quét hiện trạng công trình hoặc hiện vật',
@@ -226,7 +226,7 @@ export const services: Service[] = [
       { title: 'Mô tả tiêu chuẩn', text: 'Ghi rõ phương pháp đo, độ chính xác và định dạng dữ liệu để dùng lại về sau.', status: 'custom' },
     ],
     outputs: ['Mô hình số và các lớp dữ liệu', 'Bản mô tả tiêu chuẩn, phương pháp', 'Dữ liệu ở định dạng lưu trữ lâu dài'],
-    forWho: ['Cơ quan quản lý di tích', 'Đơn vị nghiên cứu, tu bổ', 'Bảo tàng'],
+    forWho: ['Cơ quan quản lý di tích', 'Đơn vị nghiên cứu, tu bổ', 'Bảo tàng', 'Chủ đầu tư, doanh nghiệp tu bổ và xây dựng công trình'],
     demo: 'Chưa có dự án bản sao số được công bố. Mô hình mẫu và bản mô tả tiêu chuẩn sẽ được bổ sung khi đủ điều kiện.',
     limits: [
       'Triển khai theo từng dự án; phạm vi và độ chính xác được thống nhất trước',
@@ -259,7 +259,7 @@ export const services: Service[] = [
       { title: 'Hỗ trợ sản xuất nội dung', text: 'Tạo bản nháp câu chuyện, kịch bản, bài giới thiệu để nhân sự biên tập và phê duyệt.', status: 'dev' },
     ],
     outputs: ['Kho tri thức và phạm vi dữ liệu', 'Bộ câu hỏi kiểm thử', 'Bản demo có kiểm duyệt', 'Thuyết minh đa ngôn ngữ đã được người kiểm tra'],
-    forWho: ['Ban quản lý di tích, bảo tàng', 'Điểm đến đón khách quốc tế', 'Đội biên tập nội dung văn hóa'],
+    forWho: ['Ban quản lý di tích, bảo tàng', 'Điểm đến đón khách quốc tế', 'Khách sạn, doanh nghiệp du lịch cần thuyết minh nhiều thứ tiếng', 'Đội biên tập nội dung văn hóa'],
     demo: 'Bản minh họa bên dưới cho thấy cách trợ lý trả lời: chỉ dựa trên hồ sơ đã duyệt, luôn ghi nguồn, và nói rõ khi hồ sơ không có thông tin. Bản demo chạy thật đang được chuẩn bị cùng danh sách câu hỏi kiểm thử và người kiểm duyệt.',
     limits: [
       'AI chỉ trả lời trong phạm vi dữ liệu đã được duyệt',
@@ -278,7 +278,7 @@ export const services: Service[] = [
     tone: 'lantern',
     status: 'custom',
     problem:
-      'Làng nghề, di tích có nhiều câu chuyện hay nhưng thiếu hình ảnh, video và sản phẩm để giới thiệu. Nội dung tự làm thường thiếu nhất quán, lẫn giữa sử liệu và truyền thuyết.',
+      'Làng nghề, di tích và doanh nghiệp địa phương có nhiều câu chuyện hay nhưng thiếu hình ảnh, video và sản phẩm để giới thiệu. Nội dung tự làm thường thiếu nhất quán, lẫn giữa sử liệu và truyền thuyết.',
     how: [
       'Chọn câu chuyện từ hồ sơ và tư liệu đã duyệt',
       'Viết kịch bản, thiết kế; ghi rõ nguồn và tính chất nội dung',
@@ -292,7 +292,7 @@ export const services: Service[] = [
       { title: 'Ấn phẩm và quà lưu niệm', text: 'Cẩm nang, bản đồ in, quà lưu niệm lấy cảm hứng từ hoa văn và câu chuyện địa phương.', status: 'dev' },
     ],
     outputs: ['Câu chuyện, bài giới thiệu có nguồn', 'Video, hoạt hình, thuyết minh', 'Bộ nhận diện, ấn phẩm, sản phẩm mẫu'],
-    forWho: ['Làng nghề, hợp tác xã', 'Đơn vị văn hóa, ban quản lý di tích', 'Điểm đến, khu du lịch'],
+    forWho: ['Làng nghề, hợp tác xã', 'Doanh nghiệp muốn kể câu chuyện thương hiệu gắn với văn hóa địa phương', 'Đơn vị văn hóa, ban quản lý di tích', 'Điểm đến, khu du lịch'],
     demo: 'Câu chuyện lễ hội và nghề truyền thống trên cổng di sản Bình Minh (hội Bình Đà, nghề làm tương Cự Đà) và Đại Xuyên (hát trống quân Phúc Lâm).',
     limits: [
       'Nội dung phân biệt rõ dữ kiện lịch sử, truyền tích và sáng tạo',
@@ -325,7 +325,7 @@ export const services: Service[] = [
       { title: 'Kết nối sản phẩm, dịch vụ địa phương', text: 'Giới thiệu sản phẩm làng nghề, nơi ăn nghỉ và dịch vụ quanh điểm đến.', status: 'dev' },
     ],
     outputs: ['Bản đồ hành trình', 'Sơ đồ trải nghiệm', 'Thông tin điểm đến và lịch lễ hội'],
-    forWho: ['Khu du lịch, làng cổ, điểm đến', 'Doanh nghiệp lữ hành', 'UBND xã, phường có tiềm năng du lịch'],
+    forWho: ['Khu du lịch, làng cổ, điểm đến', 'Doanh nghiệp lữ hành', 'Cơ sở lưu trú, dịch vụ và sản phẩm địa phương', 'UBND xã, phường có tiềm năng du lịch'],
     demo: 'Lịch hội làng và hành trình du lịch văn hóa tâm linh trên cổng di sản Đại Xuyên (đang hoàn thiện).',
     limits: [
       'Không thay đơn vị lữ hành trong việc tổ chức tour',
@@ -370,18 +370,6 @@ export const stats = [
   { value: 5, suffix: '+', label: 'Tour 360° đã phát hành' },
 ];
 
-export type Project = {
-  slug: string;
-  title: string;
-  client: string;
-  location: string;
-  category: ServiceSlug;
-  year: number;
-  summary: string;
-  result: string; // mục tiêu của mô hình (chưa phải kết quả đã đạt)
-  image?: string; // ảnh: khai báo trong src/data/photos.ts hoặc đường dẫn '/images/du-an/...'
-};
-
 // DỰ ÁN ĐÃ TRIỂN KHAI – cổng di sản số cấp xã (số liệu lấy từ chính website của từng dự án)
 export type CaseStudy = {
   slug: string;
@@ -409,7 +397,7 @@ export const caseStudies: CaseStudy[] = [
     name: 'Miền di sản Bình Minh',
     tagline: 'Cổng di sản số xã Bình Minh',
     location: 'Xã Bình Minh, Hà Nội',
-    status: 'Đang hoạt động',
+    status: 'Đã bàn giao',
     live: true,
     url: 'https://disanbinhminh.com/',
     summary: 'Số hóa toàn bộ danh mục di tích của xã: hồ sơ từng di tích có nguồn, bản đồ số với ranh giới xã, tour 360° và tư liệu di sản phi vật thể như hội Bình Đà, nghề làm tương Cự Đà.',
@@ -455,16 +443,6 @@ export const caseStudies: CaseStudy[] = [
       { src: '/images/san-pham/dai-xuyen-trang-chu.webp', alt: 'Trang chủ cổng di sản số Đại Xuyên' },
     ],
   },
-];
-
-// MÔ HÌNH TRIỂN KHAI MẪU – minh họa cách giải pháp áp dụng cho từng loại đơn vị (chưa phải dự án)
-export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Tham quan ảo & thuyết minh di tích', client: 'Mô hình mẫu – Di tích lịch sử', location: 'Hà Nội', category: 'trai-nghiem-360-3d', year: 2027, summary: 'Tour 360° có chú thích lấy từ hồ sơ đã duyệt, gắn với bản đồ số của di tích.', result: 'Mục tiêu: tham quan không gian di tích từ xa', image: photos.projHeritage.src },
-  { slug: 'csdl-di-tich-xa', title: 'Cơ sở dữ liệu di tích cấp xã', client: 'Mô hình mẫu – UBND xã', location: 'Hà Nội', category: 'co-so-du-lieu', year: 2027, summary: 'Hồ sơ di tích, lễ hội, nhân vật và tọa độ trong một kho dữ liệu có quy trình duyệt và phân quyền cập nhật.', result: 'Mục tiêu: dữ liệu được quản lý, cập nhật theo thời gian', image: photos.audAuthority.src },
-  { slug: 'lang-nghe-cau-chuyen', title: 'Kể chuyện làng nghề', client: 'Mô hình mẫu – Làng nghề gốm', location: 'Bát Tràng', category: 'noi-dung-van-hoa', year: 2027, summary: 'Hồ sơ nghề, nghệ nhân, quy trình làm gốm, video giới thiệu và bộ nhận diện.', result: 'Mục tiêu: lưu giữ và giới thiệu bản sắc làng nghề', image: photos.projCraft.src },
-  { slug: 'bao-tang-ai', title: 'Hỏi đáp hiện vật bảo tàng', client: 'Mô hình mẫu – Bảo tàng', location: 'Huế', category: 'tri-tue-nhan-tao', year: 2027, summary: 'Trợ lý hỏi đáp và thuyết minh đa ngôn ngữ dựa trên tư liệu hiện vật đã được bảo tàng duyệt.', result: 'Mục tiêu: hỏi đáp có nguồn, có người kiểm duyệt', image: photos.projMuseum.src },
-  { slug: 'hanh-trinh-di-san', title: 'Hành trình trải nghiệm di sản', client: 'Mô hình mẫu – Khu du lịch', location: 'Ninh Bình', category: 'du-lich-di-san', year: 2028, summary: 'Bản đồ hành trình theo chủ đề, điểm dừng có mã QR và thông tin sản phẩm địa phương.', result: 'Mục tiêu: kết nối điểm đến với trải nghiệm địa phương', image: photos.projEco.src },
-  { slug: 'so-hoa-ho-so-tinh', title: 'Số hóa hồ sơ di tích địa phương', client: 'Mô hình mẫu – Cơ quan quản lý văn hóa', location: 'Cấp tỉnh', category: 'so-hoa-di-san', year: 2028, summary: 'Hồ sơ số các di tích trên địa bàn, trang giới thiệu và bản đồ số dùng chung.', result: 'Mục tiêu: hồ sơ di tích tập trung, tra cứu được', image: photos.projMap.src },
 ];
 
 // Thông điệp dành cho từng nhóm (hiển thị ở khung trượt trên trang Dự án)

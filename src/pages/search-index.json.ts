@@ -30,7 +30,7 @@ const pages: Record<Lang, { title: string; text: string; url: string }[]> = {
 };
 
 async function build(lang: Lang): Promise<SearchEntry[]> {
-  const { services, projects, faqs, company } = getData(lang);
+  const { services, caseStudies, faqs, company } = getData(lang);
   const L = (u: string) => localizePath(u, lang);
   const posts = await getPosts(lang);
   return [
@@ -41,11 +41,11 @@ async function build(lang: Lang): Promise<SearchEntry[]> {
       text: [s.name, s.short, ...s.features.map((f) => `${f.title}. ${f.text}`), ...s.forWho].join(' '),
       url: L(`/giai-phap/${s.slug}`),
     })),
-    ...projects.map((p) => ({
+    ...caseStudies.map((c) => ({
       type: 'project' as const,
-      title: p.title,
-      text: `${p.location} · ${p.year}. ${p.summary} ${p.result}. ${p.client}`,
-      url: L(`/du-an?linh-vuc=${p.category}`),
+      title: c.name,
+      text: `${c.tagline}. ${c.location}. ${c.summary} ${c.features.join(', ')}`,
+      url: L(`/du-an#${c.slug}`),
     })),
     ...posts.map((p) => ({
       type: 'news' as const,

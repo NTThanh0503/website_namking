@@ -10,11 +10,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  heroOver?: boolean; // trang có ảnh toàn màn hình nằm dưới thanh menu
 }
 const lang = getLang(Astro.url);
 const { company } = getData(lang);
-const { title, description = company.description, image = '/og-image.png', heroOver = false } = Astro.props;
+const { title, description = company.description, image = '/og-image.png' } = Astro.props;
 const fullTitle = title ? `${title} | ${company.name}` : `${company.name} – ${company.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -23,7 +22,7 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
 ---
 
 <!doctype html>
-<html lang={lang} class:list={[{ 'has-hero': heroOver }]}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

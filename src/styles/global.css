@@ -96,7 +96,7 @@
 }
 
 /* Khối nền tối (son đen): đảo màu chữ, viền, điểm nhấn và nút */
-.on-dark, .section--dark, .section--maroon {
+.on-dark, .section--maroon {
   --surface: rgba(255, 255, 255, 0.05);
   --white: rgba(255, 255, 255, 0.06);
   --line: rgba(255, 255, 255, 0.12);
@@ -157,29 +157,16 @@ p { margin: 0; text-wrap: pretty; }
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
 .section { position: relative; padding-block: var(--section); }
 .section--tint { background-color: var(--stone); }
-.brand-bg { background-color: var(--lacquer); }
-/* Khối đậm: đen trơn hoặc đỏ đô trơn, chữ sáng */
-.section--dark { background-color: var(--night); }
+/* Khối đỏ đô trơn, chữ sáng */
 .section--maroon { background-color: var(--maroon); }
-.section--dark .lead, .section--maroon .lead { color: var(--ink-soft); }
+.section--maroon .lead { color: var(--ink-soft); }
 
 .section-head { display: grid; gap: .7rem; max-width: 46rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
-.section-head--split { max-width: none; grid-template-columns: 1fr; align-items: end; }
-@media (min-width: 900px) { .section-head--split { grid-template-columns: 1fr 1fr; gap: 3rem; } }
 .lead { font-size: var(--fs-base); color: var(--ink-soft); line-height: 1.6; max-width: 38rem; }
 
 /* Nhãn phần "■ Nhãn": ô vuông nhỏ màu chữ + chữ thường cỡ nhỏ */
 .eyebrow { display: inline-flex; align-items: center; gap: .7rem; margin: 0 0 1rem; font-family: var(--font-sans); font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); font-weight: 500; letter-spacing: 0; line-height: 1.3; text-transform: none; color: var(--ink); }
 .eyebrow::before { content: ''; flex: none; width: 10px; height: 10px; background: currentColor; }
-.glow-text { color: var(--accent); }
-
-/* Hiệu ứng trang trí của bản cũ: đã bỏ, giữ lớp rỗng để không vỡ trang nào còn dùng */
-.grid-bg, .grid-hot, .grain, .vignette, .orb, .pulse-dot { display: none; }
-.shine-text { color: inherit; }
-.pill { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
-
-/* Thẻ nền phụ */
-.surface-card { border-radius: var(--radius-m); background: var(--surface); }
 
 /* ---------- Nút ---------- */
 .btn {
@@ -192,8 +179,6 @@ p { margin: 0; text-wrap: pretty; }
 }
 .btn--primary { --b-bg: var(--btn-bg); --b-fg: var(--btn-fg); }
 .btn--primary:hover { --b-bg: var(--btn-hover); }
-.btn--light { --b-bg: #ffffff; --b-fg: var(--maroon); }
-.btn--light:hover { --b-bg: var(--ivory); }
 .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
 .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn svg { transition: transform .25s var(--ease-out); }
@@ -246,6 +231,16 @@ p { margin: 0; text-wrap: pretty; }
   .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.1s var(--ease-out) var(--d, 0ms) backwards; }
 }
 @keyframes rv-up { from { opacity: 0; transform: translateY(14px); } }
+/* Trang con (main.ts gắn lớp rv-glide lên <html>, trừ trang chủ): lướt rõ hơn – từ dưới lên, hoặc từ trái/phải với khối ở hai cột */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-glide main { overflow-x: clip; }
+  .rv-glide .rv-go { animation: rv-glide-up .9s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-glide .rv-go[data-glide="l"] { animation-name: rv-glide-l; }
+  .rv-glide .rv-go[data-glide="r"] { animation-name: rv-glide-r; }
+}
+@keyframes rv-glide-up { from { opacity: 0; transform: translateY(56px); } }
+@keyframes rv-glide-l { from { opacity: 0; transform: translateX(-72px); } }
+@keyframes rv-glide-r { from { opacity: 0; transform: translateX(72px); } }
 @keyframes rv-img { from { opacity: 0; clip-path: inset(10% 0 0 0); transform: translateY(18px); } }
 @keyframes rv-zoom { from { transform: scale(1.08); } }
 

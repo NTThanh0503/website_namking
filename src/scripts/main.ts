@@ -101,8 +101,27 @@ function initReveal() {
     if (el.closest('[data-reveal]') || el.querySelector('[data-reveal]')) return;
     mark(el, 'up');
   });
+  // Trang con (không phải trang chủ): hiệu ứng lướt rõ hơn; gắn thêm cho các khối nằm thẳng trong section (không có .container)
+  const glide = !main.querySelector('.hs');
+  document.documentElement.classList.toggle('rv-glide', glide);
+  if (glide) {
+    main.querySelectorAll(':scope > section:not([data-hero]) > *, :scope > section:not([data-hero]) > * > li').forEach((el) => {
+      if (el.matches('.container, ul, ol') || el.closest('[data-reveal]') || el.querySelector('[data-reveal]')) return;
+      mark(el, 'up');
+    });
+  }
   const els = [...main.querySelectorAll<HTMLElement>('[data-reveal]:not(.rv-go)')];
   if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  // Hướng lướt: khối hẹp nằm bên trái khối cha thì lướt từ trái, bên phải thì từ phải; khối rộng lướt từ dưới lên
+  if (glide) els.forEach((el) => {
+    const p = el.parentElement?.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (!p || !r.width || r.width > p.width * 0.62) return;
+    const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c !== el && c.getBoundingClientRect().width > 0);
+    // chỉ khi cùng hàng có khối khác (bố cục cột), không áp cho danh sách xếp dọc
+    if (!sibs.some((c) => { const q = c.getBoundingClientRect(); return Math.abs(q.top - r.top) < 40 && q.left !== r.left; })) return;
+    el.dataset.glide = r.left + r.width / 2 < p.left + p.width / 2 ? 'l' : 'r';
+  });
   // Nối tiếp theo thứ tự trong cùng khối cha (nếu chưa đặt --d sẵn)
   els.forEach((el) => {
     if (el.style.getPropertyValue('--d')) return;
@@ -119,7 +138,7 @@ function initReveal() {
       en.target.classList.add('rv-go');
       io.unobserve(en.target);
     });
-  }, { rootMargin: '0px 0px 8% 0px', threshold: 0 });
+  }, { rootMargin: glide ? '0px 0px -8% 0px' : '0px 0px 8% 0px', threshold: 0 });
   pending.forEach((el) => { el.classList.add('rv-wait'); io.observe(el); });
 }
 
@@ -195,77 +214,6 @@ function initTabs() {
       });
     });
   });
-}
-
-/* ---------- Lọc dự án ---------- */
-function initFilter() {
-  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((root) => {
-    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
-    const items = root.querySelectorAll<HTMLElement>('[data-cat]');
-    const count = root.querySelector<HTMLElement>('[data-filter-count]');
-    const apply = (b: HTMLButtonElement) => {
-      const cat = b.dataset.filterBtn!;
-      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      let n = 0;
-      items.forEach((it) => {
-        const show = cat === 'all' || it.dataset.cat === cat;
-        if (show) n++;
-        it.classList.toggle('is-hidden', !show);
-        if (show) { it.classList.remove('pop'); void it.offsetWidth; it.classList.add('pop'); }
-      });
-      if (count) count.textContent = `${n} ${count.dataset.unit || ''}`.trim();
-    };
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      apply(b);
-      // Ghi lĩnh vực đang lọc lên địa chỉ trang để có thể chia sẻ link
-      const url = new URL(location.href);
-      if (b.dataset.filterBtn === 'all') url.searchParams.delete('linh-vuc'); else url.searchParams.set('linh-vuc', b.dataset.filterBtn!);
-      history.replaceState(history.state, '', url);
-      syncLangLinks();
-    }));
-    // Mở sẵn lĩnh vực từ link, vd: /du-an?linh-vuc=diem-den-so (menu Dự án dẫn tới đây)
-    const preset = new URLSearchParams(location.search).get('linh-vuc');
-    const presetBtn = [...buttons].find((b) => b.dataset.filterBtn === preset);
-    if (presetBtn) apply(presetBtn);
-  });
-}
-
-/* ---------- Slider cảm nhận khách hàng ---------- */
-function initSlider() {
-  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root) => {
-    const track = root.querySelector<HTMLElement>('[data-track]');
-    const slides = root.querySelectorAll<HTMLElement>('[data-slide]');
-    const dots = root.querySelectorAll<HTMLButtonElement>('[data-dot]');
-    if (!track || !slides.length) return;
-    let i = 0; let timer: number | undefined;
-    const go = (n: number) => {
-      i = (n + slides.length) % slides.length;
-      track.style.transform = `translateX(${-i * 100}%)`;
-      slides.forEach((s, j) => s.setAttribute('aria-hidden', String(j !== i)));
-      dots.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
-    };
-    const auto = () => { clearInterval(timer); if (!reduceMotion()) timer = window.setInterval(() => go(i + 1), 6500); };
-    root.querySelector('[data-prev]')?.addEventListener('click', () => { go(i - 1); auto(); });
-    root.querySelector('[data-next]')?.addEventListener('click', () => { go(i + 1); auto(); });
-    dots.forEach((d, j) => d.addEventListener('click', () => { go(j); auto(); }));
-    // Vuốt trên điện thoại
-    let x0: number | null = null;
-    track.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-    window.addEventListener('pointerup', (e) => {
-      if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) { go(dx < 0 ? i + 1 : i - 1); auto(); }
-    });
-    root.addEventListener('mouseenter', () => clearInterval(timer));
-    root.addEventListener('mouseleave', auto);
-    go(0); auto();
-    document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
-  });
-}
-
-/* ---------- Slider ảnh toàn màn hình ở đầu trang chủ ---------- */
-function initHeroSlider() {
-  // Ảnh đầu trang toàn màn hình: thanh menu trong suốt đè lên ảnh
-  document.documentElement.classList.toggle('has-hero', !!document.querySelector('[data-hs]'));
 }
 
 /* ---------- Dải thẻ trượt ngang (kéo chuột, vuốt, nút mũi tên, thanh tiến độ) ---------- */
@@ -446,10 +394,7 @@ document.addEventListener('astro:page-load', () => {
   initCounters();
   initToTop();
   initTabs();
-  initFilter();
-  initSlider();
   initHero();
-  initHeroSlider();
   initCarousels();
   initForms();
   initSteps();

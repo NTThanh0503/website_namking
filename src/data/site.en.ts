@@ -6,7 +6,7 @@
 // =============================================================
 import { photos } from './photos';
 import * as vi from './site';
-import type { Service, Project, Status } from './site';
+import type { Service, Status } from './site';
 
 export const company: typeof vi.company = {
   ...vi.company,
@@ -41,14 +41,14 @@ export const services: Service[] = [
     slug: 'so-hoa-di-san',
     name: 'Heritage digitization',
     title: 'Heritage digitization',
-    short: 'Move archives, information, images and site records into digital form.',
+    short: 'Move the archives, images and records of sites, artefacts and collections into digital form.',
     intro:
       'Every heritage site or artefact gets an organized digital record: its name, location, sources, images, video, stories and related information. The record is used to manage files, introduce the site to the public and serve as the base for our data, experience and AI solutions.',
     icon: 'scan',
     tone: 'lagoon',
     status: 'live',
     problem:
-      'Heritage records are often scattered across paper files, one-off photos and the memory of caretakers. They are hard to look up, easily lost and rarely reach residents, students or visitors.',
+      'Records of heritage sites, artefacts or a company’s archives are often scattered across paper files, one-off photos and the memory of caretakers. They are hard to look up, easily lost and rarely reach residents, customers or visitors.',
     how: [
       'Survey the site and agree on the scope of records and who approves content',
       'Gather documents, take photos and video, record stories on site',
@@ -62,11 +62,11 @@ export const services: Service[] = [
       { title: 'On-site QR codes', text: 'Scan a code at the site to open its page, with no app to install.', status: 'custom' },
     ],
     outputs: ['A digital record for each site or artefact', 'Heritage site pages', 'A digital map', 'QR codes placed on site'],
-    forWho: ['Commune and ward authorities; site management boards', 'Museums and cultural organizations', 'Craft villages and tourist areas with heritage sites'],
+    forWho: ['Commune and ward authorities; site management boards', 'Museums and cultural organizations', 'Craft villages and tourist areas with heritage sites', 'Businesses with collections, archives or traditional products'],
     demo: 'Site records and digital maps on the Binh Minh and Dai Xuyen commune heritage portals.',
     limits: [
-      'Content is published only after sources are checked and the managing body approves it',
-      'Materials supplied by the managing body remain its property',
+      'Content is published only after sources are checked and the managing body or owner approves it',
+      'Materials supplied by the client remain the client’s property',
       'Precise measurement for research or restoration belongs to the Digital twin solution',
     ],
     proof: 'Delivered: digital heritage portals for Binh Minh and Dai Xuyen communes',
@@ -75,7 +75,7 @@ export const services: Service[] = [
     slug: 'co-so-du-lieu',
     name: 'Heritage database',
     title: 'Heritage database and data management',
-    short: 'Standardize, store, control access to, search, link, update and analyse heritage data.',
+    short: 'Standardize, store, control access to, search, link, update and analyse heritage, culture and tourism data.',
     intro:
       'Data is valuable when it is organized, usable, kept up to date and controlled over time. This is a solution in its own right, not a photography or website service: we build structured databases of sites, artefacts, festivals, people and documents, with review workflows and update permissions.',
     icon: 'database',
@@ -98,7 +98,7 @@ export const services: Service[] = [
       { title: 'Knowledge base for AI', text: 'Classified, approved data that serves as the source for Q&A, search and guides.', status: 'dev' },
     ],
     outputs: ['A data structure and shared categories', 'An admin screen with access control', 'Review and update workflows', 'Sample engagement reports', 'Data that can be exported at handover'],
-    forWho: ['Culture and tourism authorities', 'Commune and ward authorities; site management boards', 'Museums and archives'],
+    forWho: ['Culture and tourism authorities', 'Commune and ward authorities; site management boards', 'Museums and archives', 'Tourism businesses and tour operators that need destination data'],
     demo: 'The structured heritage registers on the Binh Minh and Dai Xuyen portals. A database diagram, admin screens and sample reports are being prepared for presentation.',
     limits: [
       'Ownership, usage rights, backup and data export are agreed in writing before work starts',
@@ -117,7 +117,7 @@ export const services: Service[] = [
     tone: 'lantern',
     status: 'live',
     problem:
-      'Many people cannot visit in person, and many shrines and artefacts are not open regularly. Ordinary photos cannot show the space and layout of a whole building.',
+      'Many people cannot visit in person, and many shrines, artefacts and showrooms are not open regularly. Ordinary photos cannot show the space and layout of a whole building.',
     how: [
       'Survey the site and choose capture points and details to annotate',
       'Shoot 360° and drone imagery; photograph or scan artefacts for 3D',
@@ -131,7 +131,7 @@ export const services: Service[] = [
       { title: 'Multi-channel embedding', text: 'Tours and models placed in site pages, the digital map and on-site display screens.', status: 'live' },
     ],
     outputs: ['Annotated 360° tours', 'Drone imagery', 'Annotated 3D models (on request)'],
-    forWho: ['Site management boards and museums', 'Tourist areas, ancient villages and destinations', 'Schools, as learning material'],
+    forWho: ['Site management boards and museums', 'Tourist areas, ancient villages and destinations', 'Hotels, resorts and company showrooms', 'Schools, as learning material'],
     demo: '360° tours of Dinh Noi, Dinh Ngoai, Vi Temple, Khe Tang Pagoda and Thuong Thanh Shrine on the Binh Minh heritage portal.',
     limits: [
       '360° tours and 3D models are for presentation, not a substitute for survey records',
@@ -151,7 +151,7 @@ export const services: Service[] = [
     tone: 'lagoon',
     status: 'custom',
     problem:
-      'For restoration, research or monitoring deterioration, managing bodies need reliable dimensions and condition data that last and can be compared over time.',
+      'For restoration, research or monitoring deterioration, managing bodies and project owners need reliable dimensions and condition data that last and can be compared over time.',
     how: [
       'Agree on the intended use and the accuracy required',
       'Measure and scan the current state of the building or artefact',
@@ -164,7 +164,7 @@ export const services: Service[] = [
       { title: 'Standards description', text: 'Measurement method, accuracy and data formats documented for future reuse.', status: 'custom' },
     ],
     outputs: ['A digital model with data layers', 'A description of standards and methods', 'Data in long-term archival formats'],
-    forWho: ['Heritage management authorities', 'Research and restoration units', 'Museums'],
+    forWho: ['Heritage management authorities', 'Research and restoration units', 'Museums', 'Project owners, restoration and construction firms'],
     demo: 'No digital twin project has been published yet. A sample model and standards description will be added when ready.',
     limits: [
       'Delivered project by project; scope and accuracy are agreed up front',
@@ -197,7 +197,7 @@ export const services: Service[] = [
       { title: 'Content production support', text: 'Drafts of stories, scripts and introductions for staff to edit and approve.', status: 'dev' },
     ],
     outputs: ['A knowledge base and data scope', 'A test question set', 'A reviewed demo', 'Multilingual guides checked by people'],
-    forWho: ['Site management boards and museums', 'Destinations welcoming international visitors', 'Cultural content editorial teams'],
+    forWho: ['Site management boards and museums', 'Destinations welcoming international visitors', 'Hotels and tourism businesses that need multilingual guides', 'Cultural content editorial teams'],
     demo: 'The preview below shows how the assistant answers: only from approved records, always citing sources, and saying clearly when the records have no answer. A working demo is being prepared with a test question list and a named reviewer.',
     limits: [
       'AI only answers within approved data',
@@ -216,7 +216,7 @@ export const services: Service[] = [
     tone: 'lantern',
     status: 'custom',
     problem:
-      'Craft villages and heritage sites have great stories but lack images, video and products to share them. Home-made content is often inconsistent and mixes history with legend.',
+      'Craft villages, heritage sites and local businesses have great stories but lack images, video and products to share them. Home-made content is often inconsistent and mixes history with legend.',
     how: [
       'Choose stories from approved records and archives',
       'Write scripts and design, stating sources and the nature of the content',
@@ -230,7 +230,7 @@ export const services: Service[] = [
       { title: 'Publications and souvenirs', text: 'Guidebooks, printed maps and souvenirs inspired by local motifs and stories.', status: 'dev' },
     ],
     outputs: ['Sourced stories and introductions', 'Video, animation and guides', 'Visual identity, publications, sample products'],
-    forWho: ['Craft villages and cooperatives', 'Cultural organizations and site management boards', 'Destinations and tourist areas'],
+    forWho: ['Craft villages and cooperatives', 'Businesses telling a brand story rooted in local culture', 'Cultural organizations and site management boards', 'Destinations and tourist areas'],
     demo: 'Festival and craft stories on the Binh Minh portal (Binh Da festival, Cu Da soy-sauce making) and the Dai Xuyen portal (Phuc Lam trong quan singing).',
     limits: [
       'Content clearly separates historical fact, legend and creative work',
@@ -263,7 +263,7 @@ export const services: Service[] = [
       { title: 'Local products and services', text: 'Craft products, places to eat and stay, and services around the destination.', status: 'dev' },
     ],
     outputs: ['Journey maps', 'Experience diagrams', 'Destination information and festival calendars'],
-    forWho: ['Tourist areas, ancient villages and destinations', 'Tour operators', 'Communes and wards with tourism potential'],
+    forWho: ['Tourist areas, ancient villages and destinations', 'Tour operators', 'Local accommodation, service and product providers', 'Communes and wards with tourism potential'],
     demo: 'The village festival calendar and cultural-spiritual journey on the Dai Xuyen heritage portal (in final build).',
     limits: [
       'We do not replace tour operators in running tours',
@@ -310,7 +310,7 @@ export const caseStudies: typeof vi.caseStudies = [
     name: 'Binh Minh Heritage',
     tagline: 'Digital heritage portal for Binh Minh commune',
     location: 'Binh Minh commune, Hanoi',
-    status: 'Live',
+    status: 'Delivered',
     live: true,
     url: 'https://disanbinhminh.com/',
     summary: 'The commune’s full heritage register, digitized: a sourced profile for every site, a digital map with the commune boundary, 360° tours, and records of intangible heritage such as the Binh Da festival and Cu Da soy-sauce making.',
@@ -356,15 +356,6 @@ export const caseStudies: typeof vi.caseStudies = [
       { src: '/images/san-pham/dai-xuyen-trang-chu.webp', alt: 'The Dai Xuyen heritage portal home page' },
     ],
   },
-];
-
-export const projects: Project[] = [
-  { slug: 'di-tich-360', title: 'Virtual tour & guide for a heritage site', client: 'Pilot model – Historic site', location: 'Hanoi', category: 'trai-nghiem-360-3d', year: 2027, summary: 'A 360° tour annotated from approved records and linked to the site’s digital map.', result: 'Goal: visit the site’s spaces remotely', image: photos.projHeritage.src },
-  { slug: 'csdl-di-tich-xa', title: 'Commune heritage database', client: 'Pilot model – Commune authority', location: 'Hanoi', category: 'co-so-du-lieu', year: 2027, summary: 'Site, festival, people and coordinate records in one database with review workflows and update permissions.', result: 'Goal: data managed and kept current over time', image: photos.audAuthority.src },
-  { slug: 'lang-nghe-cau-chuyen', title: 'Telling a craft village’s story', client: 'Pilot model – Pottery village', location: 'Bat Trang', category: 'noi-dung-van-hoa', year: 2027, summary: 'Records of the craft, its artisans and pottery process, an introductory video and a visual identity.', result: 'Goal: preserve and share the village’s identity', image: photos.projCraft.src },
-  { slug: 'bao-tang-ai', title: 'Museum artefact Q&A', client: 'Pilot model – Museum', location: 'Hue', category: 'tri-tue-nhan-tao', year: 2027, summary: 'A Q&A assistant and multilingual guides based on artefact records approved by the museum.', result: 'Goal: sourced answers, reviewed by people', image: photos.projMuseum.src },
-  { slug: 'hanh-trinh-di-san', title: 'Heritage experience journey', client: 'Pilot model – Tourist area', location: 'Ninh Binh', category: 'du-lich-di-san', year: 2028, summary: 'A themed journey map, stops with QR codes and information on local products.', result: 'Goal: link the destination to local experiences', image: photos.projEco.src },
-  { slug: 'so-hoa-ho-so-tinh', title: 'Digitizing local heritage records', client: 'Pilot model – Culture authority', location: 'Provincial', category: 'so-hoa-di-san', year: 2028, summary: 'Digital records of local heritage sites, site pages and a shared digital map.', result: 'Goal: centralized, searchable site records', image: photos.projMap.src },
 ];
 
 export const testimonials: typeof vi.testimonials = [

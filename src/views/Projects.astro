@@ -3,7 +3,6 @@
 //   phần đầu: tiêu đề lớn + mục lục trang + bốn con số (lấy từ dữ liệu hai dự án, không tự đặt)
 //   → hai dự án đã triển khai: đầu dự án một hàng (số · tên · tình trạng · nút), ảnh lớn | thông tin, dải giao diện cổng
 //   → video sản phẩm (ba video, chỉ tải khi bấm phát)
-//   → mô hình mẫu dạng hàng danh mục có bộ lọc theo lĩnh vực (menu Dự án dẫn tới đây bằng ?linh-vuc=)
 //   → khối đỏ đô bốn thông điệp → dải liên hệ cuối trang (giữ kiểu cũ).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -18,40 +17,35 @@ import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { testimonials, caseStudies, projects, services } = getData(lang);
+const { testimonials, caseStudies, services } = getData(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
-const cats = services.filter((s) => projects.some((p) => p.category === s.slug));
 const videos = productVideos.map((v) => ({ ...v, text: v[lang] }));
 // Con số tổng: cộng từ số liệu của từng dự án (ô 1 = di tích trong danh mục, ô 2 = di tích quốc gia)
 const sum = (k: number) => caseStudies.reduce((n, c) => n + Number(c.stats[k].value), 0);
 const t = {
   vi: {
     title: 'Dự án', home: 'Trang chủ', crumbs: 'Đường dẫn',
-    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, video sản phẩm, cùng các mô hình mẫu cho di tích, bảo tàng, làng nghề và khu du lịch.',
-    lead: 'Hai cổng di sản số cấp xã tại Hà Nội, các video đã sản xuất và mô hình mẫu cho từng loại đơn vị.',
-    toc: 'Trên trang này', tocVideo: 'Video sản phẩm', tocModels: 'Mô hình mẫu',
+    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, cùng các video sản phẩm đã sản xuất.',
+    lead: 'Hai cổng di sản số cấp xã tại Hà Nội và các video sản phẩm chúng tôi đã sản xuất.',
+    toc: 'Trên trang này', tocVideo: 'Video sản phẩm',
     stats: ['Cổng di sản số cấp xã', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
     casesLabel: 'Đã triển khai', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
     visit: 'Xem website', newTab: '(mở tab mới)', scope: 'Hạng mục', screens: 'Giao diện cổng di sản',
     videoLabel: 'Video sản phẩm', videoA: 'Hình ảnh, tư liệu', videoB: 'thành câu chuyện.', play: 'Phát video',
-    modelsLabel: 'Mô hình mẫu', modelsA: 'Giải pháp cho từng loại đơn vị.', modelsB: 'Mô hình minh họa, chưa phải dự án đã bàn giao.',
-    filter: 'Lọc mô hình theo lĩnh vực', all: 'Tất cả', unit: 'mô hình',
     quotes: 'Thông điệp của chúng tôi',
     cta: 'Di sản của địa phương bạn có thể là dự án tiếp theo',
   },
   en: {
     title: 'Projects', home: 'Home', crumbs: 'Breadcrumb',
-    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, product videos, plus pilot models for heritage sites, museums, craft villages and tourist areas.',
-    lead: 'Two commune digital heritage portals in Hanoi, the videos we have produced and pilot models for each kind of organization.',
-    toc: 'On this page', tocVideo: 'Product videos', tocModels: 'Pilot models',
+    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, plus the product videos we have produced.',
+    lead: 'Two commune digital heritage portals in Hanoi and the product videos we have produced.',
+    toc: 'On this page', tocVideo: 'Product videos',
     stats: ['Commune heritage portals', 'Sites catalogued', 'National-level sites', 'Product videos'],
     casesLabel: 'Delivered', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
     visit: 'Visit the site', newTab: '(opens in a new tab)', scope: 'Scope', screens: 'Portal screens',
     videoLabel: 'Product videos', videoA: 'Images and records', videoB: 'turned into stories.', play: 'Play video',
-    modelsLabel: 'Pilot models', modelsA: 'Solutions for every kind of organization.', modelsB: 'Illustrative models, not delivered projects.',
-    filter: 'Filter models by area', all: 'All', unit: 'models',
     quotes: 'Our message',
     cta: 'Your local heritage could be our next project',
   },
@@ -73,7 +67,6 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
           <ol>
             {caseStudies.map((c, i) => <li><a href={`#${c.slug}`}><span>{pad(i + 1)}</span>{c.name}<Icon name="arrow" size={15} /></a></li>)}
             <li><a href="#video-san-pham"><span>{pad(caseStudies.length + 1)}</span>{t.tocVideo}<Icon name="arrow" size={15} /></a></li>
-            <li><a href="#mo-hinh-mau"><span>{pad(caseStudies.length + 2)}</span>{t.tocModels}<Icon name="arrow" size={15} /></a></li>
           </ol>
         </nav>
       </div>
@@ -149,32 +142,6 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
     </div>
   </section>
 
-  <!-- Mô hình mẫu: hàng danh mục, lọc theo lĩnh vực -->
-  <section class="section section--tint models-sec" id="mo-hinh-mau" aria-labelledby="h-models">
-    <div class="container" data-filter>
-      <SectionHead eyebrow={t.modelsLabel} id="h-models" a={t.modelsA} b={t.modelsB} class="sec-head" />
-      <div class="filters" role="group" aria-label={t.filter}>
-        <button type="button" data-filter-btn="all" aria-pressed="true">{t.all}</button>
-        {cats.map((s) => <button type="button" data-filter-btn={s.slug} aria-pressed="false">{s.name}</button>)}
-        <span class="count" data-filter-count data-unit={t.unit} aria-live="polite">{projects.length} {t.unit}</span>
-      </div>
-      <ol class="models">
-        {projects.map((p, i) => (
-          <li class="model" data-cat={p.category} data-reveal style={`--d:${(i % 3) * 60}ms`}>
-            <div class="m-img">{p.image && <Photo src={p.image} alt={p.title} sizes="(min-width: 960px) 14rem, 100vw" />}</div>
-            <div class="m-main">
-              <p class="m-meta"><a class="m-chip" href={L(`/giai-phap/${p.category}`)}>{svcName(p.category)}</a><span>{p.location} · {p.year}</span></p>
-              <h3>{p.title}</h3>
-              <p class="m-client">{p.client}</p>
-            </div>
-            <p class="m-sum">{p.summary}</p>
-            <p class="m-goal">{p.result}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
   <!-- Bốn thông điệp: khối đỏ đô -->
   <section class="msg section--maroon" aria-labelledby="h-msg">
     <h2 id="h-msg" class="eyebrow">{t.quotes}</h2>
@@ -209,11 +176,6 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
         v.focus();
       });
     });
-    // Mở từ menu Dự án (?linh-vuc=...): cuộn thẳng tới phần mô hình mẫu đã lọc
-    if (new URLSearchParams(location.search).has('linh-vuc')) {
-      const sec = document.getElementById('mo-hinh-mau');
-      if (sec) requestAnimationFrame(() => window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
-    }
   });
 </script>
 
@@ -324,33 +286,6 @@ const heroStats = [caseStudies.length, sum(0), sum(1), videos.length];
   .vid-loc a:hover { color: #fff; text-decoration-color: #fff; }
   .vid h3 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
   .vid-text { font-size: var(--fs-sm); line-height: 1.55; color: rgb(255 255 255 / .7); }
-
-  /* ===== Mô hình mẫu: hàng danh mục ===== */
-  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1.5rem; }
-  .filters button { min-height: 40px; padding: .45rem .9rem; border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); cursor: pointer; font: inherit; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); transition: background-color .2s, color .2s, box-shadow .2s; }
-  .filters button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-  .filters button[aria-pressed='true'] { background: var(--maroon); color: #fff; box-shadow: none; }
-  .count { margin-left: auto; font-size: var(--fs-sm); color: var(--ink-soft); }
-  .models { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  .model { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .75rem 1.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--hair); }
-  .model.is-hidden { display: none; }
-  .model.pop { animation: pop .55s var(--ease-out); }
-  @keyframes pop { from { opacity: 0; transform: translateY(12px); } }
-  .m-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; }
-  .m-img :global(.photo) { position: absolute; inset: 0; }
-  .m-main { display: grid; align-content: start; gap: .35rem; }
-  .m-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; font-size: var(--fs-xs); color: var(--ink-soft); }
-  .m-chip { padding: .2rem .5rem; background: var(--chip); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); text-decoration: none; }
-  .m-chip:hover { background: var(--maroon); color: #fff; }
-  .model h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; }
-  .m-client { font-size: var(--fs-sm); color: var(--ink-soft); }
-  .m-sum, .m-goal { grid-column: 1 / -1; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
-  .m-goal { font-weight: 500; color: var(--ink); }
-  @media (min-width: 960px) {
-    .model { grid-template-columns: 11rem minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr); align-items: center; gap: 2rem; padding: 1.5rem 0; }
-    .m-sum, .m-goal { grid-column: auto; }
-    .m-goal { padding-left: 1.25rem; border-left: 1px solid var(--hair); }
-  }
 
   /* ===== Bốn thông điệp: khối đỏ đô ===== */
   .msg { padding: clamp(3rem, 6vw, 5rem) var(--gutter); color: #fff; }
