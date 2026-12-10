@@ -351,16 +351,16 @@ const t = {
     .diff { align-items: start; }
     .diff-side { gap: clamp(1rem, 2.4svh, 1.5rem); }
     .diff-side :global(h2) { font-size: clamp(2rem, 1.1rem + 1.5vw, 2.9rem); }
-    .diff-art { height: min(240px, 24svh); margin-top: 0; }
+    .diff-art { height: clamp(110px, calc(30svh - 60px), 240px); margin-top: 0; } /* luôn hiện, thu nhỏ trên màn hình thấp */
     .diffs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.2vw, 2rem); border-top: 0; }
     .diffs article { grid-template-columns: 1fr; gap: .6rem; padding: 1rem 0 0; border-top: 1px solid var(--ink); border-bottom: 0; }
     .d-num { padding-top: 0; }
   }
+  /* Laptop thấp: thu khoảng đệm trên dưới để vẫn giữ hình năm tầng mà phần không vượt khung hình */
+  @media (min-width: 1080px) and (max-height: 720px) { .diff-sec { padding-block: 2rem; } }
   /* Hình năm tầng: vẽ theo chiều cao khung chứa (không theo chiều rộng) để không tràn xuống phần sau */
   .diff-art :global(svg) { width: auto; height: 100%; max-width: 100%; margin-inline: auto 0; }
   .diff-art { overflow: hidden; }
-  /* Laptop thấp: bỏ hình năm tầng để phần không vượt khung hình */
-  @media (min-width: 1080px) and (max-height: 720px) { .diff-art { display: none; } }
 
   /* 5. Hai thương hiệu */
   .brands-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--stone); }
