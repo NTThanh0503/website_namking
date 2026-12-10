@@ -348,18 +348,25 @@ const t = {
   /* Máy tính: tiêu đề nhỏ hơn, ba ý so sánh xếp ba cột ngang, hình năm tầng co theo chiều cao màn hình
      → cả phần gọn trong một khung hình kể cả laptop thấp (1366×650) */
   @media (min-width: 1080px) {
-    .diff { align-items: start; }
+    .diff { align-items: stretch; }
     .diff-side { gap: clamp(1rem, 2.4svh, 1.5rem); }
     .diff-side :global(h2) { font-size: clamp(2rem, 1.1rem + 1.5vw, 2.9rem); }
-    .diff-art { height: clamp(110px, calc(30svh - 60px), 240px); margin-top: 0; } /* luôn hiện, thu nhỏ trên màn hình thấp */
+    /* Hình năm tầng luôn hiện, to nhỏ theo chiều cao màn hình, nằm sát đáy cột để thẳng hàng với đáy ba cột bên phải */
+    .diff-art { height: clamp(120px, calc(36svh - 90px), 270px); max-width: none; margin-top: auto; }
+    /* Ba cột nằm sát đáy, thẳng hàng với đáy hình năm tầng bên trái */
+    .diff-main { display: flex; flex-direction: column; }
+    .diffs { margin-top: auto; }
     .diffs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.2vw, 2rem); border-top: 0; }
-    .diffs article { grid-template-columns: 1fr; gap: .6rem; padding: 1rem 0 0; border-top: 1px solid var(--ink); border-bottom: 0; }
+    .diffs article { grid-template-columns: 1fr; align-content: start; gap: .6rem; padding: 1rem 0 0; border-top: 1px solid var(--ink); border-bottom: 0; }
+    /* Chữ ba cột lớn dần theo chiều cao màn hình để cột phải cao ngang cột trái */
+    .diffs h3 { font-size: clamp(1.25rem, calc(.2rem + 2.8svh), 2.15rem); }
+    .diffs p { margin-top: clamp(.45rem, 1.2svh, .9rem); font-size: clamp(.875rem, calc(.35rem + 1.2svh), 1.125rem); line-height: 1.65; }
     .d-num { padding-top: 0; }
   }
   /* Laptop thấp: thu khoảng đệm trên dưới để vẫn giữ hình năm tầng mà phần không vượt khung hình */
   @media (min-width: 1080px) and (max-height: 720px) { .diff-sec { padding-block: 2rem; } }
   /* Hình năm tầng: vẽ theo chiều cao khung chứa (không theo chiều rộng) để không tràn xuống phần sau */
-  .diff-art :global(svg) { width: auto; height: 100%; max-width: 100%; margin-inline: auto 0; }
+  .diff-art :global(svg) { width: auto; height: 100%; max-width: 100%; margin-inline: 0 auto; }
   .diff-art { overflow: hidden; }
 
   /* 5. Hai thương hiệu */
