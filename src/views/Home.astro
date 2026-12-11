@@ -94,7 +94,7 @@ const t = {
 
   <!-- 3. CON SỐ (nền trắng): cột trái tiêu đề + liên kết ở trên, hàng bốn con số ở dưới | cột phải bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ) -->
   <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
-    <div class="num-photo" aria-hidden="true"><Photo src="/images/trang-chu/mo-hinh-so-tren-tay.webp" alt="" sizes="(min-width: 1080px) 70vw, 100vw" pos="72% 45%" /></div>
+    <div class="num-photo" aria-hidden="true" data-inview><Photo src="/images/trang-chu/mo-hinh-so-tren-tay.webp" alt="" sizes="(min-width: 1080px) 70vw, 100vw" pos="72% 45%" /></div>
     <div class="num-copy">
       <div class="num-head">
         <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} href={L('/gioi-thieu')} label={t.num.link} stack />
@@ -290,17 +290,17 @@ const t = {
 
     .eco-sec.is-in .eco-head :global(.sh-text > *) { animation: eco-up .7s var(--ease-out) backwards; }
     .eco-sec.is-in .eco-head :global(.sh-text > :nth-child(2)) { animation-delay: .1s; }
-    .eco-sec.is-in .eco-flow::before { transform-origin: left; animation: eco-rail 1s var(--ease-out) 1.2s backwards; }
+    .eco-sec.is-in .eco-flow::before { transform-origin: left; animation: eco-rail .8s var(--ease-out) .45s backwards; }
     .eco-sec.is-in .eco-flow li { animation: eco-up .55s var(--ease-out) backwards; }
-    .eco-sec.is-in .eco-flow li:nth-child(1) { animation-delay: 1.3s; }
-    .eco-sec.is-in .eco-flow li:nth-child(2) { animation-delay: 1.45s; }
-    .eco-sec.is-in .eco-flow li:nth-child(3) { animation-delay: 1.6s; }
-    .eco-sec.is-in .eco-flow li:nth-child(4) { animation-delay: 1.75s; }
-    .eco-sec.is-in .eco-flow li:nth-child(5) { animation-delay: 1.9s; }
+    .eco-sec.is-in .eco-flow li:nth-child(1) { animation-delay: .5s; }
+    .eco-sec.is-in .eco-flow li:nth-child(2) { animation-delay: .58s; }
+    .eco-sec.is-in .eco-flow li:nth-child(3) { animation-delay: .66s; }
+    .eco-sec.is-in .eco-flow li:nth-child(4) { animation-delay: .74s; }
+    .eco-sec.is-in .eco-flow li:nth-child(5) { animation-delay: .82s; }
     /* Vệt sáng chạy dọc ray, lặp lại */
     @media (min-width: 1080px) {
       .eco-flow::after { content: ''; position: absolute; left: var(--gutter); top: calc(var(--rail) + 4px); width: 90px; height: 3px; background: linear-gradient(90deg, transparent, var(--maroon), transparent); opacity: 0; pointer-events: none; }
-      .eco-sec.is-in .eco-flow::after { animation: eco-run 4.5s ease-in-out 2.4s infinite; }
+      .eco-sec.is-in .eco-flow::after { animation: eco-run 4.5s ease-in-out 1.5s infinite; }
     }
   }
   @keyframes eco-up { from { opacity: 0; transform: translateY(18px); } }
@@ -419,7 +419,7 @@ const t = {
   .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: var(--paper); color: var(--ink); }
   /* Ảnh mô hình số nổi trên bàn tay chiếm phần phải, mép trái tan vào nền trắng để chữ và số giữ nét;
      trên và dưới tan nhẹ vào nền để chỗ nối với phần trên vẫn liền */
-  .num-photo { position: absolute; inset: 0 0 0 30%; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); }
+  .num-photo { position: absolute; inset: 0 0 0 30%; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); }
   .num-photo :global(.photo) { position: absolute; inset: 0; }
   .num-photo::after { content: ''; position: absolute; inset: 0;
     background:
@@ -455,6 +455,10 @@ const t = {
   /* Hiệu ứng khi cuộn tới (main.ts gắn is-pending rồi is-in, một lần): tiêu đề và liên kết trượt lên,
      bốn con số hiện lần lượt từ trái sang (số đếm tăng dần do initCounters) */
   @media (prefers-reduced-motion: no-preference) {
+    /* Ảnh có data-inview riêng (điện thoại: ảnh nằm cuối phần, chỉ chạy khi chính nó vào màn hình):
+       hiện dần, trồi nhẹ từ dưới lên và thu về đúng cỡ – chỉ dùng opacity/transform nên mượt */
+    .num-photo.is-pending { opacity: 0; }
+    .num-photo.is-in { animation: num-photo 1.4s var(--ease-out) .1s backwards; }
     .num-sec.is-pending .num-cell, .num-sec.is-pending .num-head :global(:is(.sh-text > *, .sh > .sbtn)) { opacity: 0; }
     .num-sec.is-in .num-head :global(:is(.sh-text > *, .sh > .sbtn)) { animation: eco-up .7s var(--ease-out) backwards; }
     .num-sec.is-in .num-head :global(.sh-text > :nth-child(2)) { animation-delay: .12s; }
@@ -467,6 +471,7 @@ const t = {
     .num-sec.is-in .num-cell dt { background: linear-gradient(var(--maroon), var(--maroon)) 0 100% / 0 1px no-repeat; animation: num-line .9s var(--ease-out) .5s forwards; }
   }
   @keyframes num-line { to { background-size: 100% 1px; } }
+  @keyframes num-photo { from { opacity: 0; transform: translateY(56px) scale(1.07); } }
 
   /* ===== Hiệu ứng khi cuộn tới của Giải pháp, Dự án, Chuỗi giá trị (main.ts gắn is-pending rồi is-in, một lần) =====
      Cùng nhịp với Hệ sinh thái và Con số: chữ trượt lên trước, rồi phần hình của từng phần xuất hiện theo cách riêng. */

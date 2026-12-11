@@ -165,7 +165,7 @@ function initReveal() {
 }
 
 /* ---------- Hiệu ứng riêng của từng phần khi cuộn tới (một lần) ----------
-   Phần có data-inview: còn ở dưới màn hình thì gắn is-pending (ẩn), khi lộ ~25% thì đổi sang is-in để CSS của phần đó chạy. */
+   Phần có data-inview: còn ở dưới màn hình thì gắn is-pending (ẩn), khi lộ ~15% thì đổi sang is-in để CSS của phần đó chạy. */
 function initInView() {
   if (reduceMotion() || !('IntersectionObserver' in window)) return;
   const vh = window.innerHeight;
@@ -175,7 +175,7 @@ function initInView() {
       en.target.classList.replace('is-pending', 'is-in');
       io.unobserve(en.target);
     });
-  }, { threshold: 0.25 });
+  }, { threshold: 0.15 });
   document.querySelectorAll<HTMLElement>('[data-inview]:not(.is-in)').forEach((el) => {
     if (el.getBoundingClientRect().top < vh * 0.75) { el.classList.add('is-in'); return; } // đang thấy sẵn: chạy luôn
     el.classList.add('is-pending');

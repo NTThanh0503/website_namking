@@ -7,7 +7,6 @@
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 import SplitButton from './SplitButton.astro';
-import Photo from './Photo.astro';
 import { pic } from '../data/photos';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
@@ -31,10 +30,12 @@ const t = {
 <section class="hs" aria-label={t.label}>
   <canvas class="hs-wave" data-hero-wave aria-hidden="true"></canvas>
   <div class="hs-stage">
-    <!-- Hai lớp cùng một ảnh: lớp mờ hiện trước, lớp rõ hiện dần về bên phải -->
+    <!-- Máy tính dùng bản đã gộp sẵn hiệu ứng mờ → rõ (tools/lam-anh-dau-trang.mjs); điện thoại dùng ảnh gốc -->
     <div class="hs-photo" aria-hidden="true">
-      <Photo class="hs-soft" src={photo.src} pos={photo.pos} alt="" eager />
-      <Photo class="hs-sharp" src={photo.src} pos={photo.pos} alt="" eager />
+      <picture>
+        <source media="(min-width: 900px)" srcset="/images/trang-chu/dau-trang.webp" />
+        <img src={photo.src} alt="" style={`object-position:${photo.pos}`} fetchpriority="high" decoding="async" />
+      </picture>
     </div>
     <div class="hs-top">
       <p class="eyebrow hs-eyebrow">{company.brand}</p>
@@ -53,121 +54,70 @@ const t = {
 </section>
 
 <script>
-  // Lớp hạt gợn sóng: lưới điểm trên mặt phẳng nằm ngang, nhìn phối cảnh từ trên xuống,
-  // độ cao mỗi điểm là tổng vài sóng sin chạy theo thời gian. Hạt gần to và đậm, hạt xa nhỏ và nhạt.
+  // Lớp hạt gợn sóng (scripts/wave.ts) vẽ trong luồng nền (scripts/wave.worker.ts) nên không làm khựng trang;
+  // trình duyệt không hỗ trợ OffscreenCanvas thì vẽ thẳng trên trang. Chỉ chạy khi phần đầu còn thấy được.
   // Trang dùng ClientRouter (chuyển trang không tải lại): đoạn mã này chỉ nạp một lần, nên khởi tạo lại
-  // mỗi khi trang được mở (astro:page-load) và dừng vòng vẽ, gỡ sự kiện khi rời trang (astro:before-swap).
+  // mỗi khi trang được mở (astro:page-load) và dừng vẽ, gỡ sự kiện khi rời trang (astro:before-swap).
+  import { createWave } from '../scripts/wave';
+  import WaveWorker from '../scripts/wave.worker?worker';
+
   const initWave = () => {
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-wave]');
-  const ctx = canvas?.getContext('2d');
-  if (canvas && ctx && !canvas.dataset.ready) {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-wave]');
+    if (!canvas || canvas.dataset.ready) return;
     canvas.dataset.ready = '1';
-    const ac = new AbortController();
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const RGB = [104, 10, 18]; // --maroon #680a12
-    let W = 0, H = 0, dpr = 1;
-    let rows: { z: number; xs: Float32Array }[] = [];
-    let f = 1, horizon = 0, camH = 1;
-    const Z_NEAR = 1, Z_FAR = 7;
-
-    const build = () => {
+    const size = (): [number, number, number] => {
       const r = canvas.getBoundingClientRect();
-      W = r.width; H = r.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const wide = W >= 900;
-      f = Math.max(W, H) * 0.55;
-      horizon = H * (wide ? 0.44 : 0.36);         // chân trời nằm dưới tiêu đề
-      camH = ((H * 1.02 - horizon) / f) * Z_NEAR; // hàng gần nhất chạm mép dưới
-      // Độ cao sóng tỉ lệ theo độ cao máy quay, để dáng sóng giữ như khi chân trời ở 42%
-      AMP = 0.42 * camH / ((H * 0.6) / f);
-      const gap = wide ? 9 : 8;                   // khoảng cách hạt trên màn hình (px)
-      const nRows = wide ? 56 : 42;
-      rows = [];
-      for (let i = 0; i < nRows; i++) {
-        const k = i / (nRows - 1);
-        const z = Z_NEAR + (Z_FAR - Z_NEAR) * k * k * 0.35 + (Z_FAR - Z_NEAR) * k * 0.65;
-        const step = (gap * z) / f;
-        const half = (W / 2 / f) * z * 1.08;
-        const n = Math.ceil((half * 2) / step) + 1;
-        const xs = new Float32Array(n);
-        const shift = ((i * 0.618) % 1) * step; // so le từng hàng để hạt không xếp thành cột dọc
-        for (let j = 0; j < n; j++) xs[j] = -half + shift + j * step;
-        rows.push({ z, xs });
-      }
+      return [r.width, r.height, Math.min(window.devicePixelRatio || 1, 2)];
     };
 
-    // Độ cao mặt sóng: một con sóng lớn cuộn từ xa vào gần + hai sóng nhỏ chéo nhau
-    let AMP = 0.42;
-    const height = (x: number, z: number, t: number) =>
-      AMP * (0.62 * Math.sin(x * 0.42 + z * 1.05 - t * 1.25) +
-             0.26 * Math.sin(x * 1.1 - z * 0.6 + t * 0.85) +
-             0.18 * Math.sin((x - z) * 0.3 + t * 0.55));
+    let resize: (s: [number, number, number]) => void;
+    let run: (on: boolean) => void;
+    let destroy: () => void;
+    if ('transferControlToOffscreen' in canvas) {
+      const worker = new WaveWorker();
+      const off = canvas.transferControlToOffscreen();
+      worker.postMessage({ canvas: off, size: size() }, [off]);
+      resize = (s) => worker.postMessage({ size: s });
+      run = (on) => worker.postMessage({ run: on });
+      destroy = () => worker.terminate();
+    } else {
+      const wave = createWave(canvas);
+      if (!wave) return;
+      resize = (s) => { wave.resize(...s); wave.redraw(); };
+      resize(size());
+      run = wave.run;
+      destroy = () => wave.run(false);
+    }
 
-    // Hạt ở đỉnh sóng đậm hơn, ở chân sóng nhạt hơn: chia mỗi hàng làm 3 mức để vẽ theo lô
-    const LEVELS = [0.45, 0.75, 1];
-    const paths = LEVELS.map(() => new Path2D());
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2;
-      for (let i = rows.length - 1; i >= 0; i--) {
-        const { z, xs } = rows[i];
-        const s = f / z;
-        const depth = 1 - (z - Z_NEAR) / (Z_FAR - Z_NEAR); // 1 gần, 0 xa
-        const rad = Math.max(0.6, Math.min(3, 3 * (Z_NEAR / z)));
-        const base = 0.14 + 0.86 * depth;
-        for (let l = 0; l < LEVELS.length; l++) paths[l] = new Path2D();
-        for (let j = 0; j < xs.length; j++) {
-          const x = xs[j];
-          const sx = cx + x * s;
-          if (sx < -4 || sx > W + 4) continue;
-          const h = height(x, z, t);
-          const sy = horizon + (camH - h) * s;
-          const l = h < -AMP * 0.25 ? 0 : h < AMP * 0.25 ? 1 : 2;
-          // Chấm nhỏ (hàng xa) vẽ ô vuông: trông như chấm tròn nhưng vẽ nhanh hơn nhiều
-          if (rad < 1.6) paths[l].rect(sx - rad, sy - rad, rad * 2, rad * 2);
-          else { paths[l].moveTo(sx + rad, sy); paths[l].arc(sx, sy, rad, 0, Math.PI * 2); }
-        }
-        for (let l = 0; l < LEVELS.length; l++) {
-          ctx.fillStyle = `rgba(${RGB[0]},${RGB[1]},${RGB[2]},${(base * LEVELS[l]).toFixed(3)})`;
-          ctx.fill(paths[l]);
-        }
-      }
+    const ac = new AbortController();
+    const signal = ac.signal;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Chạy khi: phần đầu còn lộ dưới thanh menu, tab đang mở và không đang cuộn
+    let seen = true, scrolling = 0, on = false;
+    const sync = () => {
+      const next = !reduce && seen && !document.hidden && !scrolling;
+      if (next !== on) { on = next; run(on); }
     };
-
-    // Sóng chuyển động chậm: vẽ 30 khung hình/giây là đủ mượt và chỉ tốn một nửa công vẽ.
-    // Đang cuộn trang thì nghỉ vẽ để cuộn không bị khựng.
-    let raf = 0, visible = true, lastDraw = 0, scrolling = 0;
-    const loop = (ms: number) => {
-      if (ms - lastDraw >= 31 && performance.now() > scrolling) { lastDraw = ms; draw(ms / 1000); }
-      raf = visible ? requestAnimationFrame(loop) : 0;
-    };
-    window.addEventListener('scroll', () => { scrolling = performance.now() + 150; }, { passive: true, signal: ac.signal });
-    const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
-
-    build();
-    draw(0);
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) start();
-    });
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrolling);
+      scrolling = window.setTimeout(() => { scrolling = 0; sync(); }, 150);
+      sync();
+    }, { passive: true, signal });
+    // Bớt 25% phía trên: cuộn qua gần hết thì dừng (trước đây còn vài px sau thanh menu vẫn vẽ)
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { rootMargin: '-25% 0px 0px 0px' });
     io.observe(canvas);
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = window.setTimeout(() => { build(); draw(performance.now() / 1000); }, 120);
-    }, { signal: ac.signal });
-    document.addEventListener('visibilitychange', () => {
-      // Quay lại tab: chỉ vẽ tiếp nếu phần đầu đang nằm trong màn hình
-      if (document.hidden) { visible = false; } else { const r = canvas.getBoundingClientRect(); visible = r.bottom > 0 && r.top < innerHeight; if (visible) start(); }
-    }, { signal: ac.signal });
+      rt = window.setTimeout(() => resize(size()), 120);
+    }, { signal });
+    document.addEventListener('visibilitychange', sync, { signal });
+    sync();
     // Rời trang chủ: dừng vẽ, gỡ theo dõi và sự kiện để không chạy ngầm
     document.addEventListener('astro:before-swap', () => {
-      visible = false; cancelAnimationFrame(raf); raf = 0; clearTimeout(rt);
-      io.disconnect(); ac.abort();
+      clearTimeout(rt); clearTimeout(scrolling);
+      io.disconnect(); ac.abort(); destroy();
     }, { once: true });
-  }
   };
   document.addEventListener('astro:page-load', initWave);
 </script>
@@ -189,17 +139,16 @@ const t = {
   /* Ảnh nằm trên lớp sóng, dưới chữ. Điện thoại: nửa dưới phần trên, tan dần lên phía tiêu đề */
   .hs-stage { position: relative; flex: 1; }
   .hs-photo { position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: 56%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent); }
-  .hs-photo :global(.photo) { position: absolute; inset: 0; background: none; filter: saturate(1.08) sepia(.1); }
-  .hs-photo :global(.hs-soft) { display: none; }
-  /* Máy tính: ảnh bên phải, mờ ở mép trái rồi rõ dần; mép dưới tan vào sóng */
+  .hs-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.08) sepia(.1); }
+  /* Máy tính: ảnh bên phải, trong suốt ở mép trái rồi rõ dần (không lộ đường phân cách); mép dưới tan vào sóng.
+     Độ mờ và tông màu đã nằm sẵn trong file ảnh nên không dùng filter – cuộn trang nhẹ hơn nhiều */
   @media (min-width: 900px) {
-    /* Mặt nạ ngang đặt trên cả khung: mép trái trong suốt hẳn nên không lộ đường phân cách */
     .hs-photo { top: 0; left: auto; width: 68%; height: auto;
-      -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .08) 12%, rgba(0, 0, 0, .3) 25%, rgba(0, 0, 0, .68) 40%, #000 58%), linear-gradient(0deg, transparent, #000 34%);
-      mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .08) 12%, rgba(0, 0, 0, .3) 25%, rgba(0, 0, 0, .68) 40%, #000 58%), linear-gradient(0deg, transparent, #000 34%);
-      -webkit-mask-composite: source-in; mask-composite: intersect; }
-    .hs-photo :global(.hs-soft) { display: block; filter: blur(7px) saturate(1.08) sepia(.1); transform: scale(1.03); -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .45) 30%, #000 55%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .45) 30%, #000 55%); }
-    .hs-photo :global(.hs-sharp) { -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 72%); mask-image: linear-gradient(90deg, transparent 22%, #000 72%); }
+      -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .02) 12%, rgba(0, 0, 0, .12) 25%, rgba(0, 0, 0, .52) 40%, rgba(0, 0, 0, .93) 55%, #000 64%), linear-gradient(0deg, transparent, #000 34%);
+      mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .02) 12%, rgba(0, 0, 0, .12) 25%, rgba(0, 0, 0, .52) 40%, rgba(0, 0, 0, .93) 55%, #000 64%), linear-gradient(0deg, transparent, #000 34%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; /* mặt nạ lặp lại sẽ để lọt một vạch dọc ở mép trái */ }
+    .hs-photo img { filter: none; }
   }
 
   /* Trên: nhãn → tiêu đề hai dòng (mỗi dòng trọn ý). */
