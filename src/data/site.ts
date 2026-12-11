@@ -46,14 +46,11 @@ export const company = {
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.2466603034454!2d105.80055879999999!3d21.0228143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab5cbba0580d%3A0x97078b7d5e123009!2zMTU4IFAuIENow7lhIEzDoW5nLCBMw6FuZywgSMOgIE7hu5lpLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1794887977863!5m2!1svi!2s',
   // Mở Google Maps (ứng dụng trên điện thoại) và chỉ đường từ vị trí hiện tại đến văn phòng
   mapDirections: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`,
-  // Kênh mạng xã hội: đang ẩn (chưa có đường dẫn thật). Điền href thật rồi đổi showSocials thành true để hiện lại
-  // ở chân trang và trang Liên hệ.
-  showSocials: false,
+  // Kênh mạng xã hội, hiện ở chân trang và trang Liên hệ. Chỉ liệt kê kênh có đường dẫn thật:
+  // có thêm Facebook, Zalo, LinkedIn thì bổ sung vào danh sách (icon: 'facebook' | 'zalo' | 'linkedin').
+  showSocials: true,
   socials: [
-    { name: 'Facebook Nam Kinh Digital', href: 'https://facebook.com/', icon: 'facebook' },
-    { name: 'Zalo', href: 'https://zalo.me/', icon: 'zalo' },
-    { name: 'YouTube', href: 'https://youtube.com/', icon: 'youtube' },
-    { name: 'LinkedIn', href: 'https://linkedin.com/', icon: 'linkedin' },
+    { name: 'YouTube', href: 'https://www.youtube.com/@NamKinhdigital', icon: 'youtube' },
   ],
   // Lấy access key miễn phí tại https://web3forms.com (nhập email nhận tin)
   web3formsKey: '30e2091a-c00d-41b2-b473-ca23934357c8',
