@@ -274,8 +274,8 @@ const t = {
   h1 { margin-top: clamp(1rem, 2.2vh, 1.5rem); font-size: var(--fs-hero); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
   h1 span { display: block; }
 
-  /* Dưới: khung kính mờ luôn nằm sát đáy, sóng vẫn hiện mờ phía sau: đoạn dẫn | hai nút */
-  .hs-bar { display: grid; border-top: 1px solid var(--hair); background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  /* Dưới: khung trắng trong mờ luôn nằm sát đáy, sóng vẫn hiện nhạt phía sau: đoạn dẫn | hai nút */
+  .hs-bar { display: grid; border-top: 1px solid var(--hair); background: rgba(255, 255, 255, .9); } /* không làm mờ nền: sóng phía sau vẽ lại liên tục, làm mờ theo mỗi khung gây khựng */
   .hs-cell { padding: clamp(1.25rem, 2.4vw, 2.1rem) var(--gutter); }
   .hs-cell + .hs-cell { border-top: 1px solid var(--hair); }
   .hs-lead-cell { display: flex; align-items: center; }

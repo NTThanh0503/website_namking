@@ -244,6 +244,8 @@ p { margin: 0; text-wrap: pretty; }
   .rv-go[data-reveal="img"] { animation: rv-img .7s var(--ease-out) var(--d, 0ms) backwards; }
   .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.1s var(--ease-out) var(--d, 0ms) backwards; }
 }
+/* Hiệu ứng lặp mãi tạm dừng khi phần chứa nó ra khỏi màn hình (main.ts, initLoopPause) */
+.is-off .eh-flow, .is-off::after, .is-off *::after { animation-play-state: paused !important; }
 @keyframes rv-up { from { opacity: 0; transform: translateY(14px); } }
 /* Trang con (main.ts gắn lớp rv-glide lên <html>, trừ trang chủ): lướt rõ hơn – từ dưới lên, hoặc từ trái/phải với khối ở hai cột */
 @media (prefers-reduced-motion: no-preference) {

@@ -326,7 +326,7 @@ const t = {
   /* Đường kẻ ngang qua giữa dải (nối liền giữa các ô) và vạch ngăn mảnh giữa hai ô */
   .sp::after { content: ''; position: absolute; left: 0; right: 0; top: 46%; z-index: 2; height: 1px; background: rgba(255, 255, 255, .55); }
   .svc-track > li + li .sp { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .14); }
-  .sp-ic { position: absolute; left: 50%; top: 46%; z-index: 3; display: grid; place-items: center; width: 84px; height: 84px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 50%; background: rgba(20, 22, 27, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transform: translate(-50%, -50%); transition: background-color .35s, border-color .35s, transform .5s var(--ease-out); }
+  .sp-ic { position: absolute; left: 50%; top: 46%; z-index: 3; display: grid; place-items: center; width: 84px; height: 84px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 50%; background: rgba(20, 22, 27, .5); transform: translate(-50%, -50%); transition: background-color .35s, border-color .35s, transform .5s var(--ease-out); }
   .sp-txt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: .45rem; padding: clamp(1.25rem, 2vw, 1.75rem); }
   .sp-tag { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: rgba(255, 255, 255, .78); }
   .sp-title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }

@@ -183,6 +183,17 @@ function initInView() {
   });
 }
 
+/* ---------- Hiệu ứng lặp mãi (vệt chạy trong sơ đồ, trên đường ray): chỉ chạy khi phần đó đang trên màn hình ----------
+   Phần [data-inview] ra khỏi màn hình thì gắn is-off (CSS dừng animation), quay lại thì gỡ. */
+function initLoopPause() {
+  if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => en.target.classList.toggle('is-off', !en.isIntersecting));
+  });
+  document.querySelectorAll<HTMLElement>('[data-inview]').forEach((el) => io.observe(el));
+  document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+}
+
 /* ---------- Đếm số ---------- */
 function initCounters() {
   const els = document.querySelectorAll<HTMLElement>('[data-count]');
@@ -449,6 +460,7 @@ document.addEventListener('astro:page-load', () => {
   initScroll();
   initReveal();
   initInView();
+  initLoopPause();
   initCounters();
   initToTop();
   initTabs();
