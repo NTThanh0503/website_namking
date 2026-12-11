@@ -266,9 +266,8 @@ const t = {
   .hs-top { display: grid; justify-items: start; padding: clamp(2.5rem, 9vh, 6rem) var(--gutter) 2rem; }
   .hs-eyebrow { margin: 0; gap: .55rem; font-size: var(--fs-sm); } /* nhãn nhỏ như cũ: Hero giữ nguyên, không theo cỡ nhãn mới */
   .hs-eyebrow::before { width: 7px; height: 7px; }
-  /* Hero giữ lề cũ (sát mép hơn); các phần khác dùng lề rộng chung trong global.css */
-  .hs { --gutter: clamp(1.25rem, 3.3vw, 4rem); }
-  h1 { margin-top: clamp(1rem, 2.2vh, 1.5rem); font-size: var(--fs-hero); font-weight: 300; line-height: .98; letter-spacing: -0.045em; color: var(--ink); text-wrap: balance; }
+  /* Hero dùng chung lề với các phần bên dưới (global.css) để tiêu đề thẳng hàng với tiêu đề các phần */
+  h1 { margin-top: clamp(1rem, 2.2vh, 1.5rem); font-size: var(--fs-hero); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
   h1 span { display: block; }
 
   /* Dưới: khung kính mờ luôn nằm sát đáy, sóng vẫn hiện mờ phía sau: đoạn dẫn | hai nút */

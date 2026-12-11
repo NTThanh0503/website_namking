@@ -5,6 +5,12 @@ import { initSearch } from './search';
 const currentLang = () => (document.documentElement.lang === 'en' ? 'en' : 'vi') as Lang;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Sự kiện gắn lên window cho riêng một trang (băng chuyền, kéo thả...): gỡ hết khi rời trang,
+// tránh gắn chồng sau mỗi lần chuyển trang (ClientRouter giữ nguyên window).
+let pageAbort = new AbortController();
+document.addEventListener('astro:before-swap', () => { pageAbort.abort(); pageAbort = new AbortController(); });
+const pageSignal = () => pageAbort.signal;
+
 /* ---------- Header: đổi nền khi cuộn + thanh tiến độ ---------- */
 let scrollBound = false;
 function initScroll() {
@@ -19,7 +25,13 @@ function initScroll() {
   onScroll();
   if (scrollBound) return;
   scrollBound = true;
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // Gộp các lần cuộn vào một khung hình để không đọc bố cục liên tục
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; onScroll(); });
+  }, { passive: true });
 }
 
 /* ---------- Đánh dấu menu đang active (header được giữ nguyên giữa các trang) ---------- */
@@ -229,7 +241,8 @@ function initTabs() {
 /* ---------- Dải thẻ trượt ngang (kéo chuột, vuốt, nút mũi tên, thanh tiến độ) ---------- */
 function initCarousels() {
   const sbw = () => document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`);
-  sbw(); window.addEventListener('resize', sbw);
+  const signal = pageSignal();
+  sbw(); window.addEventListener('resize', sbw, { signal });
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
     if (root.dataset.bound) return;
     root.dataset.bound = '1';
@@ -250,7 +263,7 @@ function initCarousels() {
     root.querySelector('[data-car-prev]')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
     root.querySelector('[data-car-next]')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
     track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { signal });
     // Kéo bằng chuột trên máy tính
     let down = false; let x0 = 0; let s0 = 0; let moved = false;
     track.addEventListener('pointerdown', (e) => {
@@ -262,7 +275,7 @@ function initCarousels() {
       const dx = e.clientX - x0;
       if (Math.abs(dx) > 4 && !moved) { moved = true; track.classList.add('is-dragging'); }
       if (moved) track.scrollLeft = s0 - dx;
-    });
+    }, { signal });
     window.addEventListener('pointerup', () => {
       if (!down) return; down = false;
       if (moved) {
@@ -270,7 +283,7 @@ function initCarousels() {
         // Bỏ cú nhấp ngay sau khi kéo để không mở liên kết ngoài ý muốn
         track.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
       }
-    });
+    }, { signal });
     track.addEventListener('dragstart', (e) => e.preventDefault());
     update();
   });
@@ -311,6 +324,7 @@ function initSteps() {
    Nhân bản slide đầu và cuối (và thêm một vòng nếu ít slide) để hai bên luôn có ảnh; khi trượt tới bản sao thì
    nhảy về slide thật tương ứng mà không có chuyển động. Hỗ trợ nút, phím mũi tên và vuốt/kéo. */
 function initProjCarousel() {
+  const signal = pageSignal();
   document.querySelectorAll<HTMLElement>('[data-pcar]').forEach((root) => {
     if (root.dataset.bound) return;
     root.dataset.bound = '1';
@@ -354,9 +368,43 @@ function initProjCarousel() {
       if (!down) return; down = false;
       const dx = e.clientX - sx;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy)) go(dx < 0 ? 1 : -1);
-    });
-    window.addEventListener('resize', () => place(false));
+    }, { signal });
+    window.addEventListener('resize', () => place(false), { signal });
     place(false);
+  });
+}
+
+/* ---------- Video YouTube: chỉ hiện ảnh bìa, bấm phát mới tải trình phát ----------
+   Nút [data-yt] (mã video) nằm trong khung [data-yt-box]. Phát video này thì đóng video đang phát ở khung khác. */
+let ytBound = false;
+function initVideos() {
+  if (ytBound) return;
+  ytBound = true;
+  // Rê chuột/chạm vào nút phát: kết nối trước tới YouTube để video mở nhanh hơn (một lần)
+  let warmed = false;
+  const warm = () => {
+    if (warmed) return; warmed = true;
+    ['https://www.youtube-nocookie.com', 'https://i.ytimg.com', 'https://www.google.com'].forEach((href) => {
+      const l = document.createElement('link'); l.rel = 'preconnect'; l.href = href; document.head.appendChild(l);
+    });
+  };
+  document.addEventListener('pointerover', (e) => { if ((e.target as Element).closest?.('[data-yt]')) warm(); }, { passive: true });
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest?.<HTMLButtonElement>('[data-yt]');
+    const box = btn?.closest<HTMLElement>('[data-yt-box]');
+    if (!btn || !box) return;
+    warm();
+    document.querySelectorAll<HTMLElement>('[data-yt-box].is-on').forEach((o) => { o.classList.remove('is-on'); o.querySelector('.yt-frame')?.remove(); });
+    const f = document.createElement('iframe');
+    f.className = 'yt-frame';
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.yt!)}?autoplay=1&rel=0&playsinline=1`;
+    f.title = btn.dataset.ytTitle || 'YouTube';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.appendChild(f);
+    box.classList.add('is-on');
+    f.focus();
   });
 }
 
@@ -409,4 +457,5 @@ document.addEventListener('astro:page-load', () => {
   initForms();
   initSteps();
   initProjCarousel();
+  initVideos();
 });

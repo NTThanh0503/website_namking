@@ -172,11 +172,9 @@ const t = {
         </div>
         {videos.map((v, i) => (
           <figure class="tile vid" data-reveal style={`--d:${i * 90}ms`}>
-            <div class="vid-media">
-              <video preload="none" playsinline poster={v.poster} aria-label={v.text[1]}>
-                <source src={v.src} type="video/mp4" />
-              </video>
-              <button class="vid-play" type="button" aria-label={`${t.play}: ${v.text[1]}`}>
+            <div class="vid-media" data-yt-box>
+              <img src={v.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+              <button class="vid-play" type="button" data-yt={v.yt} data-yt-title={v.text[1]} aria-label={`${t.play}: ${v.text[1]}`}>
                 <span class="vid-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
                 <span class="vid-len">{v.len}</span>
               </button>
@@ -245,29 +243,9 @@ const t = {
   <CtaBand />
 </BaseLayout>
 
-<script>
-  // Bấm nút phát: hiện thanh điều khiển của trình duyệt và tải video lúc đó (trước đó không tải gì)
-  // ClientRouter: chạy lại mỗi lần trang được mở, không chỉ lần đầu
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLButtonElement>('.vid-play').forEach((btn) => {
-      if (btn.dataset.bound) return; // nút này đã gắn sự kiện (hai trang dùng chung lớp .vid-play)
-      btn.dataset.bound = '1';
-      btn.addEventListener('click', () => {
-        const box = btn.parentElement!;
-        const v = box.querySelector('video')!;
-        document.querySelectorAll<HTMLVideoElement>('.vid video').forEach((o) => { if (o !== v) o.pause(); });
-        box.classList.add('is-on');
-        v.controls = true;
-        v.play();
-        v.focus();
-      });
-    });
-  });
-</script>
-
 <style>
   .eyebrow { margin-bottom: 1rem; }
-  h2 { font-size: var(--fs-h2); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; }
+  h2 { font-size: var(--fs-h2); font-weight: 300; line-height: 1.1; letter-spacing: -0.03em; }
   .num { flex: none; display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding-inline: .35rem; background: var(--chip); font-size: var(--fs-xs); font-weight: 600; color: var(--maroon); }
   section[id] { scroll-margin-top: 72px; }
 
@@ -280,7 +258,7 @@ const t = {
   .crumbs a:hover { color: var(--maroon); }
   .sd-main { display: grid; gap: 1rem; justify-items: start; }
   .sd-meta { margin: 0; }
-  .sd-hero h1 { max-width: 16ch; font-size: var(--fs-4xl); font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+  .sd-hero h1 { max-width: 16ch; font-size: var(--fs-4xl); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
   .sd-lead { max-width: 34rem; font-size: var(--fs-lead); line-height: 1.5; }
   .sd-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: .5rem; }
   .sd-jump { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: .2rem; }
@@ -357,7 +335,7 @@ const t = {
   .tile :global(.bf) { transition: transform .8s var(--ease-out); }
   .tile:hover :global(.bf) { transform: translateY(-4px); }
   .vid-media { position: relative; overflow: hidden; background: var(--night); }
-  .vid video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .vid-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .vid-play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0; border: 0; color: #fff; cursor: pointer;
     background: linear-gradient(to top, rgb(0 0 0 / .45), transparent 45%); transition: background .4s var(--ease-out); }
   .vid-icon { display: grid; place-items: center; width: clamp(3rem, 4vw, 3.75rem); aspect-ratio: 1; background: var(--maroon); transition: transform .4s var(--ease-out); }

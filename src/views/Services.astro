@@ -89,11 +89,9 @@ const t = {
     </div>
     <div class="reel" data-reel>
       <p class="eyebrow reel-label">{t.reel}</p>
-      <div class="reel-media">
-        <video preload="none" playsinline poster={reel[0].poster} aria-label={reel[0].text[1]}>
-          <source src={reel[0].src} type="video/mp4" />
-        </video>
-        <button class="reel-play" type="button" aria-label={`${t.play}: ${reel[0].text[1]}`}>
+      <div class="reel-media" data-yt-box>
+        <img class="reel-poster" src={reel[0].poster} alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
+        <button class="reel-play" type="button" data-yt={reel[0].yt} data-yt-title={reel[0].text[1]} aria-label={`${t.play}: ${reel[0].text[1]}`}>
           <span class="reel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
           <span class="reel-cap"><span class="reel-loc">{reel[0].text[0]}</span><span class="reel-name">{reel[0].text[1]}</span><span class="reel-len">{reel[0].len}</span></span>
         </button>
@@ -102,7 +100,7 @@ const t = {
         {reel.map((v, i) => (
           <li>
             <button type="button" class:list={['reel-item', { 'is-on': i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}
-              data-src={v.src} data-poster={v.poster} data-loc={v.text[0]} data-name={v.text[1]} data-len={v.len}>
+              data-yt-id={v.yt} data-poster={v.poster} data-loc={v.text[0]} data-name={v.text[1]} data-len={v.len}>
               <img src={v.poster} alt="" width="160" height="90" loading="lazy" decoding="async" />
               <span class="ri-text"><span class="ri-name">{v.text[1]}</span><span class="ri-len">{v.len}</span></span>
             </button>
@@ -219,34 +217,31 @@ const t = {
 </BaseLayout>
 
 <script>
-  // Trình phát video phần đầu: chỉ tải video khi bấm phát; chọn video khác ở danh sách bên dưới
+  // Trình phát video phần đầu: chỉ hiện ảnh bìa; bấm phát mới tải YouTube (main.ts, [data-yt]).
+  // Chọn video khác ở danh sách bên dưới: đổi ảnh bìa, chữ và mã video rồi phát luôn.
   // ClientRouter: chạy lại mỗi lần trang được mở, không chỉ lần đầu
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLElement>('[data-reel]').forEach((reel) => {
       if (reel.dataset.bound) return;
       reel.dataset.bound = '1';
       const box = reel.querySelector<HTMLElement>('.reel-media')!;
-      const video = box.querySelector('video')!;
+      const poster = box.querySelector<HTMLImageElement>('.reel-poster')!;
       const play = box.querySelector<HTMLButtonElement>('.reel-play')!;
       const label = play.getAttribute('aria-label')!.split(':')[0];
-      const start = () => { box.classList.add('is-on'); video.controls = true; video.play(); video.focus(); };
-      play.addEventListener('click', start);
       reel.querySelectorAll<HTMLButtonElement>('.reel-item').forEach((item) => {
         item.addEventListener('click', () => {
-          if (item.classList.contains('is-on')) { if (video.paused) start(); return; }
+          if (item.classList.contains('is-on')) { if (!box.classList.contains('is-on')) play.click(); return; }
           reel.querySelectorAll('.reel-item').forEach((o) => { o.classList.remove('is-on'); o.setAttribute('aria-pressed', 'false'); });
           item.classList.add('is-on'); item.setAttribute('aria-pressed', 'true');
-          const { src, poster, loc, name, len } = item.dataset;
-          video.pause();
-          video.poster = poster!;
-          video.querySelector('source')!.src = src!;
-          video.setAttribute('aria-label', name!);
-          video.load();
+          const { ytId, poster: src, loc, name, len } = item.dataset;
+          poster.src = src!;
+          play.dataset.yt = ytId!;
+          play.dataset.ytTitle = name!;
           play.setAttribute('aria-label', `${label}: ${name}`);
           play.querySelector('.reel-loc')!.textContent = loc!;
           play.querySelector('.reel-name')!.textContent = name!;
           play.querySelector('.reel-len')!.textContent = len!;
-          start();
+          play.click();
         });
       });
     });
@@ -262,7 +257,7 @@ const t = {
   .sv-hero { display: grid; gap: clamp(2rem, 4vw, 3rem); padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem); background: var(--stone); }
   .sv-copy { display: flex; flex-direction: column; justify-content: flex-start; gap: 2rem; } /* chữ và nút nằm trên cao, ngang đầu trình phát video */
   .sv-foot { display: grid; gap: 1.25rem; justify-items: start; }
-  .sv-hero h1 { max-width: 17ch; font-size: clamp(2.2rem, 1.3rem + 2.6vw, 4rem); text-wrap: balance; font-weight: 300; line-height: 1.02; letter-spacing: -0.04em; }
+  .sv-hero h1 { max-width: 17ch; font-size: var(--fs-4xl); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
   .sv-hero .lead { max-width: 30rem; font-size: var(--fs-lead, var(--fs-base)); line-height: 1.55; color: var(--ink-soft); }
   .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); font-weight: 500; }
   .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: var(--ink); }
@@ -277,7 +272,7 @@ const t = {
   .reel { display: grid; gap: 1rem; align-content: start; }
   .reel-label { margin: 0; }
   .reel-media { position: relative; overflow: hidden; background: var(--night); }
-  .reel-media video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .reel-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .reel-play { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0; border: 0; color: #fff; text-align: left; cursor: pointer;
     background: linear-gradient(to top, rgb(0 0 0 / .6), transparent 50%); }
   .reel-icon { flex: none; display: grid; place-items: center; width: clamp(3.5rem, 5vw, 5rem); aspect-ratio: 1; background: var(--maroon); transition: transform .4s var(--ease-out); }
