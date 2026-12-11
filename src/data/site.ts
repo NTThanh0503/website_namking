@@ -37,7 +37,7 @@ export const company = {
   phone: '0946 142 888',
   phoneHref: 'tel:+84946142888',
   hotline: '0946 142 888',
-  email: 'info@namking.vn', // để trống thì email được ẩn khắp website
+  email: 'info@namkinh.vn', // để trống thì email được ẩn khắp website
   address: '158 Chùa Láng, phường Láng, thành phố Hà Nội',
   hours: 'Thứ Hai – Thứ Bảy, 8:30 – 17:30',
   // Link nhúng CHÍNH THỨC: Google Maps → tìm địa chỉ → Chia sẻ → Nhúng bản đồ → copy phần src="..."

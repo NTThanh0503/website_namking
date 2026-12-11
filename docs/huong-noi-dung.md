@@ -58,7 +58,7 @@ Mỗi trang giải pháp trả lời đủ bảy câu: vấn đề (`problem`), 
 
 ## 6. Việc cần làm khi có dữ liệu thật
 
-- Thay tên pháp lý, đội ngũ trong `src/data/site.ts` (email: info@namking.vn).
+- Thay tên pháp lý, đội ngũ trong `src/data/site.ts` (email: info@namkinh.vn).
 - Xác nhận tình trạng từng chức năng và các con số trang chủ: 146 di tích trong danh mục số (72 + 74), 28 di tích quốc gia (14 + 14), 5+ tour 360°, 21 điểm nhìn tour Đình Cổ Chế.
 - Ảnh di sản lấy từ hai cổng Bình Minh, Đại Xuyên (`public/images/du-an`); ảnh chụp giao diện ở `public/images/san-pham`. Khi giao diện cổng thay đổi, chụp lại ảnh màn hình.
 - Phần đầu trang chủ: mô hình 3D minh họa một ngôi đình làng Bắc Bộ dạng nét khung, vẽ bằng code (`src/scripts/model3d.ts`), không dùng ảnh. Nền đỏ đô theo logo. Ghi rõ "minh họa" vì không phải bản quét của di tích cụ thể.

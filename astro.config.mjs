@@ -35,9 +35,9 @@ const REDIRECTS = [
   ["/en/lien-he", "/en/contact"]
 ];
 
-// Địa chỉ website (dùng cho sitemap & SEO). Khi có tên miền thật: đổi ở đây và trong public/robots.txt
+// Địa chỉ website (dùng cho sitemap & SEO). Đổi tên miền: sửa ở đây và trong public/robots.txt
 export default defineConfig({
-  site: 'https://website-namking.vercel.app',
+  site: 'https://namkinh.vn',
   integrations: [
     sitemap({
       // Sinh thẻ hreflang cho bản tiếng Việt (/) và tiếng Anh (/en)
