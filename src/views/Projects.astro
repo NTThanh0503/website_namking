@@ -31,7 +31,7 @@ const t = {
     desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, cùng các video sản phẩm đã sản xuất.',
     lead: 'Hai cổng di sản số cấp xã tại Hà Nội và các video sản phẩm chúng tôi đã sản xuất.',
     toc: 'Trên trang này', tocVideo: 'Video sản phẩm',
-    stats: ['Cổng di sản số cấp xã', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
+    stats: ['Tour 360° đã thực hiện', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
     casesLabel: 'Dự án', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
     visit: 'Xem website', newTab: '(mở tab mới)', scope: 'Hạng mục', screens: 'Giao diện cổng di sản',
     videoLabel: 'Video sản phẩm', videoA: 'Hình ảnh, tư liệu', videoB: 'thành câu chuyện.', play: 'Phát video',
@@ -43,7 +43,7 @@ const t = {
     desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, plus the product videos we have produced.',
     lead: 'Two commune digital heritage portals in Hanoi and the product videos we have produced.',
     toc: 'On this page', tocVideo: 'Product videos',
-    stats: ['Commune heritage portals', 'Sites catalogued', 'National-level sites', 'Product videos'],
+    stats: ['360° tours delivered', 'Sites catalogued', 'National-level sites', 'Product videos'],
     casesLabel: 'Projects', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
     visit: 'Visit the site', newTab: '(opens in a new tab)', scope: 'Scope', screens: 'Portal screens',
     videoLabel: 'Product videos', videoA: 'Images and records', videoB: 'turned into stories.', play: 'Play video',
@@ -51,7 +51,7 @@ const t = {
     cta: 'Your local heritage could be our next project',
   },
 }[lang];
-const heroStats = [{ value: caseStudies.length }, { value: stats[0].value, prefix: stats[0].prefix, suffix: stats[0].suffix }, { value: sum(1) }, { value: videos.length }];
+const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: stats[2].suffix }, { value: stats[0].value, prefix: stats[0].prefix, suffix: stats[0].suffix }, { value: sum(1) }, { value: videos.length }];
 ---
 <BaseLayout title={t.title} description={t.desc}>
   <!-- Phần đầu: tiêu đề lớn | đoạn dẫn + mục lục; hàng con số bên dưới -->

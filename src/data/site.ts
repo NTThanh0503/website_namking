@@ -375,7 +375,7 @@ export type Stat = { value?: number; prefix?: string; suffix?: string; text?: st
 export const stats: Stat[] = [
   { value: 140, suffix: '+', label: 'Di tích trong danh mục số' },
   { value: 28, label: 'Di tích cấp quốc gia' },
-  { value: 2, label: 'Cổng di sản số cấp xã' },
+  { value: 5, suffix: '+', label: 'Tour 360° đã thực hiện' }, // Bình Minh 5 tour + Đại Xuyên (yêu cầu 12/2026 ghi "5+ tour 360°")
   { text: 'Toàn quốc', label: 'Phạm vi phục vụ' },
 ];
 

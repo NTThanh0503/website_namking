@@ -297,7 +297,7 @@ export const differences: typeof vi.differences = {
 export const stats: typeof vi.stats = [
   { value: 140, suffix: '+', label: 'Sites in digital registers' },
   { value: 28, label: 'National-level sites' },
-  { value: 2, label: 'Commune heritage portals' },
+  { value: 5, suffix: '+', label: '360° tours delivered' },
   { text: 'Nationwide', label: 'Service area' },
 ];
 
