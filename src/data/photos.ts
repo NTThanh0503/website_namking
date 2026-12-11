@@ -10,9 +10,11 @@ import type { Lang } from '../i18n';
 type Pic = { src: string; vi: string; en: string; pos?: string };
 
 export const photos = {
-  // Ảnh bên phải phần đầu trang chủ: Ngọ Môn, Đại Nội Huế (chọn 12/2026, thay ảnh Tràng An).
-  // Ảnh Unsplash miễn phí của Hau Nguyen (unsplash.com/photos/c49_D1jw9l4), lưu bản nén ở /images/trang-chu
-  homeHero: { src: '/images/trang-chu/ngo-mon-hue.webp', vi: 'Ngọ Môn, cổng chính Đại Nội Huế, bên hào nước', en: 'Ngo Mon, the main gate of the Hue Imperial City, by its moat', pos: '50% 55%' },
+  // Ảnh bên phải phần đầu trang chủ: tàu leo núi Fansipan, Sa Pa (chọn 11/12/2026; trước đó Ngọ Môn, Tràng An).
+  // Ảnh Unsplash miễn phí của Vivu Vietnam (unsplash.com/photos/W6ynUCrM_24), lưu bản nén ở /images/trang-chu.
+  // Đã cắt bớt phần trời và mép phải (giữ 74% bề ngang bên trái, bỏ 25% phía trên) để đoàn tàu và tượng Phật
+  // nằm ở vùng ảnh rõ, không lọt vào vùng mờ dần bên trái.
+  homeHero: { src: '/images/trang-chu/tau-fansipan.webp', vi: 'Tàu leo núi lên đỉnh Fansipan, Sa Pa, giữa biển mây lúc bình minh', en: 'The mountain railway to the Fansipan summit in Sa Pa, above a sea of clouds at dawn', pos: '55% 50%' },
   // Ảnh phần Công nghệ và con người trên trang chủ
   homeTech: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '70% 55%' },
 

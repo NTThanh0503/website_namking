@@ -6,7 +6,7 @@
 import sharp from 'sharp';
 
 const JOBS = [
-  { src: 'public/images/trang-chu/ngo-mon-hue.webp', out: 'public/images/trang-chu/dau-trang.webp', tone: true },
+  { src: 'public/images/trang-chu/tau-fansipan.webp', out: 'public/images/trang-chu/dau-trang.webp', tone: true },
   { src: 'public/images/du-an/dai-xuyen-san-dinh-co-che.webp', out: 'public/images/trang-chu/cong-nghe.webp', tone: false },
 ];
 const BLUR = 8;                        // độ mờ phần bên trái (px của ảnh gốc)
