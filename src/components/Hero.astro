@@ -92,19 +92,16 @@ const t = {
     const ac = new AbortController();
     const signal = ac.signal;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Chạy khi: phần đầu còn lộ dưới thanh menu, tab đang mở và không đang cuộn
-    let seen = true, scrolling = 0, on = false;
+    // Chạy khi: phần đầu còn lộ dưới thanh menu và tab đang mở. Vẫn chạy khi đang cuộn
+    // (vẽ trong luồng nền nên không làm khựng); chỉ dừng khi đã cuộn qua hẳn, khuất sau thanh menu.
+    let seen = true, on = false;
     const sync = () => {
-      const next = !reduce && seen && !document.hidden && !scrolling;
+      const next = !reduce && seen && !document.hidden;
       if (next !== on) { on = next; run(on); }
     };
-    window.addEventListener('scroll', () => {
-      clearTimeout(scrolling);
-      scrolling = window.setTimeout(() => { scrolling = 0; sync(); }, 150);
-      sync();
-    }, { passive: true, signal });
-    // Bớt 25% phía trên: cuộn qua gần hết thì dừng (trước đây còn vài px sau thanh menu vẫn vẽ)
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { rootMargin: '-25% 0px 0px 0px' });
+    // Bớt đúng chiều cao thanh menu phía trên: phần đầu khuất hẳn sau menu thì dừng
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 68;
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { rootMargin: `-${headerH}px 0px 0px 0px` });
     io.observe(canvas);
     let rt = 0;
     window.addEventListener('resize', () => {
@@ -115,7 +112,7 @@ const t = {
     sync();
     // Rời trang chủ: dừng vẽ, gỡ theo dõi và sự kiện để không chạy ngầm
     document.addEventListener('astro:before-swap', () => {
-      clearTimeout(rt); clearTimeout(scrolling);
+      clearTimeout(rt);
       io.disconnect(); ac.abort(); destroy();
     }, { once: true });
   };
