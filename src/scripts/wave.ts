@@ -43,7 +43,7 @@ function layout(W: number, H: number) {
 const radius = (z: number) => Math.max(0.6, Math.min(3, 3 * (Z_NEAR / z)));
 const depthAlpha = (z: number) => 0.14 + 0.86 * (1 - (z - Z_NEAR) / (Z_FAR - Z_NEAR)); // gần đậm, xa nhạt
 
-// Vẽ 60 khung/giây nếu dùng WebGL (rẻ), 30 khung/giây với canvas 2D
+// Vẽ tối đa 60 khung/giây nếu dùng WebGL (rẻ), 30 khung/giây với canvas 2D
 function loop(draw: (t: number) => void, minGap: number) {
   let raf = 0, last = 0;
   const tick = (ms: number) => {
@@ -167,7 +167,7 @@ function createWaveGL(canvas: Surface): Wave | null {
     if (setup() && W) { resize(W, H, dpr); draw(performance.now() / 1000); }
   });
 
-  return { resize, run: loop(draw, 0), redraw: () => draw(performance.now() / 1000) };
+  return { resize, run: loop(draw, 15), redraw: () => draw(performance.now() / 1000) }; // tối đa ~60 khung/giây, kể cả màn hình 120–144Hz
 }
 
 /* ---------- Canvas 2D (máy không có WebGL) ---------- */
