@@ -4,6 +4,17 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getData } from '../data';
 import { cleanPath, getLang, langs, locales, ogLocales, switchLangPath } from '../i18n';
+// Font tự lưu trữ (@fontsource): chỉ tải phần chữ cần dùng (latin, tiếng Việt) nhờ unicode-range
+import '@fontsource/be-vietnam-pro/300.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/montserrat/latin-800.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import fontLatin300 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-300-normal.woff2?url';
+import fontLatin400 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -48,13 +59,9 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
 
-    <!-- Font hỗ trợ tiếng Việt đầy đủ -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@800&display=swap"
-    />
+    <!-- Font đặt ngay trên web (không lấy từ Google): tải trước hai file dùng nhiều nhất để chữ không nhảy khi font về -->
+    <link rel="preload" as="font" type="font/woff2" href={fontLatin300} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={fontLatin400} crossorigin />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',

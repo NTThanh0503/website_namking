@@ -8,6 +8,18 @@
      phông Be Vietnam Pro. Nền chính trắng, kem cho khối xen kẽ; tông be nhạt hơn tài liệu ~25% (ý người dùng).
    Đổi màu, chữ tại phần :root.
    ============================================================= */
+
+/* Font dự phòng có kích thước khớp Be Vietnam Pro (đo từ file font): trong lúc font chính chưa tải xong,
+   chữ hiện bằng Arial đã chỉnh cỡ nên khi đổi sang font chính dòng chữ gần như không xê dịch. */
+@font-face {
+  font-family: 'Be Vietnam Pro Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica');
+  size-adjust: 106%;
+  ascent-override: 94%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
 
@@ -53,8 +65,8 @@
   --success: #2e7d4f;
   --danger: #b3261e;
 
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, sans-serif;
   --font-brand: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif; /* chữ logo */
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --font-serif: var(--font-display); /* không dùng chữ có chân: giữ một giọng chữ công nghệ */

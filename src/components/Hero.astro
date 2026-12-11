@@ -191,8 +191,9 @@ const t = {
           const k = lift[j];
           if (active && k >= 0) { wx[k] = sx; wy[k] = sy; wr[k] = rad; } // nhớ chỗ xuất phát; hạt bay vẽ sau, sóng vẫn đủ hạt
           const l = h < -AMP * 0.25 ? 0 : h < AMP * 0.25 ? 1 : 2;
-          paths[l].moveTo(sx + rad, sy);
-          paths[l].arc(sx, sy, rad, 0, Math.PI * 2);
+          // Chấm nhỏ (hàng xa) vẽ ô vuông: trông như chấm tròn nhưng vẽ nhanh hơn nhiều
+          if (rad < 1.6) paths[l].rect(sx - rad, sy - rad, rad * 2, rad * 2);
+          else { paths[l].moveTo(sx + rad, sy); paths[l].arc(sx, sy, rad, 0, Math.PI * 2); }
         }
         for (let l = 0; l < LEVELS.length; l++) {
           ctx.fillStyle = `rgba(${RGB[0]},${RGB[1]},${RGB[2]},${(base * LEVELS[l]).toFixed(3)})`;
@@ -211,8 +212,7 @@ const t = {
         const y = wy[k] + (ty[k] + bob - wy[k]) * p - arc;
         const rad = wr[k] + (logoRad - wr[k]) * p;
         const l = Math.min(LOGO_LEVELS - 1, Math.floor(p * LOGO_LEVELS));
-        logoPaths[l].moveTo(x + rad, y);
-        logoPaths[l].arc(x, y, rad, 0, Math.PI * 2);
+        logoPaths[l].rect(x - rad, y - rad, rad * 2, rad * 2);
       }
       for (let l = 0; l < LOGO_LEVELS; l++) {
         ctx.fillStyle = `rgba(${RGB[0]},${RGB[1]},${RGB[2]},${(0.45 + 0.5 * (l / (LOGO_LEVELS - 1))).toFixed(3)})`;
@@ -220,11 +220,14 @@ const t = {
       }
     };
 
-    let raf = 0, visible = true;
+    // Sóng chuyển động chậm: vẽ 30 khung hình/giây là đủ mượt và chỉ tốn một nửa công vẽ.
+    // Đang cuộn trang thì nghỉ vẽ để cuộn không bị khựng.
+    let raf = 0, visible = true, lastDraw = 0, scrolling = 0;
     const loop = (ms: number) => {
-      draw(ms / 1000, true);
+      if (ms - lastDraw >= 31 && performance.now() > scrolling) { lastDraw = ms; draw(ms / 1000, true); }
       raf = visible ? requestAnimationFrame(loop) : 0;
     };
+    window.addEventListener('scroll', () => { scrolling = performance.now() + 150; }, { passive: true, signal: ac.signal });
     const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
 
     build();
@@ -240,7 +243,8 @@ const t = {
       rt = window.setTimeout(() => { build(); wr.fill(0); draw(performance.now() / 1000, !reduce); }, 120);
     }, { signal: ac.signal });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { visible = false; } else { visible = true; start(); }
+      // Quay lại tab: chỉ vẽ tiếp nếu phần đầu đang nằm trong màn hình
+      if (document.hidden) { visible = false; } else { const r = canvas.getBoundingClientRect(); visible = r.bottom > 0 && r.top < innerHeight; if (visible) start(); }
     }, { signal: ac.signal });
     // Rời trang chủ: dừng vẽ, gỡ theo dõi và sự kiện để không chạy ngầm
     document.addEventListener('astro:before-swap', () => {
