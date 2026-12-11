@@ -162,7 +162,7 @@ export const services: Service[] = [
     ],
     outputs: ['A digital model with data layers', 'A description of standards and methods', 'Data in long-term archival formats'],
     forWho: ['Heritage management authorities', 'Research and restoration units', 'Museums', 'Project owners, restoration and construction firms'],
-    demo: 'No digital twin project has been published yet.',
+    demo: 'A heritage site as a digital twin, linked to its operations system.',
     limits: [
       'Delivered project by project; scope and accuracy are agreed up front',
       'Specialist measurement may be carried out with expert partners',

@@ -234,7 +234,7 @@ export const services: Service[] = [
     ],
     outputs: ['Mô hình số và các lớp dữ liệu', 'Bản mô tả tiêu chuẩn, phương pháp', 'Dữ liệu ở định dạng lưu trữ lâu dài'],
     forWho: ['Cơ quan quản lý di tích', 'Đơn vị nghiên cứu, tu bổ', 'Bảo tàng', 'Chủ đầu tư, doanh nghiệp tu bổ và xây dựng công trình'],
-    demo: 'Chưa có dự án bản sao số được công bố.',
+    demo: 'Bản sao số một khu di sản, nối với hệ thống điều hành.',
     limits: [
       'Triển khai theo từng dự án; phạm vi và độ chính xác được thống nhất trước',
       'Phần đo đạc chuyên sâu có thể phối hợp với đơn vị chuyên môn',

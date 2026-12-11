@@ -24,4 +24,7 @@ export const productVideos: ProductVideo[] = [
   { service: 'tri-tue-nhan-tao', yt: 'VE8rOVqEd_0', poster: '/images/video/phim-ai-le-mat.webp', len: '0:32',
     vi: ['Làng Lệ Mật, Hà Nội', 'Phim ngắn AI: truyền thuyết giao long Lệ Mật', 'Phim minh họa dựng bằng AI, dựa trên truyền thuyết địa phương về chàng trai Lệ Mật xuống sông diệt giao long.'],
     en: ['Le Mat village, Hanoi', 'AI short film: the Le Mat water-dragon legend', 'An illustrative film made with AI, based on the local legend of the Le Mat youth who dived into the river to slay the water dragon.'] },
+  { service: 'ban-sao-so', yt: 'V6IrovOkphw', poster: '/images/video/ban-sao-so-kien-thuy.webp', len: '4:55',
+    vi: ['Cổ thành Kiến Thủy, Vân Nam (Trung Quốc)', 'Bản sao số cổ thành Kiến Thủy', 'Toàn bộ khu phố cổ dựng lại thành mô hình 3D, nối với nền tảng điều hành khu du lịch: lượng khách theo thời gian thực, phân tích nhóm khách, bãi đỗ xe và cảnh báo tự động.'],
+    en: ['Jianshui ancient city, Yunnan (China)', 'Digital twin of Jianshui ancient city', 'The whole old town rebuilt as a 3D model and linked to a destination operations platform: live visitor counts, visitor analytics, parking and automatic alerts.'] },
 ];

@@ -2,7 +2,7 @@
 // Trang Dự án (thiết kế lại):
 //   phần đầu: tiêu đề lớn + mục lục trang + bốn con số (lấy từ dữ liệu hai dự án, không tự đặt)
 //   → hai dự án đã triển khai: đầu dự án một hàng (số · tên · tình trạng · nút), ảnh lớn | thông tin, dải giao diện cổng
-//   → video sản phẩm (ba video, chỉ tải khi bấm phát)
+//   → video sản phẩm (chỉ tải khi bấm phát)
 //   → khối đỏ đô bốn thông điệp → dải liên hệ cuối trang (giữ kiểu cũ).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -120,7 +120,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
     </div>
   </section>
 
-  <!-- Video sản phẩm: nền tối, ba video -->
+  <!-- Video sản phẩm: nền tối -->
   <section class="section vid-sec" id="video-san-pham" aria-labelledby="h-vid">
     <div class="container">
       <SectionHead eyebrow={t.videoLabel} id="h-vid" a={t.videoA} b={t.videoB} class="sec-head" />
@@ -271,7 +271,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
   .vid-sec :global(.tt) { color: #fff; }
   .vids { display: grid; gap: clamp(2rem, 3vw, 2.5rem) clamp(1rem, 2vw, 2rem); list-style: none; margin: 0; padding: 0; }
   @media (min-width: 760px) { .vids { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1080px) { .vids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .vids { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* bốn video: 2 × 2, màn rộng một hàng */
   .vid { display: grid; align-content: start; gap: .6rem; }
   .vid-media { position: relative; margin-bottom: .5rem; overflow: hidden; background: #000; }
   .vid-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -284,7 +284,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
   .vid-loc { font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
   .vid-loc a { color: rgb(255 255 255 / .85); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
   .vid-loc a:hover { color: #fff; text-decoration-color: #fff; }
-  .vid h3 { font-size: var(--fs-2xl); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
+  .vid h3 { font-size: var(--fs-h3); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
   .vid-text { font-size: var(--fs-sm); line-height: 1.55; color: rgb(255 255 255 / .7); }
 
   /* ===== Bốn thông điệp: khối đỏ đô ===== */

@@ -1,5 +1,5 @@
 ---
-// Trang Giải pháp: phần đầu có trình phát video sản phẩm đã làm (ba video, chọn ở danh sách dưới);
+// Trang Giải pháp: phần đầu có trình phát video sản phẩm đã làm (chọn ở danh sách dưới);
 // bảy nhóm giải pháp dạng hàng danh mục (số · hình đẳng cự · tên; đã bỏ nhãn tình trạng theo yêu cầu 12/2026),
 // phân biệt 360° / 3D / bản sao số, chuỗi giá trị (khối đỏ đô) và nhóm khách hàng (ảnh di tích).
 // Không dùng dải sọc trang trí; chữ ngắn gọn.
@@ -284,7 +284,8 @@ const t = {
   .reel-play:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
   .reel-media.is-on .reel-play { display: none; }
 
-  .reel-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, 1rem); list-style: none; margin: 0; padding: 0; }
+  .reel-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, 1rem); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 560px) { .reel-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .reel-item { display: grid; gap: .55rem; width: 100%; padding: .6rem 0 0; border: 0; border-top: 2px solid var(--hair-strong, #c9cbd0); background: none; color: var(--ink); text-align: left; cursor: pointer; transition: border-color .3s; }
   .reel-item img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .7; transition: opacity .3s; }
   .ri-text { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-size: var(--fs-sm); line-height: 1.35; }
