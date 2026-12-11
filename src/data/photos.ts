@@ -10,9 +10,9 @@ import type { Lang } from '../i18n';
 type Pic = { src: string; vi: string; en: string; pos?: string };
 
 export const photos = {
-  // Ảnh bên phải phần đầu trang chủ: thủy đình giữa núi đá Tràng An, Ninh Bình.
-  // Ảnh Unsplash miễn phí của Rowan Heuvel (unsplash.com/photos/PgSxHidgJHQ), lưu bản nén ở /images/trang-chu
-  homeHero: { src: '/images/trang-chu/trang-an.webp', vi: 'Thủy đình giữa hồ nước và núi đá vôi Tràng An, Ninh Bình', en: 'A water pavilion among the limestone peaks of Trang An, Ninh Binh', pos: '45% 60%' },
+  // Ảnh bên phải phần đầu trang chủ: Ngọ Môn, Đại Nội Huế (chọn 12/2026, thay ảnh Tràng An).
+  // Ảnh Unsplash miễn phí của Hau Nguyen (unsplash.com/photos/c49_D1jw9l4), lưu bản nén ở /images/trang-chu
+  homeHero: { src: '/images/trang-chu/ngo-mon-hue.webp', vi: 'Ngọ Môn, cổng chính Đại Nội Huế, bên hào nước', en: 'Ngo Mon, the main gate of the Hue Imperial City, by its moat', pos: '50% 55%' },
   // Ảnh phần Công nghệ và con người trên trang chủ
   homeTech: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '70% 55%' },
 
