@@ -249,7 +249,7 @@ p { margin: 0; text-wrap: pretty; }
   .rv-go[data-reveal="img"] .photo { animation: rv-zoom var(--rv-dur) var(--ease-out) var(--d, 0ms) backwards; }
 }
 /* Hiệu ứng lặp mãi tạm dừng khi phần chứa nó ra khỏi màn hình (main.ts, initLoopPause) */
-.is-off .eh-flow, .is-off::after, .is-off *::after { animation-play-state: paused !important; }
+.is-off .eh-flow, .is-off::after, .is-off .eco-flow::after { animation-play-state: paused !important; } /* chỉ nêu đúng các phần tử chạy lặp (bộ chọn mọi ::after con khiến mỗi lần bật/tắt phải tính lại kiểu cả phần) */
 @keyframes rv-up { from { opacity: 0; transform: translateY(14px); } }
 /* Trang con (main.ts gắn lớp rv-glide lên <html>, trừ trang chủ): lướt rõ hơn – từ dưới lên, hoặc từ trái/phải với khối ở hai cột */
 @media (prefers-reduced-motion: no-preference) {
@@ -266,6 +266,13 @@ p { margin: 0; text-wrap: pretty; }
 
 /* Thanh tiến độ cuộn trang (thay cho thanh cuộn đã ẩn) */
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; background: var(--maroon); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+/* Trình duyệt hỗ trợ: thanh tiến độ chạy theo vị trí cuộn ngay trên card đồ họa, không cần mã JS (main.ts) */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { transform: none; animation: scroll-progress linear both; }
+  /* Tách riêng (bộ chọn mạnh hơn): công cụ nén CSS gộp animation-timeline vào animation, trình duyệt bỏ cả dòng */
+  html .scroll-progress { animation-timeline: scroll(root block); }
+  @keyframes scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
 
 /* Chuyển trang (View Transitions): chỉ mờ nhẹ */
 ::view-transition-old(main) { animation: vt-out .2s ease both; }

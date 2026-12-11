@@ -11,21 +11,48 @@ let pageAbort = new AbortController();
 document.addEventListener('astro:before-swap', () => { pageAbort.abort(); pageAbort = new AbortController(); });
 const pageSignal = () => pageAbort.signal;
 
-/* ---------- Header: đổi nền khi cuộn + thanh tiến độ ---------- */
+/* ---------- Header: đổi nền khi cuộn + thanh tiến độ ----------
+   Trình duyệt mới: thanh tiến độ chạy bằng CSS theo vị trí cuộn (animation-timeline trong global.css),
+   thanh menu đổi nền nhờ IntersectionObserver trên một mốc 12px ở đầu trang. Không còn mã chạy mỗi lần cuộn,
+   nên cuộn trang do card đồ họa lo trọn, không phải chờ luồng chính (đang bận chạy hiệu ứng các phần) → không khựng.
+   Trình duyệt cũ: nghe sự kiện cuộn, gộp mỗi khung một lần; chiều cao trang chỉ đo lại khi trang đổi kích thước. */
+const cssProgress = typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: scroll()');
 let scrollBound = false;
+let scrollMax = 0, scrolled: boolean | null = null, lastP = -1;
+let bodyRO: ResizeObserver | null = null, topIO: IntersectionObserver | null = null;
+const setScrolled = (s: boolean) => {
+  if (s === scrolled) return;
+  scrolled = s;
+  document.querySelector<HTMLElement>('[data-header]')?.classList.toggle('is-scrolled', s);
+};
 function initScroll() {
+  scrolled = null; lastP = -1; // trang mới: ghi lại trạng thái lên thanh menu, thanh tiến độ mới
+  if (cssProgress && 'IntersectionObserver' in window) {
+    // Chuyển trang thay cả thẻ body: đặt lại mốc trong body mới mỗi lần
+    const mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:13px;pointer-events:none;visibility:hidden';
+    document.body.prepend(mark);
+    topIO?.disconnect();
+    topIO = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
+    topIO.observe(mark);
+    return;
+  }
+  const measure = () => { scrollMax = document.documentElement.scrollHeight - window.innerHeight; };
   const onScroll = () => {
-    const header = document.querySelector<HTMLElement>('[data-header]');
-    const bar = document.querySelector<HTMLElement>('[data-progress]');
     const y = window.scrollY;
-    header?.classList.toggle('is-scrolled', y > 12);
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar?.style.setProperty('--p', String(max > 0 ? y / max : 0));
+    setScrolled(y > 12);
+    const p = scrollMax > 0 ? Math.min(1, y / scrollMax) : 0;
+    if (Math.abs(p - lastP) > 0.0005) { lastP = p; document.querySelector<HTMLElement>('[data-progress]')?.style.setProperty('--p', p.toFixed(4)); }
   };
-  onScroll();
+  measure(); onScroll();
+  bodyRO?.disconnect();
+  bodyRO = new ResizeObserver(() => { measure(); onScroll(); });
+  bodyRO.observe(document.body);
   if (scrollBound) return;
   scrollBound = true;
-  // Gộp các lần cuộn vào một khung hình để không đọc bố cục liên tục
+  window.addEventListener('resize', () => { measure(); onScroll(); }, { passive: true });
+  // Gộp các lần cuộn vào một khung hình
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return;
@@ -197,23 +224,35 @@ function initLoopPause() {
 /* ---------- Đếm số ---------- */
 // Số đếm chạy 2 × --rv-dur (tốc độ hiệu ứng chung trong global.css), bằng thời gian một phần hiện xong
 const rvDur = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rv-dur')) || 1.3) * 1000;
+// Bộ định dạng số tạo một lần cho mỗi ngôn ngữ (toLocaleString tạo lại mỗi lần gọi, rất chậm khi chạy mỗi khung hình)
+const numFmts = new Map<string, Intl.NumberFormat>();
+const numFmt = () => {
+  const l = locales[currentLang()];
+  if (!numFmts.has(l)) numFmts.set(l, new Intl.NumberFormat(l));
+  return numFmts.get(l)!;
+};
 function initCounters() {
   const els = document.querySelectorAll<HTMLElement>('[data-count]');
   const run = (el: HTMLElement) => {
     const target = Number(el.dataset.count);
     const pad = Number(el.dataset.pad || 0);
-    const fmt = (n: number) => (pad ? String(n).padStart(pad, '0') : n.toLocaleString(locales[currentLang()]));
+    const nf = numFmt();
+    const fmt = (n: number) => (pad ? String(n).padStart(pad, '0') : nf.format(n));
     if (reduceMotion()) { el.textContent = fmt(target); return; }
     const dur = 2 * rvDur(); const t0 = performance.now();
+    let shown = '';
     const tick = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - t0) / dur)); // khung đầu có thể mang thời điểm sớm hơn t0: không để số âm
       const eased = 1 - Math.pow(1 - k, 4);
-      el.textContent = fmt(Math.round(target * eased));
+      const txt = fmt(Math.round(target * eased));
+      if (txt !== shown) { shown = txt; el.textContent = txt; } // số không đổi thì không ghi lại chữ (tránh tính lại bố cục)
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   };
   if (reduceMotion()) return; // giữ nguyên số đã render sẵn
+  // Dựng sẵn bộ định dạng lúc rảnh, để lúc số bắt đầu chạy (đang cuộn) không phải chờ
+  if (els.length) ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => numFmt());
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { run(en.target as HTMLElement); io.unobserve(en.target); } });
   }, { threshold: 0.6 });
