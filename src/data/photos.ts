@@ -1,7 +1,8 @@
 // =============================================================
 //  ẢNH CỦA WEBSITE – khai báo tập trung tại đây
 //  Ảnh di sản lấy từ hai cổng di sản số Bình Minh, Đại Xuyên (public/images/du-an)
-//  và ảnh chụp màn hình sản phẩm (public/images/san-pham). Không dùng ảnh stock (yêu cầu 12/2026). Khi có ảnh thật của công ty: chép ảnh vào
+//  và ảnh chụp màn hình sản phẩm (public/images/san-pham). Không dùng ảnh stock (yêu cầu 12/2026),
+//  trừ ảnh đầu trang chủ (yêu cầu 11/12/2026: ảnh du lịch trên mạng). Khi có ảnh thật của công ty: chép ảnh vào
 //  public/images/... rồi thay giá trị src bằng '/images/ten-anh.jpg'.
 // =============================================================
 import type { Lang } from '../i18n';
@@ -9,8 +10,11 @@ import type { Lang } from '../i18n';
 type Pic = { src: string; vi: string; en: string; pos?: string };
 
 export const photos = {
-  // Ảnh bên phải phần đầu trang chủ (thay hiệu ứng hạt tụ thành logo)
-  homeHero: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '60% 55%' },
+  // Ảnh bên phải phần đầu trang chủ: thủy đình giữa núi đá Tràng An, Ninh Bình.
+  // Ảnh Unsplash miễn phí của Rowan Heuvel (unsplash.com/photos/PgSxHidgJHQ), lưu bản nén ở /images/trang-chu
+  homeHero: { src: '/images/trang-chu/trang-an.webp', vi: 'Thủy đình giữa hồ nước và núi đá vôi Tràng An, Ninh Bình', en: 'A water pavilion among the limestone peaks of Trang An, Ninh Binh', pos: '45% 60%' },
+  // Ảnh phần Công nghệ và con người trên trang chủ
+  homeTech: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '70% 55%' },
 
   // Dải chữ lớn "digital" ở trang chủ: ảnh tối để chữ trắng nổi rõ
   wordBand: { src: '/images/du-an/dai-xuyen-cham-khac.webp', vi: 'Cốn gỗ chạm rồng và hoành phi sơn son thếp vàng trong Đình Cổ Chế', en: 'Carved dragon beams and a gilded lacquer panel inside Co Che communal house', pos: '50% 40%' },

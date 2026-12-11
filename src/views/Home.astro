@@ -23,6 +23,7 @@ const L = (href: string) => localizePath(href, lang);
 const { services, valueChain, caseStudies, stats, comingSoon } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!;
 const pad = (n: number) => String(n).padStart(2, '0');
+const techPhoto = pic('homeTech', lang); // ảnh phần Công nghệ và con người
 // Ảnh di tích hiện khi rê chuột lên thẻ giải pháp (thay hai ảnh chụp giao diện bằng ảnh di tích)
 const cardPhoto: Record<string, string> = {
   'co-so-du-lieu': '/images/du-an/dai-xuyen-dinh-co-che-quet.webp',
@@ -94,7 +95,13 @@ const t = {
 
   <!-- 3. CON SỐ (nền trắng): cột trái tiêu đề + liên kết ở trên, hàng bốn con số ở dưới | cột phải bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ) -->
   <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
-    <div class="num-photo" aria-hidden="true" data-inview><Photo src="/images/trang-chu/mo-hinh-so-tren-tay.webp" alt="" sizes="(min-width: 1080px) 70vw, 100vw" pos="72% 45%" /></div>
+    <!-- Máy tính dùng bản đã gộp sẵn hiệu ứng mờ → rõ từ trái sang phải (tools/lam-anh-dau-trang.mjs); màn hẹp dùng ảnh gốc -->
+    <div class="num-photo" aria-hidden="true" data-inview>
+      <picture>
+        <source media="(min-width: 1080px)" srcset="/images/trang-chu/cong-nghe.webp" />
+        <img class="photo" src={techPhoto.src} alt="" loading="lazy" decoding="async" style={`object-position:${techPhoto.pos}`} />
+      </picture>
+    </div>
     <div class="num-copy">
       <div class="num-head">
         <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} href={L('/gioi-thieu')} label={t.num.link} stack />
@@ -417,17 +424,21 @@ const t = {
 
   /* ===== 3. Con số (nền trắng, chữ mực; hình cổng xám nhạt bên phải với điểm đỏ nhấp nháy) ===== */
   .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: var(--paper); color: var(--ink); }
-  /* Ảnh mô hình số nổi trên bàn tay chiếm phần phải, mép trái tan vào nền trắng để chữ và số giữ nét;
-     trên và dưới tan nhẹ vào nền để chỗ nối với phần trên vẫn liền */
-  .num-photo { position: absolute; inset: 0 0 0 30%; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); }
-  .num-photo :global(.photo) { position: absolute; inset: 0; }
+  /* Ảnh sân Đình Cổ Chế lúc hoàng hôn chiếm phần phải: mép trái nhòe và nhạt dần vào nền trắng rồi rõ dần sang phải
+     (giống ảnh đầu trang; độ nhòe đã nằm sẵn trong file ảnh), mép dưới tan vào nền để chữ và số giữ nét */
+  .num-photo { position: absolute; inset: 0 0 0 22%; z-index: -1; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .04) 10%, rgba(0, 0, 0, .2) 22%, rgba(0, 0, 0, .58) 36%, rgba(0, 0, 0, .93) 50%, #000 58%), linear-gradient(0deg, transparent, #000 22%);
+    mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .04) 10%, rgba(0, 0, 0, .2) 22%, rgba(0, 0, 0, .58) 36%, rgba(0, 0, 0, .93) 50%, #000 58%), linear-gradient(0deg, transparent, #000 22%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; /* mặt nạ lặp lại sẽ để lọt một vạch dọc ở mép trái */ }
+  .num-photo :global(.photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .num-photo::after { content: ''; position: absolute; inset: 0;
     background:
       linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 8%),
       linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 5%); }
   /* Màn hẹp: ảnh nằm ở phần dưới (chỗ trống thay cho hình), chữ và số phía trên trên nền trắng */
   @media (max-width: 1079px) {
-    /* khung đủ thấp để thấy trọn vòng mô hình và bàn tay; mép trên tan vào nền bằng mask (không lộ đường nối) */
+    /* khung đủ thấp để thấy trọn mái đình; mép trên tan vào nền bằng mask (không lộ đường nối) */
     .num-photo { inset: auto 0 0; height: clamp(340px, 62vw, 520px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
     .num-photo::after { background: none; }
   }
