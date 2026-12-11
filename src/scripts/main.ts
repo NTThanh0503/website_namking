@@ -148,7 +148,7 @@ function initReveal() {
   els.forEach((el) => {
     if (el.style.getPropertyValue('--d')) return;
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute('data-reveal'));
-    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 4) * 60}ms`);
+    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 4) * 120}ms`);
   });
   // Chỉ chờ hiệu ứng với khối còn ở phía dưới màn hình; khối đang thấy hoặc đã cuộn qua (mở lại trang, bấm liên kết #mục) hiện ngay
   const vh = window.innerHeight;
@@ -202,7 +202,7 @@ function initCounters() {
     const pad = Number(el.dataset.pad || 0);
     const fmt = (n: number) => (pad ? String(n).padStart(pad, '0') : n.toLocaleString(locales[currentLang()]));
     if (reduceMotion()) { el.textContent = fmt(target); return; }
-    const dur = 1600; const t0 = performance.now();
+    const dur = 2000; const t0 = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / dur);
       const eased = 1 - Math.pow(1 - k, 4);

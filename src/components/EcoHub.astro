@@ -80,11 +80,11 @@ const pad = (k: number) => String(k + 1).padStart(2, '0');
     .eh-flow { animation: eh-run 3.2s linear calc(var(--k) * -.64s) infinite; }
     :global(.is-pending) .ehub :is(.eh-ring, .eh-core, .eh-spoke, .eh-node, .eh-label, .eh-core-label) { opacity: 0; }
     .ehub :is(.eh-ring, .eh-core, .eh-node) { transform-box: fill-box; transform-origin: 50% 50%; }
-    :global(.is-in) .ehub .eh-ring { animation: eh-scale .7s var(--ease-out) .05s backwards; }
-    :global(.is-in) .ehub .eh-core, :global(.is-in) .ehub .eh-core-label { animation: eh-fade .5s var(--ease-out) .2s backwards; }
-    :global(.is-in) .ehub .eh-spoke { animation: eh-fade .4s var(--ease-out) calc(.3s + var(--k) * .06s) backwards; }
-    :global(.is-in) .ehub .eh-node { animation: eh-scale .45s cubic-bezier(.3, 1.5, .5, 1) calc(.35s + var(--k) * .06s) backwards; }
-    :global(.is-in) .ehub .eh-label { animation: eh-fade .4s var(--ease-out) calc(.45s + var(--k) * .06s) backwards; }
+    :global(.is-in) .ehub .eh-ring { animation: eh-scale var(--rv-dur) var(--ease-out) calc(var(--rv-step) * 1) backwards; }
+    :global(.is-in) .ehub .eh-core, :global(.is-in) .ehub .eh-core-label { animation: eh-fade var(--rv-dur) var(--ease-out) calc(var(--rv-step) * 2) backwards; }
+    :global(.is-in) .ehub .eh-spoke { animation: eh-fade var(--rv-dur) var(--ease-out) calc(var(--rv-step) * (2 + var(--k) * .5)) backwards; }
+    :global(.is-in) .ehub .eh-node { animation: eh-scale var(--rv-dur) cubic-bezier(.3, 1.5, .5, 1) calc(var(--rv-step) * (3 + var(--k) * .5)) backwards; }
+    :global(.is-in) .ehub .eh-label { animation: eh-fade var(--rv-dur) var(--ease-out) calc(var(--rv-step) * (4 + var(--k) * .5)) backwards; }
   }
   @media (prefers-reduced-motion: reduce) { .eh-flow { display: none; } }
   @keyframes eh-run { to { stroke-dashoffset: 0; } }

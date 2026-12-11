@@ -106,6 +106,9 @@
   --section: clamp(2.75rem, 5vw, 4rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tốc độ chung của mọi hiệu ứng khi cuộn tới: mỗi phần tử chạy --rv-dur, phần tử sau nối tiếp cách --rv-step */
+  --rv-dur: 1s;
+  --rv-step: .12s;
   --header-h: 68px;
 }
 
@@ -240,9 +243,9 @@ p { margin: 0; text-wrap: pretty; }
    Ngắn và nhẹ để không có lúc người xem thấy khối trống; bắt đầu chạy trước khi khối vào màn hình. */
 @media (prefers-reduced-motion: no-preference) {
   .rv-wait { opacity: 0 !important; }
-  .rv-go { animation: rv-up .55s var(--ease-out) var(--d, 0ms) backwards; }
-  .rv-go[data-reveal="img"] { animation: rv-img .7s var(--ease-out) var(--d, 0ms) backwards; }
-  .rv-go[data-reveal="img"] .photo { animation: rv-zoom 1.1s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go { animation: rv-up var(--rv-dur) var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] { animation: rv-img var(--rv-dur) var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-go[data-reveal="img"] .photo { animation: rv-zoom var(--rv-dur) var(--ease-out) var(--d, 0ms) backwards; }
 }
 /* Hiệu ứng lặp mãi tạm dừng khi phần chứa nó ra khỏi màn hình (main.ts, initLoopPause) */
 .is-off .eh-flow, .is-off::after, .is-off *::after { animation-play-state: paused !important; }
@@ -250,7 +253,7 @@ p { margin: 0; text-wrap: pretty; }
 /* Trang con (main.ts gắn lớp rv-glide lên <html>, trừ trang chủ): lướt rõ hơn – từ dưới lên, hoặc từ trái/phải với khối ở hai cột */
 @media (prefers-reduced-motion: no-preference) {
   .rv-glide main { overflow-x: clip; }
-  .rv-glide .rv-go { animation: rv-glide-up .9s var(--ease-out) var(--d, 0ms) backwards; }
+  .rv-glide .rv-go { animation: rv-glide-up var(--rv-dur) var(--ease-out) var(--d, 0ms) backwards; }
   .rv-glide .rv-go[data-glide="l"] { animation-name: rv-glide-l; }
   .rv-glide .rv-go[data-glide="r"] { animation-name: rv-glide-r; }
 }
