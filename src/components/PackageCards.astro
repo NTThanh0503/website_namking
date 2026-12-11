@@ -17,7 +17,7 @@ const t = {
     <div data-reveal><SectionHead eyebrow={t.label} id="h-pk" a={t.a} b={t.b} href={localizePath('/lien-he', lang)} label={t.cta} /></div>
     <ul class="pk">
       {packages.map((p, i) => (
-        <li class="pk-card" data-reveal style={`--d:${i * 80}ms`}>
+        <li class="pk-card" data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
           <span class="pk-ic"><Icon name={p.icon} size={22} /></span>
           <h3>{p.title}</h3>
           <p>{p.text}</p>

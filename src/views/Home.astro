@@ -307,7 +307,7 @@ const t = {
     /* Vệt sáng chạy dọc ray, lặp lại */
     @media (min-width: 1080px) {
       .eco-flow::after { content: ''; position: absolute; left: var(--gutter); top: calc(var(--rail) + 4px); width: 90px; height: 3px; background: linear-gradient(90deg, transparent, var(--maroon), transparent); opacity: 0; pointer-events: none; }
-      .eco-sec.is-in .eco-flow::after { animation: eco-run 4.5s ease-in-out 2s infinite; }
+      .eco-sec.is-in .eco-flow::after { animation: eco-run 4.5s ease-in-out calc(var(--rv-dur) * 2) infinite; }
     }
   }
   @keyframes eco-up { from { opacity: 0; transform: translateY(18px); } }

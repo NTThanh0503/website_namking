@@ -17,7 +17,7 @@ const t = {
     <div data-reveal><SectionHead eyebrow={t.label} id="h-cg" a={t.a} b={t.b} /></div>
     <ul class="cg">
       {customerGroups.map((g, i) => (
-        <li class="cg-card" data-reveal style={`--d:${i * 120}ms`}>
+        <li class="cg-card" data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
           <span class="cg-num">{String(i + 1).padStart(2, '0')}</span>
           <h3>{g.title}</h3>
           <ul class="ticks">{g.items.map((x) => <li><Icon name="check" size={16} />{x}</li>)}</ul>

@@ -132,7 +132,7 @@ const t = {
       <h2 id="h-help" class="eyebrow">{t.helpTitle}</h2>
       <ol class="rail">
         {t.help.map((h, i) => (
-          <li data-reveal style={`--d:${i * 80}ms`}>
+          <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <span class="node" aria-hidden="true"></span>
             <span class="rail-num">{pad(i + 1)}</span>
             <p>{h}</p>
@@ -149,7 +149,7 @@ const t = {
       <h2 id="h-vm" class="eyebrow">{t.vm}</h2>
       <div class="vm-grid">
         {[[t.vision, t.visionP], [t.mission, t.missionP]].map(([label, p], i) => (
-          <article class="vm-cell" data-reveal style={`--d:${i * 120}ms`}>
+          <article class="vm-cell" data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <p class="vm-label"><span>{pad(i + 1)}</span> {label}</p>
             <p class="vm-big">{p[0]}</p>
             <p class="vm-small">{p[1]}</p>
@@ -172,11 +172,11 @@ const t = {
       </div>
       <div class="diff-main">
         <ol class="chips">
-          {differences.chain.map((c, i) => <li data-reveal style={`--d:${i * 60}ms`}><span>{pad(i + 1)}</span> {c}</li>)}
+          {differences.chain.map((c, i) => <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}><span>{pad(i + 1)}</span> {c}</li>)}
         </ol>
         <div class="diffs">
           {differences.items.map((d, i) => (
-            <article data-reveal style={`--d:${i * 90}ms`}>
+            <article data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
               <span class="d-num">{pad(i + 1)}</span>
               <div>
                 <h3>{d.vs}</h3>
@@ -198,7 +198,7 @@ const t = {
       </div>
       <div class="brands">
         {t.brandList.map((b, i) => (
-          <article class:list={['brand', { 'brand--maroon': i === 1 }]} data-reveal style={`--d:${i * 120}ms`}>
+          <article class:list={['brand', { 'brand--maroon': i === 1 }]} data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <p class="brand-slogan">{b.slogan}</p>
             <h3>{b.name}</h3>
             <p class="brand-desc">{b.desc}</p>
@@ -219,7 +219,7 @@ const t = {
       <SectionHead class="sec-head" eyebrow={t.values} id="h-values" a={t.valuesA} b={t.valuesB} />
       <ol class="values">
         {values.map((v, i) => (
-          <li data-reveal style={`--d:${i * 100}ms`}>
+          <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <span class="v-num">{pad(i + 1)}</span>
             <h3>{v.title}</h3>
             <p>{v.text}</p>
@@ -238,7 +238,7 @@ const t = {
       </div>
       <ol class="road">
         {milestones.map((m, i) => (
-          <li class:list={{ 'is-plan': m.year >= 2028 }} data-reveal style={`--d:${i * 90}ms`}>
+          <li class:list={{ 'is-plan': m.year >= 2028 }} data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <span class="node" aria-hidden="true"></span>
             <p class="phase">{t.phase} {i + 1} · {m.year >= 2028 ? t.plan : m.year >= 2027 ? t.next : t.done}</p>
             <span class="year">{m.year}</span>
@@ -264,7 +264,7 @@ const t = {
       </div>
       <ul class="roles">
         {team.map((m, i) => (
-          <li data-reveal style={`--d:${i * 80}ms`}>
+          <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <span class="rail-num">{pad(i + 1)}</span>
             <h3>{m.role}</h3>
             <p>{m.bio}</p>

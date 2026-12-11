@@ -17,7 +17,7 @@ const t = {
     <div data-reveal><SectionHead eyebrow={t.label} id="h-ds" a={t.a} b={t.b} /></div>
     <ol class="ds">
       {dataStandards.items.map((x, i) => (
-        <li data-reveal style={`--d:${i * 60}ms`}>
+        <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
           <span class="ds-num">{String(i + 1).padStart(2, '0')}</span>
           <h3>{x.title}</h3>
           <p>{x.text}</p>

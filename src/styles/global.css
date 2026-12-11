@@ -106,9 +106,10 @@
   --section: clamp(2.75rem, 5vw, 4rem);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Tốc độ chung của mọi hiệu ứng khi cuộn tới: mỗi phần tử chạy --rv-dur, phần tử sau nối tiếp cách --rv-step */
-  --rv-dur: 1s;
-  --rv-step: .12s;
+  /* Tốc độ chung của mọi hiệu ứng khi cuộn tới trên toàn website: mỗi phần tử chạy --rv-dur, phần tử sau nối tiếp
+     cách --rv-step; số đếm chạy 2 × --rv-dur (main.ts). Đổi tốc độ chỉ cần sửa hai giá trị này. */
+  --rv-dur: 1.3s;
+  --rv-step: .16s;
   --header-h: 68px;
 }
 

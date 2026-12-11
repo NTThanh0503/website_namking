@@ -148,7 +148,7 @@ function initReveal() {
   els.forEach((el) => {
     if (el.style.getPropertyValue('--d')) return;
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute('data-reveal'));
-    el.style.setProperty('--d', `${Math.min(sibs.indexOf(el), 4) * 120}ms`);
+    el.style.setProperty('--d', `calc(var(--rv-step) * ${Math.min(sibs.indexOf(el), 4)})`);
   });
   // Chỉ chờ hiệu ứng với khối còn ở phía dưới màn hình; khối đang thấy hoặc đã cuộn qua (mở lại trang, bấm liên kết #mục) hiện ngay
   const vh = window.innerHeight;
@@ -195,6 +195,8 @@ function initLoopPause() {
 }
 
 /* ---------- Đếm số ---------- */
+// Số đếm chạy 2 × --rv-dur (tốc độ hiệu ứng chung trong global.css), bằng thời gian một phần hiện xong
+const rvDur = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rv-dur')) || 1.3) * 1000;
 function initCounters() {
   const els = document.querySelectorAll<HTMLElement>('[data-count]');
   const run = (el: HTMLElement) => {
@@ -202,9 +204,9 @@ function initCounters() {
     const pad = Number(el.dataset.pad || 0);
     const fmt = (n: number) => (pad ? String(n).padStart(pad, '0') : n.toLocaleString(locales[currentLang()]));
     if (reduceMotion()) { el.textContent = fmt(target); return; }
-    const dur = 2000; const t0 = performance.now();
+    const dur = 2 * rvDur(); const t0 = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / dur);
+      const k = Math.min(1, Math.max(0, (t - t0) / dur)); // khung đầu có thể mang thời điểm sớm hơn t0: không để số âm
       const eased = 1 - Math.pow(1 - k, 4);
       el.textContent = fmt(Math.round(target * eased));
       if (k < 1) requestAnimationFrame(tick);
