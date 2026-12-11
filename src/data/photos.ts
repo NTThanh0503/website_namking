@@ -44,18 +44,22 @@ export const photos = {
 
   // Trang Giới thiệu: khung hình từ video giới thiệu công ty (giây 7.8, 21.6, 7, 6), đã cắt bỏ logo đóng trong video
   aboutRoom: { src: '/images/gioi-thieu/phong-hop-nam-kinh-2.webp', vi: 'Phòng họp của Nam Kinh, các thành viên trao đổi bên bàn làm việc', en: 'Nam Kinh team members talking around the meeting table', pos: '0% 50%' },
-  aboutOffice: { src: '/images/gioi-thieu/doi-ngu-van-phong.webp', vi: 'Đội ngũ Nam Kinh làm việc tại văn phòng', en: 'The Nam Kinh team at work in the office' },
+  aboutOffice: { src: '/images/gioi-thieu/nam-kinh-thuyet-trinh.webp', vi: 'Một buổi trình bày số liệu tại phòng họp Nam Kinh', en: 'A data presentation in the Nam Kinh meeting room' },
   aboutMember: { src: '/images/gioi-thieu/doi-ngu-thanh-vien.webp', vi: 'Một thành viên Nam Kinh trong buổi họp', en: 'A Nam Kinh team member in a meeting', pos: '45% 40%' },
   aboutTalk: { src: '/images/gioi-thieu/doi-ngu-trao-doi.webp', vi: 'Hai thành viên Nam Kinh trao đổi công việc', en: 'Two Nam Kinh team members discussing work' },
   // Nền phần đầu trang Dự án: văn phòng Namkinh Work Space (video giới thiệu công ty, giây 19.5; cắt dưới biển và logo đóng trong video)
-  projectsBg: { src: '/images/gioi-thieu/nam-kinh-work-space.webp', vi: 'Đội ngũ Nam Kinh làm việc tại văn phòng Namkinh Work Space', en: 'The Nam Kinh team at work in the Namkinh Work Space office', pos: '50% 40%' },
+  projectsBg: { src: '/images/gioi-thieu/nam-kinh-lap-trinh.webp', vi: 'Nhóm lập trình Nam Kinh làm việc tại văn phòng', en: 'The Nam Kinh development team at work in the office', pos: '50% 40%' },
   // Ảnh menu Dự án và Tin tức: khung hình từ video giới thiệu công ty (giây 11.6 và 5), cắt bỏ logo đóng trong video
   menuProjects: { src: '/images/gioi-thieu/nam-kinh-du-an-ban-ve.webp', vi: 'Kỹ sư xem bản vẽ công trình dạng 3D nổi tại công trường', en: 'An engineer viewing a floating 3D site plan at a construction site' },
-  menuNews: { src: '/images/gioi-thieu/nam-kinh-tin-tuc.webp', vi: 'Nhân viên Nam Kinh làm việc với máy tính xách tay tại văn phòng', en: 'A Nam Kinh team member working on a laptop in the office' },
+  menuNews: { src: '/images/gioi-thieu/nam-kinh-tin-tuc.webp', vi: 'Nhân viên Nam Kinh làm việc với máy tính xách tay tại văn phòng', en: 'A Nam Kinh team member working on a laptop in the office', pos: '35% 25%' },
+
+  // Ảnh đầu trang Tin tức và cột ảnh trang Liên hệ: khung hình từ video gốc của công ty (Drive "Source": C0055, C0022), đã chỉnh màu
+  newsHero: { src: '/images/gioi-thieu/nam-kinh-lam-viec.webp', vi: 'Thành viên Nam Kinh làm việc với máy tính xách tay trong phòng họp', en: 'A Nam Kinh team member working on a laptop in the meeting room', pos: '55% 35%' },
+  contactSide: { src: '/images/gioi-thieu/nam-kinh-bang-thanh-tich.webp', vi: 'Bên bảng thành tích tại văn phòng Nam Kinh', en: 'Beside the results board at the Nam Kinh office', pos: '45% 30%' },
 
   // Dải kêu gọi liên hệ cuối trang
   // (yêu cầu 12/2026: ảnh Đình Cổ Chế chỉ dùng ở nơi liên quan, không lặp ở cuối mọi trang)
-  cta: { src: '/images/gioi-thieu/nam-kinh-van-phong.webp', vi: 'Đội ngũ Nam Kinh làm việc tại văn phòng', en: 'The Nam Kinh team at work in the office' },
+  cta: { src: '/images/gioi-thieu/nam-kinh-ban-phim.webp', vi: 'Đôi tay gõ bàn phím tại bàn làm việc của Nam Kinh', en: 'Hands typing on a keyboard at a Nam Kinh desk' },
 } satisfies Record<string, Pic>;
 
 export type PhotoKey = keyof typeof photos;

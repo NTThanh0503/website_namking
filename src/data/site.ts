@@ -56,7 +56,7 @@ export const company = {
     { name: 'LinkedIn', href: 'https://linkedin.com/', icon: 'linkedin' },
   ],
   // Lấy access key miễn phí tại https://web3forms.com (nhập email nhận tin)
-  web3formsKey: 'YOUR_WEB3FORMS_ACCESS_KEY',
+  web3formsKey: '30e2091a-c00d-41b2-b473-ca23934357c8',
 };
 
 export const nav = [

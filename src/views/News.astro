@@ -1,10 +1,11 @@
 ---
 // Trang Tin tức (thiết kế lại, cùng kiểu trang Giải pháp và Dự án):
-//   phần đầu: tiêu đề lớn | đoạn dẫn + số bài, ngày cập nhật
+//   phần đầu: tiêu đề, đoạn dẫn, số bài, ngày cập nhật | ảnh công ty
 //   → bài mới nhất: ảnh lớn | chữ, gọn trong lề
 //   → các bài khác: hàng danh mục (số · ngày · tên + tóm tắt · nhóm giải pháp · ảnh nhỏ)
 //   → dải liên hệ cuối trang (giữ kiểu cũ). Không hiện tên tác giả (dữ liệu đang là tên giữ chỗ).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import SplitButton from '../components/SplitButton.astro';
 import Photo from '../components/Photo.astro';
@@ -23,7 +24,7 @@ const fmt = (d: Date) => formatDate(d, lang);
 const mins = readingMinutes;
 const t = {
   vi: {
-    title: 'Tin tức', home: 'Trang chủ', crumbs: 'Đường dẫn',
+    title: 'Tin tức',
     desc: 'Góc nhìn về công nghệ di sản, dữ liệu và AI, công nghiệp văn hóa và cộng đồng Kể Miền Di Sản.',
     hero: 'Tin tức và góc nhìn',
     lead: 'Chia sẻ từ đội ngũ Nam Kinh Digital về công nghệ di sản, dữ liệu và cộng đồng Kể Miền Di Sản.',
@@ -31,7 +32,7 @@ const t = {
     latest: 'Bài mới nhất', more: 'Các bài khác',
   },
   en: {
-    title: 'News', home: 'Home', crumbs: 'Breadcrumb',
+    title: 'News',
     desc: 'Perspectives on heritage technology, data and AI, cultural industries and the Ke Mien Di San community.',
     hero: 'News and perspectives',
     lead: 'From the Nam Kinh Digital team: heritage technology, data and the Ke Mien Di San community.',
@@ -41,22 +42,13 @@ const t = {
 }[lang];
 ---
 <BaseLayout title={t.title} description={t.desc}>
-  <!-- Phần đầu: tiêu đề lớn | đoạn dẫn + số bài -->
-  <section class="nw-hero" data-hero>
-    <nav aria-label={t.crumbs} class="crumbs">
-      <ol><li><a href={L('/')}>{t.home}</a></li><li><span aria-current="page">{t.title}</span></li></ol>
-    </nav>
-    <div class="hero-main">
-      <h1>{t.hero}</h1>
-      <div class="hero-side">
-        <p class="lead">{t.lead}</p>
-        <dl class="hero-facts">
-          <div><dt>{t.count}</dt><dd>{pad(posts.length)}</dd></div>
-          {first && <div><dt>{t.updated}</dt><dd>{fmt(first.data.date)}</dd></div>}
-        </dl>
-      </div>
-    </div>
-  </section>
+  <!-- Phần đầu: đường dẫn, tiêu đề, đoạn dẫn, số bài | ảnh công ty -->
+  <PageHero title={t.hero} lead={t.lead} crumbs={[{ label: t.title }]} photo="newsHero">
+    <dl class="hero-facts">
+      <div><dt>{t.count}</dt><dd>{pad(posts.length)}</dd></div>
+      {first && <div><dt>{t.updated}</dt><dd>{fmt(first.data.date)}</dd></div>}
+    </dl>
+  </PageHero>
 
   <!-- Bài mới nhất -->
   {first && (
@@ -118,22 +110,10 @@ const t = {
   .eyebrow { margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
 
   /* ===== Phần đầu ===== */
-  .nw-hero { display: grid; gap: clamp(2.5rem, 6vw, 5rem); padding: clamp(1.25rem, 2.5vw, 2rem) var(--gutter) clamp(2.5rem, 5vw, 4rem); background: var(--stone); }
-  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); font-weight: 500; }
-  .crumbs li + li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; vertical-align: middle; background: var(--ink); }
-  .crumbs a { color: var(--ink-soft); text-decoration: none; }
-  .crumbs a:hover { color: var(--maroon); }
-  .hero-main { display: grid; gap: 2rem; }
-  .nw-hero h1 { max-width: 14ch; font-size: var(--fs-4xl); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
-  .hero-side { display: grid; gap: 1.75rem; align-content: end; }
-  .lead { max-width: 32rem; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); }
-  .hero-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin: 0; }
+  .hero-facts { width: 100%; max-width: 34rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin: 0; }
   .hero-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--ink); }
   .hero-facts dt { font-size: var(--fs-sm); color: var(--ink-soft); }
   .hero-facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.8rem); font-weight: 300; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  @media (min-width: 1080px) {
-    .hero-main { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(3rem, 6vw, 7rem); }
-  }
 
   /* Dòng thông tin dùng chung: nhóm giải pháp · ngày · thời gian đọc */
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; font-size: var(--fs-sm); color: var(--ink-mute); }

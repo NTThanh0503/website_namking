@@ -93,7 +93,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <ContactForm />
       </div>
       <aside class="side" aria-label={t.next}>
-        <div class="side-photo"><Photo {...pic('aboutRoom', lang)} sizes="(min-width: 1080px) 38vw, 100vw" /></div>
+        <div class="side-photo"><Photo {...pic('contactSide', lang)} sizes="(min-width: 1080px) 38vw, 100vw" /></div>
         <p class="eyebrow side-label">{t.next}</p>
         <ol class="steps">
           {t.steps.map(([h, p], i) => (
