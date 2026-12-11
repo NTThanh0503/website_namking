@@ -1,15 +1,18 @@
 ---
 // Phần đầu trang chủ, luôn nền sáng, phủ kín màn hình (trừ thanh menu):
 //   Nền: lớp hạt đỏ đô (màu logo) dựng phối cảnh 3D, gợn sóng lên xuống liên tục – vẽ bằng canvas;
-//   theo chu kỳ một phần hạt bay lên tụ thành biểu tượng "nk" của logo rồi rơi về sóng.
+//   Bên phải: ảnh sân đình lúc hoàng hôn, mờ ở mép trái rồi rõ dần sang phải (điện thoại: nằm nửa dưới, sau sóng).
 //   Trên: nhãn + tiêu đề nét mảnh rất lớn ở phía trên bên trái.
 //   Dưới: khung kính mờ luôn sát đáy, ngăn bằng đường kẻ: đoạn dẫn | hai nút.
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 import SplitButton from './SplitButton.astro';
+import Photo from './Photo.astro';
+import { pic } from '../data/photos';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company } = getData(lang);
+const photo = pic('homeHero', lang);
 
 const t = {
   vi: {
@@ -27,9 +30,16 @@ const t = {
 
 <section class="hs" aria-label={t.label}>
   <canvas class="hs-wave" data-hero-wave aria-hidden="true"></canvas>
-  <div class="hs-top">
-    <p class="eyebrow hs-eyebrow">{company.brand}</p>
-    <h1>{t.title.map((line, i) => <><span>{line}</span>{i < t.title.length - 1 && ' '}</>)}</h1>
+  <div class="hs-stage">
+    <!-- Hai lớp cùng một ảnh: lớp mờ hiện trước, lớp rõ hiện dần về bên phải -->
+    <div class="hs-photo" aria-hidden="true">
+      <Photo class="hs-soft" src={photo.src} pos={photo.pos} alt="" eager />
+      <Photo class="hs-sharp" src={photo.src} pos={photo.pos} alt="" eager />
+    </div>
+    <div class="hs-top">
+      <p class="eyebrow hs-eyebrow">{company.brand}</p>
+      <h1>{t.title.map((line, i) => <><span>{line}</span>{i < t.title.length - 1 && ' '}</>)}</h1>
+    </div>
   </div>
   <div class="hs-bar">
     <div class="hs-cell hs-lead-cell">
@@ -45,10 +55,6 @@ const t = {
 <script>
   // Lớp hạt gợn sóng: lưới điểm trên mặt phẳng nằm ngang, nhìn phối cảnh từ trên xuống,
   // độ cao mỗi điểm là tổng vài sóng sin chạy theo thời gian. Hạt gần to và đậm, hạt xa nhỏ và nhạt.
-  // Theo chu kỳ, các hạt tách ra từ mặt sóng bay lên tụ thành biểu tượng "nk" của logo, giữ một lúc rồi rơi về sóng
-  // (mặt sóng giữ nguyên số hạt để không bị thưa).
-  import { NK_PATH, NK_VIEWBOX } from '../lib/brand';
-
   // Trang dùng ClientRouter (chuyển trang không tải lại): đoạn mã này chỉ nạp một lần, nên khởi tạo lại
   // mỗi khi trang được mở (astro:page-load) và dừng vòng vẽ, gỡ sự kiện khi rời trang (astro:before-swap).
   const initWave = () => {
@@ -60,36 +66,9 @@ const t = {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const RGB = [104, 10, 18]; // --maroon #680a12
     let W = 0, H = 0, dpr = 1;
-    let rows: { z: number; xs: Float32Array; lift: Int32Array }[] = [];
+    let rows: { z: number; xs: Float32Array }[] = [];
     let f = 1, horizon = 0, camH = 1;
     const Z_NEAR = 1, Z_FAR = 7;
-
-    // Hạt tạo logo: hạt nguồn trên sóng (hàng, cột) → điểm đích trên logo
-    let nLogo = 0;
-    let tx = new Float32Array(0), ty = new Float32Array(0), delay = new Float32Array(0);
-    let wx = new Float32Array(0), wy = new Float32Array(0), wr = new Float32Array(0);
-    let logoRad = 1.6;
-
-    // Lấy mẫu các điểm nằm trong biểu tượng "nk", trả về toạ độ trên màn hình
-    const sampleLogo = (cx: number, cy: number, lh: number, gap: number) => {
-      const [vx, vy, vw, vh] = NK_VIEWBOX.split(' ').map(Number);
-      const lw = (lh * vw) / vh;
-      const off = document.createElement('canvas');
-      off.width = Math.ceil(lw); off.height = Math.ceil(lh);
-      const o = off.getContext('2d')!;
-      o.scale(lw / vw, lh / vh);
-      o.translate(-vx, -vy);
-      o.fill(new Path2D(NK_PATH), 'evenodd');
-      const data = o.getImageData(0, 0, off.width, off.height).data;
-      const pts: number[] = [];
-      for (let y = gap / 2; y < off.height; y += gap) {
-        const shift = (Math.round(y / gap) % 2) * gap * 0.5; // so le từng hàng điểm
-        for (let x = gap / 2 + shift; x < off.width; x += gap) {
-          if (data[(Math.floor(y) * off.width + Math.floor(x)) * 4 + 3] > 128) pts.push(cx - lw / 2 + x, cy - lh / 2 + y);
-        }
-      }
-      return pts;
-    };
 
     const build = () => {
       const r = canvas.getBoundingClientRect();
@@ -115,39 +94,7 @@ const t = {
         const xs = new Float32Array(n);
         const shift = ((i * 0.618) % 1) * step; // so le từng hàng để hạt không xếp thành cột dọc
         for (let j = 0; j < n; j++) xs[j] = -half + shift + j * step;
-        rows.push({ z, xs, lift: new Int32Array(n).fill(-1) });
-      }
-
-      // Logo: máy tính – khoảng trống bên phải tiêu đề; điện thoại – giữa sóng, dưới tiêu đề
-      //   màn rộng (≥1200px): góc trên bên phải, cạnh tiêu đề; màn vừa: thấp hơn, nằm trên mặt sóng
-      const roomy = W >= 1200;
-      const lh = roomy ? Math.min(H * 0.27, W * 0.13) : wide ? Math.min(H * 0.2, W * 0.15) : Math.min(H * 0.15, W * 0.3);
-      const lx = roomy ? W * 0.83 : wide ? W * 0.8 : W * 0.5;
-      const ly = roomy ? H * 0.26 : wide ? H * 0.6 : H * 0.5;
-      const pts = sampleLogo(lx, ly, lh, Math.max(4.5, lh / 42));
-      nLogo = pts.length / 2;
-      tx = new Float32Array(nLogo); ty = new Float32Array(nLogo); delay = new Float32Array(nLogo);
-      wx = new Float32Array(nLogo); wy = new Float32Array(nLogo); wr = new Float32Array(nLogo);
-      logoRad = Math.max(1.3, Math.min(2.2, lh / 120));
-      // Hạt nguồn: chọn ngẫu nhiên ở các hàng giữa và xa
-      const r0 = Math.floor(nRows * 0.12), r1 = Math.floor(nRows * 0.8);
-      for (let k = 0; k < nLogo; k++) {
-        tx[k] = pts[k * 2]; ty[k] = pts[k * 2 + 1];
-        for (let tries = 0; tries < 40; tries++) {
-          const i = r0 + Math.floor(Math.random() * (r1 - r0));
-          const row = rows[i];
-          const s = f / row.z;
-          // hạt nguồn rải đều khắp bề ngang để sóng không bị thưa một chỗ
-          const want = Math.random() * W;
-          const j = Math.round(((want - W / 2) / s - row.xs[0]) / (row.xs[1] - row.xs[0]));
-          if (j < 0 || j >= row.xs.length || row.lift[j] >= 0) continue;
-          const sx = W / 2 + row.xs[j] * s;
-          if (sx < 0 || sx > W) continue;
-          row.lift[j] = k;
-          break;
-        }
-        // trễ theo vị trí ngang: logo hiện dần từ trái sang phải, kèm chút ngẫu nhiên
-        delay[k] = ((tx[k] - pts[0]) / (lh * 1.3)) * 0.6 + Math.random() * 0.35;
+        rows.push({ z, xs });
       }
     };
 
@@ -158,25 +105,14 @@ const t = {
              0.26 * Math.sin(x * 1.1 - z * 0.6 + t * 0.85) +
              0.18 * Math.sin((x - z) * 0.3 + t * 0.55));
 
-    // Chu kỳ tụ/tan (giây): sóng → bay lên tụ logo → giữ → rơi về sóng
-    const CYCLE = 12, RISE_AT = 2, FALL_AT = 8, FLY = 2;
-    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-    const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
-    const progress = (k: number, tc: number) =>
-      ease(clamp01((tc - RISE_AT - delay[k]) / FLY)) * (1 - ease(clamp01((tc - FALL_AT - delay[k]) / FLY)));
-
     // Hạt ở đỉnh sóng đậm hơn, ở chân sóng nhạt hơn: chia mỗi hàng làm 3 mức để vẽ theo lô
     const LEVELS = [0.45, 0.75, 1];
     const paths = LEVELS.map(() => new Path2D());
-    const LOGO_LEVELS = 5;
-    const logoPaths = Array.from({ length: LOGO_LEVELS }, () => new Path2D());
-    const draw = (t: number, withLogo: boolean) => {
+    const draw = (t: number) => {
       ctx.clearRect(0, 0, W, H);
       const cx = W / 2;
-      const tc = t % CYCLE;
-      const active = withLogo && tc > RISE_AT && tc < FALL_AT + FLY + 1;
       for (let i = rows.length - 1; i >= 0; i--) {
-        const { z, xs, lift } = rows[i];
+        const { z, xs } = rows[i];
         const s = f / z;
         const depth = 1 - (z - Z_NEAR) / (Z_FAR - Z_NEAR); // 1 gần, 0 xa
         const rad = Math.max(0.6, Math.min(3, 3 * (Z_NEAR / z)));
@@ -188,8 +124,6 @@ const t = {
           if (sx < -4 || sx > W + 4) continue;
           const h = height(x, z, t);
           const sy = horizon + (camH - h) * s;
-          const k = lift[j];
-          if (active && k >= 0) { wx[k] = sx; wy[k] = sy; wr[k] = rad; } // nhớ chỗ xuất phát; hạt bay vẽ sau, sóng vẫn đủ hạt
           const l = h < -AMP * 0.25 ? 0 : h < AMP * 0.25 ? 1 : 2;
           // Chấm nhỏ (hàng xa) vẽ ô vuông: trông như chấm tròn nhưng vẽ nhanh hơn nhiều
           if (rad < 1.6) paths[l].rect(sx - rad, sy - rad, rad * 2, rad * 2);
@@ -200,38 +134,20 @@ const t = {
           ctx.fill(paths[l]);
         }
       }
-      if (!active) return;
-      // Hạt bay theo đường cong lên logo; khi đã tụ thì khẽ lấp lánh
-      for (let l = 0; l < LOGO_LEVELS; l++) logoPaths[l] = new Path2D();
-      for (let k = 0; k < nLogo; k++) {
-        if (!wr[k]) continue;
-        const p = progress(k, tc);
-        const arc = Math.sin(Math.PI * p) * H * 0.06;
-        const bob = Math.sin(t * 1.8 + tx[k] * 0.035 + ty[k] * 0.02) * 1.4 * p;
-        const x = wx[k] + (tx[k] - wx[k]) * p;
-        const y = wy[k] + (ty[k] + bob - wy[k]) * p - arc;
-        const rad = wr[k] + (logoRad - wr[k]) * p;
-        const l = Math.min(LOGO_LEVELS - 1, Math.floor(p * LOGO_LEVELS));
-        logoPaths[l].rect(x - rad, y - rad, rad * 2, rad * 2);
-      }
-      for (let l = 0; l < LOGO_LEVELS; l++) {
-        ctx.fillStyle = `rgba(${RGB[0]},${RGB[1]},${RGB[2]},${(0.45 + 0.5 * (l / (LOGO_LEVELS - 1))).toFixed(3)})`;
-        ctx.fill(logoPaths[l]);
-      }
     };
 
     // Sóng chuyển động chậm: vẽ 30 khung hình/giây là đủ mượt và chỉ tốn một nửa công vẽ.
     // Đang cuộn trang thì nghỉ vẽ để cuộn không bị khựng.
     let raf = 0, visible = true, lastDraw = 0, scrolling = 0;
     const loop = (ms: number) => {
-      if (ms - lastDraw >= 31 && performance.now() > scrolling) { lastDraw = ms; draw(ms / 1000, true); }
+      if (ms - lastDraw >= 31 && performance.now() > scrolling) { lastDraw = ms; draw(ms / 1000); }
       raf = visible ? requestAnimationFrame(loop) : 0;
     };
     window.addEventListener('scroll', () => { scrolling = performance.now() + 150; }, { passive: true, signal: ac.signal });
     const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
 
     build();
-    draw(0, false);
+    draw(0);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) start();
@@ -240,7 +156,7 @@ const t = {
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = window.setTimeout(() => { build(); wr.fill(0); draw(performance.now() / 1000, !reduce); }, 120);
+      rt = window.setTimeout(() => { build(); draw(performance.now() / 1000); }, 120);
     }, { signal: ac.signal });
     document.addEventListener('visibilitychange', () => {
       // Quay lại tab: chỉ vẽ tiếp nếu phần đầu đang nằm trong màn hình
@@ -258,12 +174,32 @@ const t = {
 
 <style>
   .hs { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; min-height: max(560px, calc(100svh - var(--header-h) - 1px)); /* 1px: viền dưới thanh menu */ overflow: hidden; background: var(--paper); }
-  .hs-wave { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block; }
+  .hs-wave { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block;
+    /* Hạt nhạt dần từ dưới lên trên và từ trái sang phải (hai lớp mặt nạ giao nhau) */
+    -webkit-mask-image: linear-gradient(0deg, #000 30%, rgba(0, 0, 0, .75) 46%, rgba(0, 0, 0, .35) 66%), linear-gradient(90deg, #000 30%, rgba(0, 0, 0, .85) 60%, rgba(0, 0, 0, .55));
+    mask-image: linear-gradient(0deg, #000 30%, rgba(0, 0, 0, .75) 46%, rgba(0, 0, 0, .35) 66%), linear-gradient(90deg, #000 30%, rgba(0, 0, 0, .85) 60%, rgba(0, 0, 0, .55));
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
   /* Nền trắng mờ dần phía trên để tiêu đề luôn dễ đọc khi sóng dâng lên */
   .hs::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .45) 34%, rgba(255, 255, 255, 0) 52%); }
-  /* Máy tính: chỉ làm mờ phía sau tiêu đề, chừa nửa phải cho logo hạt hiện rõ */
+  /* Máy tính: chỉ làm mờ phía sau tiêu đề, chừa nửa phải cho ảnh */
   @media (min-width: 900px) {
     .hs::before { -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 68%); mask-image: linear-gradient(90deg, #000 50%, transparent 68%); }
+  }
+
+  /* Ảnh nằm trên lớp sóng, dưới chữ. Điện thoại: nửa dưới phần trên, tan dần lên phía tiêu đề */
+  .hs-stage { position: relative; flex: 1; }
+  .hs-photo { position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: 56%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent); mask-image: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent); }
+  .hs-photo :global(.photo) { position: absolute; inset: 0; background: none; filter: saturate(1.08) sepia(.1); }
+  .hs-photo :global(.hs-soft) { display: none; }
+  /* Máy tính: ảnh bên phải, mờ ở mép trái rồi rõ dần; mép dưới tan vào sóng */
+  @media (min-width: 900px) {
+    /* Mặt nạ ngang đặt trên cả khung: mép trái trong suốt hẳn nên không lộ đường phân cách */
+    .hs-photo { top: 0; left: auto; width: 68%; height: auto;
+      -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .08) 12%, rgba(0, 0, 0, .3) 25%, rgba(0, 0, 0, .68) 40%, #000 58%), linear-gradient(0deg, transparent, #000 34%);
+      mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .08) 12%, rgba(0, 0, 0, .3) 25%, rgba(0, 0, 0, .68) 40%, #000 58%), linear-gradient(0deg, transparent, #000 34%);
+      -webkit-mask-composite: source-in; mask-composite: intersect; }
+    .hs-photo :global(.hs-soft) { display: block; filter: blur(7px) saturate(1.08) sepia(.1); transform: scale(1.03); -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .45) 30%, #000 55%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .45) 30%, #000 55%); }
+    .hs-photo :global(.hs-sharp) { -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 72%); mask-image: linear-gradient(90deg, transparent 22%, #000 72%); }
   }
 
   /* Trên: nhãn → tiêu đề hai dòng (mỗi dòng trọn ý). */

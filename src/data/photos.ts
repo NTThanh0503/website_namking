@@ -9,6 +9,9 @@ import type { Lang } from '../i18n';
 type Pic = { src: string; vi: string; en: string; pos?: string };
 
 export const photos = {
+  // Ảnh bên phải phần đầu trang chủ (thay hiệu ứng hạt tụ thành logo)
+  homeHero: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '60% 55%' },
+
   // Dải chữ lớn "digital" ở trang chủ: ảnh tối để chữ trắng nổi rõ
   wordBand: { src: '/images/du-an/dai-xuyen-cham-khac.webp', vi: 'Cốn gỗ chạm rồng và hoành phi sơn son thếp vàng trong Đình Cổ Chế', en: 'Carved dragon beams and a gilded lacquer panel inside Co Che communal house', pos: '50% 40%' },
 

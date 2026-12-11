@@ -94,7 +94,7 @@ const t = {
 
   <!-- 3. CON SỐ (nền trắng): cột trái tiêu đề + liên kết ở trên, hàng bốn con số ở dưới | cột phải bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ) -->
   <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
-    <div class="num-photo" aria-hidden="true"><Photo src="/images/du-an/dai-xuyen-san-dinh-co-che.webp" alt="" sizes="100vw" pos="70% 60%" /></div>
+    <div class="num-photo" aria-hidden="true"><Photo src="/images/trang-chu/mo-hinh-so-tren-tay.webp" alt="" sizes="(min-width: 1080px) 70vw, 100vw" pos="72% 45%" /></div>
     <div class="num-copy">
       <div class="num-head">
         <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} href={L('/gioi-thieu')} label={t.num.link} stack />
@@ -417,18 +417,18 @@ const t = {
 
   /* ===== 3. Con số (nền trắng, chữ mực; hình cổng xám nhạt bên phải với điểm đỏ nhấp nháy) ===== */
   .num-sec { position: relative; isolation: isolate; display: grid; gap: 2rem; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: var(--paper); color: var(--ink); }
-  /* Ảnh di tích phủ cả phần, rõ hẳn ở nửa phải (không còn hình vẽ), mờ dần sang trái để chữ và số giữ nét;
-     trên và dưới tan vào màu nền dải chung để chỗ nối với phần trên vẫn liền */
-  .num-photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  /* Ảnh mô hình số nổi trên bàn tay chiếm phần phải, mép trái tan vào nền trắng để chữ và số giữ nét;
+     trên và dưới tan nhẹ vào nền để chỗ nối với phần trên vẫn liền */
+  .num-photo { position: absolute; inset: 0 0 0 30%; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .6) 14%, #000 30%); }
   .num-photo :global(.photo) { position: absolute; inset: 0; }
   .num-photo::after { content: ''; position: absolute; inset: 0;
     background:
-      linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0) 88%, #ffffff 100%),
-      linear-gradient(270deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .75) 50%, #ffffff 64%); }
-  /* Màn hẹp: ảnh hiện rõ ở phần dưới (chỗ trống thay cho hình), chữ và số phía trên vẫn trên nền sáng */
+      linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 8%),
+      linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 5%); }
+  /* Màn hẹp: ảnh nằm ở phần dưới (chỗ trống thay cho hình), chữ và số phía trên trên nền trắng */
   @media (max-width: 1079px) {
-    /* ảnh chỉ phủ nửa dưới nên thấy cả ngôi đình, không chỉ mặt sân; mép trên tan vào nền bằng mask (không lộ đường nối) */
-    .num-photo { top: auto; height: 62%; -webkit-mask-image: linear-gradient(0deg, #000 50%, transparent 92%); mask-image: linear-gradient(0deg, #000 50%, transparent 92%); }
+    /* khung đủ thấp để thấy trọn vòng mô hình và bàn tay; mép trên tan vào nền bằng mask (không lộ đường nối) */
+    .num-photo { inset: auto 0 0; height: clamp(340px, 62vw, 520px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
     .num-photo::after { background: none; }
   }
   /* Ranh giới hai phần: đường kẻ mảnh chạy hết bề ngang, đầu trái có vạch đỏ đô ngắn (cùng điểm nhấn đỏ của hai phần) */
@@ -450,7 +450,7 @@ const t = {
   .num-big .stat-pre { font-size: .4em; letter-spacing: -0.01em; }
   .num-big .stat-text { display: block; font-size: .42em; line-height: 1.15; letter-spacing: -0.01em; white-space: normal; }
   .num-cell:hover .num-big { color: var(--maroon); }
-  .num-art { position: relative; min-height: 320px; }
+  .num-art { position: relative; min-height: clamp(340px, 62vw, 520px); } /* màn hẹp: chừa đúng chiều cao của ảnh để không đè lên số */
   @media (min-width: 1080px) { .num-art { min-height: 0; } }
   /* Hiệu ứng khi cuộn tới (main.ts gắn is-pending rồi is-in, một lần): tiêu đề và liên kết trượt lên,
      bốn con số hiện lần lượt từ trái sang (số đếm tăng dần do initCounters) */
