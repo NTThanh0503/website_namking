@@ -206,9 +206,8 @@ const t = {
   @media (min-width: 1080px) and (min-height: 600px) {
     /* chiều cao khả dụng = khung hình − thanh menu − 1px viền dưới thanh menu */
     .fit { --sec-pad: clamp(2rem, 7svh, 4.5rem); height: calc(100svh - var(--header-h) - 1px); min-height: 560px; }
-    /* Cuộn trang: khi dừng gần một phần, trang tự khớp để phần đó vừa đúng khung hình (proximity: không ép, vẫn cuộn tự do tới chân trang) */
-    :global(html:has(main .hs)) { scroll-snap-type: y proximity; scroll-padding-top: calc(var(--header-h) + 1px); }
-    :global(.hs), .fit { scroll-snap-align: start; }
+    /* Cuộn tự do, không tự khớp (snap). Bấm liên kết tới một phần (#...) thì phần đó nằm sát dưới thanh menu */
+    :global(html:has(main .hs)) { scroll-padding-top: calc(var(--header-h) + 1px); }
     .eco-sec.fit { padding-block: 0 clamp(.5rem, 2svh, 1.5rem); }
     .num-sec.fit { padding-block: var(--sec-pad); }
     .svc-sec.fit .svc-in { padding-block: var(--sec-pad) 0; }
