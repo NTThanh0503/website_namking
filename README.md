@@ -70,6 +70,6 @@ src/
 ## Đưa lên mạng (miễn phí)
 
 1. Đẩy code lên GitHub.
-2. Vào **Cloudflare Pages** hoặc **Netlify**, chọn repo.
+2. Vào **Vercel** (Add New → Project), chọn repo. Vercel tự nhận Astro.
 3. Build command: `npm run build`, thư mục xuất: `dist`.
 4. Gắn tên miền của công ty trong phần cài đặt Domain.

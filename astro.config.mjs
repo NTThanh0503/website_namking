@@ -49,7 +49,7 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   prefetch: { prefetchAll: true },
-  // Chuyển hướng 301 thật nằm ở vercel.json và netlify.toml (cùng danh sách). Ở đây sinh thêm trang chuyển hướng
+  // Chuyển hướng 301 thật nằm ở vercel.json (và public/_redirects cho Cloudflare, cùng danh sách). Ở đây sinh thêm trang chuyển hướng
   // dự phòng cho máy chủ không đọc hai file đó.
   redirects: Object.fromEntries(REDIRECTS.map(([from, to]) => [from.replace(':slug', '[slug]'), to.replace(':slug', '[slug]')])),
 });

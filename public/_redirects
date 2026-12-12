@@ -1,4 +1,4 @@
-# Chuyển hướng 301 cho Cloudflare Pages (giữ giống netlify.toml và vercel.json).
+# Chuyển hướng 301 cho Cloudflare Pages (giữ giống vercel.json).
 /giai-phap/diem-den-so /giai-phap/so-hoa-di-san 301
 /dich-vu/diem-den-so /giai-phap/so-hoa-di-san 301
 /en/solutions/diem-den-so /en/solutions/so-hoa-di-san 301
