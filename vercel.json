@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": ".cloudflare/output/v1/workers/default/assets",
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [

@@ -48,7 +48,9 @@ const REDIRECTS = [
 // Địa chỉ website (dùng cho sitemap & SEO). Đổi tên miền: sửa ở đây và trong public/robots.txt
 export default defineConfig({
   site: 'https://namkinh.vn',
-  // Chạy trên Cloudflare Workers: trang công khai dựng sẵn (tĩnh), riêng /admin và /media chạy trên máy chủ
+  // Chạy trên Cloudflare Workers: trang công khai dựng sẵn (tĩnh), riêng /admin và /media chạy trên máy chủ.
+  // Trang tĩnh nằm ở .cloudflare/output/v1/workers/default/assets (không phải dist): Vercel đọc thư mục này
+  // nhờ "outputDirectory" trong vercel.json, chỉ phục vụ trang công khai (/admin trên Vercel báo 404).
   adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [
     sitemap({
