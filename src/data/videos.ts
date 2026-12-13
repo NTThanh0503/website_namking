@@ -3,7 +3,17 @@
 // Dùng ở phần đầu trang Giải pháp và mục "Hình ảnh và demo" của trang chi tiết nhóm giải pháp tương ứng.
 import type { ServiceSlug } from './site';
 
+/** Nơi video hiện: trang Dự án, trang Giải pháp (tổng), trang chi tiết nhóm giải pháp của video */
+export const VIDEO_PLACES = [
+  { value: 'du-an', label: 'Trang Dự án' },
+  { value: 'giai-phap', label: 'Trang Giải pháp (khung video đầu trang)' },
+  { value: 'chi-tiet', label: 'Trang chi tiết nhóm giải pháp của video (tối đa 2 video)' },
+] as const;
+export type VideoPlace = (typeof VIDEO_PLACES)[number]['value'];
+
 export interface ProductVideo {
+  /** nơi hiện; không ghi = hiện ở mọi nơi */
+  show?: VideoPlace[];
   service: ServiceSlug;
   /** mã video YouTube (phần sau youtu.be/) */
   yt: string;

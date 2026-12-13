@@ -5,12 +5,12 @@ import { defineMiddleware } from 'astro:middleware';
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
   if (path !== '/admin' && !path.startsWith('/admin/')) {
-    // Trang công khai: khi CONTENT_SOURCE=db, nạp thông tin công ty từ database trước khi dựng trang
+    // Trang công khai: khi CONTENT_SOURCE=db, nạp phần nội dung đã sửa trong admin từ database trước khi dựng trang
     // (chạy lúc build; khi chạy thử trên máy thì chạy mỗi lần tải trang nên thấy ngay nội dung vừa sửa)
     if (!path.startsWith('/media/')) {
-      const { contentFromDb, loadCompany } = await import('./lib/server/content');
+      const { contentFromDb, loadOverrides } = await import('./lib/server/content');
       const { setDbOverrides } = await import('./data');
-      setDbOverrides(contentFromDb() ? await loadCompany() : null);
+      setDbOverrides(contentFromDb() ? await loadOverrides() : null);
     }
     return next();
   }

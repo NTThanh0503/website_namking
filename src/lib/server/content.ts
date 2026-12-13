@@ -2,16 +2,22 @@
 // Trang công khai vẫn dựng sẵn thành file tĩnh: các hàm này chạy lúc build (và mỗi lần tải trang khi chạy thử trên máy).
 import { cfEnv, withDb } from './db';
 import { markdownToHtml } from '../markdown';
+import type { DbOverrides } from '../../data';
 
 export const contentFromDb = () => cfEnv.CONTENT_SOURCE === 'db';
 const FALLBACK_IMAGE = '/images/trang-chu/ngo-mon-hue.webp';
 
-export type CompanyOverrides = { all: Record<string, string>; vi: Record<string, string>; en: Record<string, string> };
-
-export async function loadCompany(): Promise<CompanyOverrides> {
-  const { rows } = await withDb((db) => db.query(`SELECT lang, data FROM content WHERE key = 'company'`));
-  const by = Object.fromEntries(rows.map((r) => [r.lang, r.data]));
-  return { all: by.all ?? {}, vi: by.vi ?? {}, en: by.en ?? {} };
+/** Thông tin công ty (key 'company') và nội dung trang Giới thiệu, Dự án, Giải pháp, Thư viện video (key 'about', 'projects', 'solutions', 'videos') đã sửa trong admin */
+export async function loadOverrides(): Promise<DbOverrides> {
+  const { rows } = await withDb((db) => db.query(`SELECT key, lang, data FROM content WHERE key IN ('company', 'about', 'projects', 'solutions', 'videos')
+     ORDER BY key = 'videos'`)); // Thư viện video đọc sau cùng: thắng bản video cũ từng lưu trong trang Dự án
+  const company = { all: {}, vi: {}, en: {} } as DbOverrides['company'];
+  const pages = { vi: {}, en: {} } as DbOverrides['pages'];
+  for (const r of rows) {
+    if (r.key === 'company') company[r.lang as 'all' | 'vi' | 'en'] = r.data;
+    else if (r.lang === 'vi' || r.lang === 'en') Object.assign(pages[r.lang as 'vi' | 'en'], r.data);
+  }
+  return { company, pages };
 }
 
 /** Bài đã đăng, cùng dạng với bài Markdown (id, data, body) để các trang dùng chung; html đã dựng sẵn */

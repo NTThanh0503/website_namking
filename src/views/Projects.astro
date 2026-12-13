@@ -11,17 +11,16 @@ import SplitButton from '../components/SplitButton.astro';
 import BrowserFrame from '../components/BrowserFrame.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
-import { productVideos } from '../data/videos';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
-import { getData } from '../data';
+import { getData, getVideos } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { testimonials, caseStudies, services, stats, comingSoon } = getData(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
-const videos = productVideos.map((v) => ({ ...v, text: v[lang] }));
+const videos = getVideos('du-an').map((v) => ({ ...v, text: v[lang] }));
 // Con số tổng: cộng từ số liệu của từng dự án (ô 2 = di tích quốc gia).
 // Số di tích trong danh mục ghi thống nhất như mọi trang ("140+", lấy từ stats ở site.ts).
 const sum = (k: number) => caseStudies.reduce((n, c) => n + Number(c.stats[k].value), 0);
@@ -67,7 +66,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
         <nav class="toc" aria-label={t.toc}>
           <ol>
             {caseStudies.map((c, i) => <li><a href={`#${c.slug}`}><span>{pad(i + 1)}</span>{c.name}<Icon name="arrow" size={15} /></a></li>)}
-            <li><a href="#video-san-pham"><span>{pad(caseStudies.length + 1)}</span>{t.tocVideo}<Icon name="arrow" size={15} /></a></li>
+            {videos.length > 0 && <li><a href="#video-san-pham"><span>{pad(caseStudies.length + 1)}</span>{t.tocVideo}<Icon name="arrow" size={15} /></a></li>}
           </ol>
         </nav>
       </div>
@@ -120,7 +119,8 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
     </div>
   </section>
 
-  <!-- Video sản phẩm: nền tối -->
+  <!-- Video sản phẩm: nền tối (ẩn nếu Thư viện video không chọn video nào cho trang này) -->
+  {videos.length > 0 && (
   <section class="section vid-sec" id="video-san-pham" aria-labelledby="h-vid">
     <div class="container">
       <SectionHead eyebrow={t.videoLabel} id="h-vid" a={t.videoA} b={t.videoB} class="sec-head" />
@@ -142,6 +142,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
       </ul>
     </div>
   </section>
+  )}
 
   <!-- Bốn thông điệp: khối đỏ đô -->
   <section class="msg section--maroon" aria-labelledby="h-msg">

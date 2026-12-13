@@ -1,0 +1,103 @@
+---
+// Một mục trong danh sách của trang admin "Trang Giới thiệu / Dự án / Giải pháp": ô dùng chung ở trên, ô song ngữ (Việt | Anh) ở dưới,
+// rồi đến các danh sách con (vd. hạng mục → tính năng), dựng lại chính component này (Astro.self).
+// prefix: đường dẫn tên ô của danh sách; depth: tầng lồng nhau. Khuôn mẫu cho nút "Thêm mục" dùng id '__ID<tầng>__',
+// trình duyệt thay bằng mã mới (mỗi tầng một chỗ giữ riêng nên khuôn mẫu lồng nhau không lẫn).
+import type { Item, ListDef } from '../../lib/server/pages';
+// locked: các mã đã có (dự án, hạng mục) — hiện dạng chữ, không sửa được, để liên kết cũ không bị hỏng
+interface Props { list: ListDef; id: string; vi: Item; en: Item; open?: boolean; prefix?: string; depth?: number; locked?: Set<string> }
+const { list, id, vi, en, open = false, prefix = list.key, depth = 0, locked = new Set<string>() } = Astro.props;
+
+type Cell = { key: string; label: string; kind: string; hint?: string; options?: { value: string; label: string }[]; get: (it: Item) => string };
+const toStr = (v: unknown) => (v === undefined || v === null ? '' : Array.isArray(v) ? v.join('\n') : String(v));
+const shared: Cell[] = [];
+const translated: Cell[] = [];
+const hidden: Cell[] = [];
+for (const fd of list.fields) {
+  if (fd.kind === 'list') continue;
+  if (fd.kind === 'zip') {
+    for (const p of fd.parts!) {
+      const cell: Cell = {
+        key: `${fd.key}.${p.key}`, label: `${fd.label}: ${p.label.toLowerCase()}`, kind: p.image ? 'imglines' : 'lines',
+        hint: p.shared ? fd.hint : undefined,
+        get: (it) => ((it[fd.key] as Item[] | undefined) ?? []).map((r) => toStr(r[p.key])).join('\n'),
+      };
+      (p.shared ? shared : translated).push(cell);
+    }
+  } else {
+    const cell: Cell = { key: fd.key, label: fd.label + (fd.required ? ' *' : ''), kind: fd.kind ?? 'text', hint: fd.hint, options: fd.options, get: (it) => toStr(it[fd.key]) };
+    (fd.kind === 'hidden' ? hidden : fd.shared ? shared : translated).push(cell);
+  }
+}
+const subs = list.fields.filter((fd) => fd.kind === 'list');
+const nm = (lang: string | null, key: string) => (lang ? `${lang}.${prefix}.${id}.${key}` : `${prefix}.${id}.${key}`);
+const heading = toStr(vi[list.title]) || 'Mục mới';
+const rows = (k: string) => (['long', 'lines', 'imglines'].includes(k) ? (k === 'long' ? 4 : 3) : 0);
+const ph = (d: number) => `__ID${d}__`;
+const Self = Astro.self;
+---
+<details class="item" open={open || undefined} data-item>
+  <summary>
+    <span class="num"></span><span class="ttl" data-title>{heading}</span>
+    {!list.fixed && (
+      <span class="acts">
+        <button type="button" class="btn sm ghost" data-act="up" title="Đưa lên">↑</button>
+        <button type="button" class="btn sm ghost" data-act="down" title="Đưa xuống">↓</button>
+        <button type="button" class="btn sm danger" data-act="del">Xóa mục</button>
+      </span>
+    )}
+  </summary>
+  <input type="hidden" name={`${prefix}.__id`} value={id} />
+  {hidden.map((c) => <input type="hidden" name={nm(null, c.key)} value={c.get(vi)} />)}
+  <div class="body">
+    {shared.length > 0 && (
+      <div class="grid2 shared">
+        {shared.map((c) => (
+          <label class:list={[{ wide: c.kind === 'imglines' || c.kind === 'lines' || c.kind === 'multi' }]}>{c.label}{c.hint && <small>{c.hint}</small>}
+            {c.kind === 'slug' && locked.has(c.get(vi)) ? <span class="code"><input type="hidden" name={nm(null, c.key)} value={c.get(vi)} /><code>{c.get(vi)}</code> <small>Mã đã khóa để liên kết cũ không bị hỏng.</small></span>
+              : c.kind === 'bool' ? <span class="check"><input type="checkbox" name={nm(null, c.key)} checked={vi[c.key] === true} /> Có</span>
+              : c.kind === 'multi' ? <span class="checks">{c.options!.map((o) => <span class="check"><input type="checkbox" name={nm(null, c.key)} value={o.value} checked={((vi[c.key] as string[] | undefined) ?? []).includes(o.value)} /> {o.label}</span>)}</span>
+              : c.kind === 'select' ? <select name={nm(null, c.key)}>{c.options!.map((o) => <option value={o.value} selected={o.value === vi[c.key]}>{o.label}</option>)}</select>
+              : rows(c.kind) ? <textarea name={nm(null, c.key)} rows={rows(c.kind)}>{c.get(vi)}</textarea>
+              : <span class:list={[{ imgrow: c.kind === 'image' }]}>
+                  <input type="text" inputmode={c.kind === 'number' ? 'decimal' : undefined} name={nm(null, c.key)} value={c.get(vi)}
+                    list={c.kind === 'image' ? 'media-list' : undefined} placeholder={c.kind === 'image' ? '/media/… hoặc /images/…' : undefined} data-img={c.kind === 'image' || undefined} />
+                  {c.kind === 'image' && <img src={c.get(vi) || undefined} alt="" loading="lazy" />}
+                </span>}
+          </label>
+        ))}
+      </div>
+    )}
+    {translated.length > 0 && (
+      <div class="pairs">
+        <span class="head">Tiếng Việt</span><span class="head">English <small>(để trống thì dùng bản tiếng Việt)</small></span>
+        {translated.map((c) => (
+          <>
+            <label>{c.label}
+              {rows(c.kind) ? <textarea name={nm('vi', c.key)} rows={rows(c.kind)}>{c.get(vi)}</textarea>
+                : <input type="text" name={nm('vi', c.key)} value={c.get(vi)} />}</label>
+            <label><span class="sr">{c.label} (English)</span><span aria-hidden="true">&nbsp;</span>
+              {rows(c.kind) ? <textarea name={nm('en', c.key)} rows={rows(c.kind)}>{c.get(en)}</textarea>
+                : <input type="text" name={nm('en', c.key)} value={c.get(en)} />}</label>
+          </>
+        ))}
+      </div>
+    )}
+    {subs.map((fd) => {
+      const sub = fd.list!;
+      const subPrefix = `${prefix}.${id}.${fd.key}`;
+      const vs = (vi[fd.key] as Item[] | undefined) ?? [];
+      const es = (en[fd.key] as Item[] | undefined) ?? [];
+      return (
+        <div class="sub" data-list={sub.key} data-depth={depth + 1}>
+          <div class="lhead"><h3>{sub.label} <span class="muted">({vs.length})</span></h3>
+            <button type="button" class="btn sm ghost" data-add>+ Thêm {sub.label.toLowerCase()}</button></div>
+          <div class="items" data-items data-title-key={sub.title}>
+            {vs.map((it, i) => <Self list={sub} id={String(i)} vi={it} en={es[i] ?? it} prefix={subPrefix} depth={depth + 1} locked={locked} />)}
+          </div>
+          <template data-tpl><Self list={sub} id={ph(depth + 1)} vi={{}} en={{}} open prefix={subPrefix} depth={depth + 1} /></template>
+        </div>
+      );
+    })}
+  </div>
+</details>

@@ -16,10 +16,9 @@ import IsoArt from '../components/IsoArt.astro';
 import SplitButton from '../components/SplitButton.astro';
 import BrowserFrame from '../components/BrowserFrame.astro';
 import AiDemo from '../components/AiDemo.astro';
-import { productVideos } from '../data/videos';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
-import { getData, type ServiceSlug } from '../data';
+import { getData, getVideos, type ServiceSlug } from '../data';
 
 interface Props { slug: ServiceSlug }
 const lang = getLang(Astro.url);
@@ -39,7 +38,7 @@ const parts = s.parts.map((p) => {
 });
 const planned = parts.filter((p) => !p.onlyPlanned).flatMap((p) => p.features.filter((f) => !isReady(f)));
 // Ô demo (tối đa hai ô, cùng một hàng với đầu cột): video của nhóm trước, rồi các cổng di sản (nếu nhóm có dự án thật)
-const videos = productVideos.filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] })).slice(0, 2);
+const videos = getVideos('chi-tiet').filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] })).slice(0, 2);
 const cases = s.proof ? caseStudies.slice(0, 2 - videos.length) : [];
 const hasDemo = videos.length + cases.length > 0;
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');

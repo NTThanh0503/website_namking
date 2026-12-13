@@ -6,7 +6,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
 import SplitButton from '../components/SplitButton.astro';
-import { productVideos } from '../data/videos';
 import CtaBand from '../components/CtaBand.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Icon from '../components/Icon.astro';
@@ -15,14 +14,20 @@ import IsoArt from '../components/IsoArt.astro';
 import TwoToneTitle from '../components/TwoToneTitle.astro';
 import { pic, type PhotoKey } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
-import { getData } from '../data';
+import { getData, getVideos } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { services, audiences, roadmap } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
 const audPhotos: PhotoKey[] = ['audAuthority', 'audHeritage', 'audCraft', 'travellers'];
 const pad = (n: number) => String(n).padStart(2, '0');
-const reel = productVideos.map((v) => ({ ...v, text: v[lang] }));
+// Liên kết tới một hạng mục (#ma-hang-muc): nếu hạng mục đã bị xóa hoặc đổi mã trong admin thì dẫn về đầu trang nhóm giải pháp
+const anchor = (href: string) => {
+  const [path, id] = href.split('#');
+  const slug = path.split('/').pop();
+  return id && !services.find((s) => s.slug === slug)?.parts.some((p) => p.id === id) ? path : href;
+};
+const reel = getVideos('giai-phap').map((v) => ({ ...v, text: v[lang] }));
 const t = {
   vi: {
     title: 'Giải pháp',
@@ -87,6 +92,7 @@ const t = {
         <SplitButton href="#nhom-giai-phap" label={t.jump} tone="maroon" />
       </div>
     </div>
+    {reel.length > 0 && (
     <div class="reel" data-reel>
       <p class="eyebrow reel-label">{t.reel}</p>
       <div class="reel-media" data-yt-box>
@@ -108,6 +114,7 @@ const t = {
         ))}
       </ul>
     </div>
+    )}
   </section>
 
   <!-- Ba nhóm giải pháp: hàng danh mục -->
@@ -156,7 +163,7 @@ const t = {
         ))}
         <div class="cmp-row cmp-links" role="row">
           <span role="cell"></span>
-          {t.cmpCols.map((c) => <span role="cell"><a class="link" href={L(c.href)} aria-label={`${t.more}: ${c.name}`}>{t.more} <Icon name="arrow" size={16} /></a></span>)}
+          {t.cmpCols.map((c) => <span role="cell"><a class="link" href={L(anchor(c.href))} aria-label={`${t.more}: ${c.name}`}>{t.more} <Icon name="arrow" size={16} /></a></span>)}
         </div>
       </div>
     </div>
