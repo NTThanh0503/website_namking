@@ -1,0 +1,82 @@
+---
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { withDb } from '../../../lib/server/db';
+import { CATEGORIES, fmtTime } from '../../../lib/server/admin';
+
+const q = Astro.url.searchParams;
+const lang = q.get('lang') === 'en' ? 'en' : q.get('lang') === 'vi' ? 'vi' : '';
+const status = ['published', 'draft'].includes(q.get('status') ?? '') ? q.get('status')! : '';
+const search = (q.get('q') ?? '').trim();
+
+const { rows, langsBySlug } = await withDb(async (db) => {
+  const where: string[] = [];
+  const args: unknown[] = [];
+  if (lang) where.push(`lang = $${args.push(lang)}`);
+  if (status) where.push(`status = $${args.push(status)}`);
+  if (search) where.push(`(title ILIKE $${args.push(`%${search}%`)} OR slug ILIKE $${args.length})`);
+  const list = await db.query(
+    `SELECT id, slug, lang, title, category, status, published_on, updated_at FROM posts
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY published_on DESC, slug, lang`,
+    args,
+  );
+  const all = await db.query(`SELECT slug, lang, id FROM posts`);
+  const map = new Map<string, Record<string, number>>();
+  for (const r of all.rows) map.set(r.slug, { ...(map.get(r.slug) ?? {}), [r.lang]: r.id });
+  return { rows: list.rows, langsBySlug: map };
+});
+const cat = (v: string) => CATEGORIES.find((c) => c.value === v)?.label ?? v;
+const other = (l: string) => (l === 'vi' ? 'en' : 'vi');
+---
+<AdminLayout title="Tin tức">
+  <a slot="actions" class="btn" href="/admin/tin-tuc/moi">+ Viết bài mới</a>
+
+  <form class="filters row" method="get">
+    <input type="search" name="q" value={search} placeholder="Tìm theo tiêu đề hoặc đường dẫn…" />
+    <select name="lang" aria-label="Ngôn ngữ">
+      <option value="">Mọi ngôn ngữ</option>
+      <option value="vi" selected={lang === 'vi'}>Tiếng Việt</option>
+      <option value="en" selected={lang === 'en'}>English</option>
+    </select>
+    <select name="status" aria-label="Trạng thái">
+      <option value="">Mọi trạng thái</option>
+      <option value="published" selected={status === 'published'}>Đã đăng</option>
+      <option value="draft" selected={status === 'draft'}>Nháp</option>
+    </select>
+    <button class="btn ghost" type="submit">Lọc</button>
+  </form>
+
+  {rows.length === 0 ? <div class="card"><p class="muted">Không có bài viết nào{search || lang || status ? ' khớp bộ lọc' : ''}.</p></div> : (
+    <table>
+      <thead><tr><th>Tiêu đề</th><th>Chuyên mục</th><th>Ngày đăng</th><th>Trạng thái</th><th>Bản dịch</th><th>Sửa lúc</th></tr></thead>
+      <tbody>
+        {rows.map((p) => {
+          const pair = langsBySlug.get(p.slug)?.[other(p.lang)];
+          return (
+            <tr>
+              <td>
+                <span class="tag">{p.lang.toUpperCase()}</span> <a href={`/admin/tin-tuc/${p.id}`}><b>{p.title}</b></a>
+                <div class="muted slug">/{p.slug}</div>
+              </td>
+              <td>{cat(p.category)}</td>
+              <td>{p.published_on.split('-').reverse().join('/')}</td>
+              <td><span class:list={['tag', p.status === 'published' ? 'pub' : 'draft']}>{p.status === 'published' ? 'Đã đăng' : 'Nháp'}</span></td>
+              <td>{pair
+                ? <a href={`/admin/tin-tuc/${pair}`}>Sửa bản {other(p.lang) === 'en' ? 'tiếng Anh' : 'tiếng Việt'}</a>
+                : <a class="muted" href={`/admin/tin-tuc/moi?ban-dich=${p.id}`}>+ Thêm bản {other(p.lang) === 'en' ? 'tiếng Anh' : 'tiếng Việt'}</a>}</td>
+              <td class="muted">{fmtTime(p.updated_at)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  )}
+</AdminLayout>
+
+<style>
+  .filters { margin-bottom: 1rem; }
+  .filters input { max-width: 320px; }
+  .filters select { width: auto; }
+  .slug { font-size: .8rem; margin-top: .15rem; }
+  table { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+</style>

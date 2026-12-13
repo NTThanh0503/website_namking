@@ -1,0 +1,119 @@
+---
+// Quản lý tài khoản admin (chỉ người quản trị): tạo tài khoản, đặt lại mật khẩu, khóa/mở, đổi quyền.
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { withDb, tx } from '../../lib/server/db';
+import { hashPassword, endAllSessions, passwordOk, passwordRule } from '../../lib/server/auth';
+import { fmtTime, isAdmin, str } from '../../lib/server/admin';
+
+const user = Astro.locals.user!;
+if (!isAdmin(user)) return Astro.redirect('/admin?ok=' + encodeURIComponent('Chỉ người quản trị được quản lý tài khoản.'));
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f, 'action');
+  const id = Number(str(f, 'id'));
+  const role = str(f, 'role') === 'admin' ? 'admin' : 'editor';
+  if (action === 'create') {
+    const username = str(f, 'username').toLowerCase();
+    const password = String(f.get('password') ?? '');
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) error = 'Tên đăng nhập 3–32 ký tự, chỉ chữ không dấu, số, dấu chấm, gạch.';
+    else if (!str(f, 'display_name')) error = 'Cần nhập họ tên.';
+    else if (!passwordOk(password)) error = passwordRule;
+    else {
+      try {
+        await withDb(async (db) => db.query('INSERT INTO users (username, display_name, password_hash, role) VALUES ($1, $2, $3, $4)',
+          [username, str(f, 'display_name'), await hashPassword(password), role]));
+        return Astro.redirect('/admin/tai-khoan?ok=' + encodeURIComponent(`Đã tạo tài khoản "${username}".`));
+      } catch (e: any) {
+        if (e?.code === '23505') error = `Tên đăng nhập "${username}" đã có người dùng.`;
+        else throw e;
+      }
+    }
+  } else if (action === 'password') {
+    const password = String(f.get('password') ?? '');
+    if (!passwordOk(password)) error = passwordRule;
+    else {
+      await tx(async (db) => {
+        await db.query('UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL WHERE id = $1', [id, await hashPassword(password)]);
+        if (id !== user.id) await endAllSessions(db, id);
+      });
+      return Astro.redirect('/admin/tai-khoan?ok=' + encodeURIComponent('Đã đặt mật khẩu mới.'));
+    }
+  } else if (action === 'toggle' || action === 'role') {
+    if (id === user.id) error = 'Không thể tự khóa hoặc tự đổi quyền của chính mình.';
+    else {
+      await tx(async (db) => {
+        if (action === 'toggle') {
+          const r = await db.query('UPDATE users SET active = NOT active WHERE id = $1 RETURNING active', [id]);
+          if (!r.rows[0]?.active) await endAllSessions(db, id);
+        } else await db.query('UPDATE users SET role = $2 WHERE id = $1', [id, role]);
+      });
+      return Astro.redirect('/admin/tai-khoan?ok=' + encodeURIComponent('Đã cập nhật tài khoản.'));
+    }
+  }
+}
+
+const users = await withDb((db) => db.query('SELECT id, username, display_name, role, active, last_login_at, locked_until FROM users ORDER BY id'));
+---
+<AdminLayout title="Tài khoản">
+  {error && <p class="error" role="alert">{error}</p>}
+
+  <table>
+    <thead><tr><th>Người dùng</th><th>Quyền</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th>Đặt lại mật khẩu</th></tr></thead>
+    <tbody>
+      {users.rows.map((u) => (
+        <tr>
+          <td><b>{u.display_name}</b><div class="muted">{u.username}{u.id === user.id && ' (bạn)'}</div></td>
+          <td>
+            <form method="post" class="row">
+              <input type="hidden" name="id" value={u.id} />
+              <select name="role" disabled={u.id === user.id} aria-label="Quyền">
+                <option value="admin" selected={u.role === 'admin'}>Quản trị</option>
+                <option value="editor" selected={u.role === 'editor'}>Biên tập viên</option>
+              </select>
+              {u.id !== user.id && <button class="btn sm ghost" name="action" value="role">Đổi</button>}
+            </form>
+          </td>
+          <td>
+            <span class:list={['tag', u.active ? 'pub' : 'draft']}>{u.active ? 'Đang dùng' : 'Đã khóa'}</span>
+            {u.locked_until && new Date(u.locked_until) > new Date() && <div class="muted">Tạm khóa do sai mật khẩu</div>}
+            {u.id !== user.id && (
+              <form method="post"><input type="hidden" name="id" value={u.id} />
+                <button class="btn sm ghost" name="action" value="toggle">{u.active ? 'Khóa' : 'Mở khóa'}</button></form>
+            )}
+          </td>
+          <td class="muted">{u.last_login_at ? fmtTime(u.last_login_at) : 'Chưa đăng nhập'}</td>
+          <td>
+            <form method="post" class="row">
+              <input type="hidden" name="id" value={u.id} />
+              <input type="password" name="password" placeholder="Mật khẩu mới" autocomplete="new-password" aria-label="Mật khẩu mới" required minlength="10" />
+              <button class="btn sm" name="action" value="password">Đặt</button>
+            </form>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <form method="post" class="card new">
+    <h2>Tạo tài khoản mới</h2>
+    <div class="grid2">
+      <label>Họ tên <input type="text" name="display_name" required /></label>
+      <label>Tên đăng nhập <small>Chữ không dấu, vd. lan.nguyen</small><input type="text" name="username" required pattern="[a-z0-9._\-]{3,32}" autocomplete="off" /></label>
+      <label>Mật khẩu <small>{passwordRule}</small><input type="password" name="password" required minlength="10" autocomplete="new-password" /></label>
+      <label>Quyền <small>Biên tập viên chỉ viết và sửa tin tức, tải ảnh.</small>
+        <select name="role"><option value="editor">Biên tập viên</option><option value="admin">Quản trị</option></select></label>
+    </div>
+    <p><button class="btn" name="action" value="create">Tạo tài khoản</button></p>
+  </form>
+</AdminLayout>
+
+<style>
+  table { border: 1px solid var(--line); }
+  td .row input[type=password] { width: 160px; }
+  td form { margin-top: .35rem; }
+  .new { margin-top: 1.25rem; }
+  select { width: auto; }
+</style>

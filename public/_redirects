@@ -1,4 +1,4 @@
-# Chuyển hướng 301 cho Cloudflare Pages (giữ giống vercel.json).
+# Chuyển hướng 301 cho Cloudflare (giữ giống vercel.json và REDIRECTS trong astro.config.mjs).
 /giai-phap/diem-den-so /giai-phap/du-lieu-di-san 301
 /dich-vu/diem-den-so /giai-phap/du-lieu-di-san 301
 /en/solutions/diem-den-so /en/solutions/du-lieu-di-san 301

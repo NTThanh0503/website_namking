@@ -1,0 +1,54 @@
+---
+// Nhập nội dung đang có trên website (bài Markdown trong src/content, thông tin công ty) vào database.
+// Chỉ thêm bài chưa có (theo đường dẫn + ngôn ngữ), không ghi đè bài đã sửa trong admin.
+export const prerender = false;
+import { getCollection } from 'astro:content';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { tx } from '../../lib/server/db';
+import { COMPANY_FIELDS, isAdmin } from '../../lib/server/admin';
+import * as viFile from '../../data/site';
+import * as enFile from '../../data/site.en';
+
+const user = Astro.locals.user!;
+if (!isAdmin(user)) return Astro.redirect('/admin');
+
+const sources = [
+  { lang: 'vi', posts: await getCollection('tin-tuc') },
+  { lang: 'en', posts: await getCollection('tin-tuc-en') },
+];
+const total = sources.reduce((n, s) => n + s.posts.length, 0);
+
+if (Astro.request.method === 'POST') {
+  const added = await tx(async (db) => {
+    let n = 0;
+    for (const { lang, posts } of sources) {
+      for (const p of posts) {
+        const r = await db.query(
+          `INSERT INTO posts (slug, lang, title, description, category, author, image, body, status, published_on, updated_by)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'published',$9,$10) ON CONFLICT (slug, lang) DO NOTHING`,
+          [p.id, lang, p.data.title, p.data.description, p.data.category, p.data.author, p.data.image ?? null, (p.body ?? '').trim(),
+           p.data.date.toISOString().slice(0, 10), user.id],
+        );
+        n += r.rowCount ?? 0;
+      }
+    }
+    // Thông tin công ty: chép giá trị hiện tại làm điểm xuất phát (chỉ khi chưa có)
+    const pick = (o: Record<string, unknown>, shared: boolean) =>
+      Object.fromEntries(COMPANY_FIELDS.filter((f) => !!f.shared === shared).map((f) => [f.key, String(o[f.key] ?? '')]));
+    const company = { all: pick(viFile.company, true), vi: pick(viFile.company, false), en: pick(enFile.company, false) };
+    for (const [lang, data] of Object.entries(company)) {
+      await db.query(`INSERT INTO content (key, lang, data, updated_by) VALUES ('company', $1, $2, $3) ON CONFLICT DO NOTHING`,
+        [lang, JSON.stringify(data), user.id]);
+    }
+    return n;
+  });
+  return Astro.redirect('/admin/tin-tuc?ok=' + encodeURIComponent(`Đã nhập ${added} bài viết và thông tin công ty.`));
+}
+---
+<AdminLayout title="Nhập dữ liệu hiện có">
+  <div class="card">
+    <p>Website đang có <b>{total} bài viết</b> ({sources[0].posts.length} tiếng Việt, {sources[1].posts.length} tiếng Anh) và thông tin công ty trong code.</p>
+    <p class="muted">Bấm nút dưới để chép vào database. Bài đã có trong database (cùng đường dẫn và ngôn ngữ) được giữ nguyên, không bị ghi đè. Ảnh cũ trong /images vẫn dùng được như trước.</p>
+    <form method="post"><button class="btn" type="submit">Nhập vào database</button></form>
+  </div>
+</AdminLayout>

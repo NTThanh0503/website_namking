@@ -9,10 +9,16 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "^3.7.5",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
-    "astro": "^7.4.12"
+    "astro": "^7.4.12",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "wrangler": "^4.173.1"
   }
 }

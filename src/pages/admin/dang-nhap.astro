@@ -1,0 +1,44 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { login } from '../../lib/server/auth';
+import { NK_PATH, NK_VIEWBOX } from '../../lib/brand';
+
+let error = '';
+let username = '';
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  username = String(f.get('username') ?? '');
+  const r = await login(Astro.cookies, Astro.url.protocol === 'https:', username, String(f.get('password') ?? ''));
+  if (r.ok) {
+    const next = Astro.url.searchParams.get('tiep') ?? '';
+    return Astro.redirect(next.startsWith('/admin') ? next : '/admin');
+  }
+  error = r.message;
+}
+---
+<AdminLayout title="Đăng nhập" bare>
+  <form class="login card" method="post">
+    <div class="brand">
+      <svg viewBox={NK_VIEWBOX} width="40" height="32" aria-hidden="true"><path d={NK_PATH} fill="currentColor" fill-rule="evenodd" /></svg>
+      <span><b>NAM KINH</b><small>Quản trị website</small></span>
+    </div>
+    <h1>Đăng nhập</h1>
+    {error && <p class="error" role="alert">{error}</p>}
+    <label>Tên đăng nhập <input type="text" name="username" value={username} autocomplete="username" required autofocus /></label>
+    <label>Mật khẩu <input type="password" name="password" autocomplete="current-password" required /></label>
+    <button class="btn" type="submit">Đăng nhập</button>
+    <p class="hint">Quên mật khẩu? Liên hệ người quản trị để được cấp lại.</p>
+  </form>
+</AdminLayout>
+
+<style>
+  .login { width: min(380px, 92vw); display: grid; gap: 1rem; padding: 2rem; }
+  .brand { display: flex; align-items: center; gap: .7rem; color: var(--maroon); }
+  .brand b { display: block; font: 800 1.1rem/1 Montserrat, sans-serif; }
+  .brand small { display: block; margin-top: .2rem; color: var(--soft); font-size: .8rem; }
+  h1 { margin: .5rem 0 0; font-size: 1.4rem; font-weight: 600; }
+  .error { margin: 0; }
+  .btn { justify-content: center; padding: .75rem; }
+  .hint { margin: 0; text-align: center; }
+</style>

@@ -1,0 +1,40 @@
+// Cấu hình Cloudflare Workers cho website Nam Kinh Digital (thay vercel.json, 12/2026).
+// - Trang công khai: dựng sẵn thành file tĩnh (dist/client), Cloudflare phục vụ thẳng.
+// - Trang /admin và /media: chạy trên máy chủ Worker, đọc/ghi PostgreSQL qua Hyperdrive, ảnh trên R2.
+//
+// Chạy thử trên máy:  npm run dev  (cần PostgreSQL và file .dev.vars, xem .dev.vars.example)
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+import { bindings, defineConfig } from '@cloudflare/config/public';
+
+// Biến chạy thử trên máy: .dev.vars (không đưa lên GitHub), ưu tiên biến môi trường nếu có
+const local = existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {};
+const DATABASE_URL = process.env.DATABASE_URL ?? local.DATABASE_URL;
+const CONTENT_SOURCE = process.env.CONTENT_SOURCE ?? local.CONTENT_SOURCE ?? 'files';
+
+export default defineConfig(() => ({
+  worker: {
+    name: 'website-namkinh',
+    compatibilityDate: '2026-12-01',
+    // pg (thư viện PostgreSQL) cần các module Node.js
+    compatibilityFlags: ['nodejs_compat'],
+    assets: {
+      // /gioi-thieu phục vụ gioi-thieu.html; /gioi-thieu/ và /gioi-thieu.html chuyển về /gioi-thieu
+      htmlHandling: 'auto-trailing-slash',
+      // Đường dẫn không tồn tại: trang 404.html với mã 404
+      notFoundHandling: '404-page',
+    },
+    env: {
+      // Kết nối PostgreSQL. Khi triển khai thật: thay id bằng mã Hyperdrive tạo trên Cloudflare.
+      // Trên máy: dùng chuỗi kết nối DATABASE_URL trong .dev.vars.
+      HYPERDRIVE: bindings.hyperdrive({
+        id: '00000000000000000000000000000000',
+        dev: { connectionString: DATABASE_URL ?? 'postgres://namkinh:namkinh@localhost:5432/namkinh' },
+      }),
+      // Kho ảnh tải lên từ admin
+      MEDIA: bindings.r2({ name: 'namkinh-media' }),
+      // Nguồn nội dung trang công khai: 'files' (code, như hiện tại) hoặc 'db' (database)
+      CONTENT_SOURCE: bindings.text(CONTENT_SOURCE),
+    },
+  },
+}));

@@ -1,0 +1,76 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { withDb, cfEnv } from '../../lib/server/db';
+import { fmtTime, isAdmin } from '../../lib/server/admin';
+
+const user = Astro.locals.user!;
+const data = await withDb(async (db) => {
+  const [posts, media, content, recent] = await Promise.all([
+    db.query(`SELECT lang, status, count(*)::int AS n FROM posts GROUP BY lang, status`),
+    db.query(`SELECT count(*)::int AS n FROM media`),
+    db.query(`SELECT count(*)::int AS n FROM content`),
+    db.query(`SELECT p.id, p.title, p.lang, p.status, p.updated_at, u.display_name AS who
+              FROM posts p LEFT JOIN users u ON u.id = p.updated_by ORDER BY p.updated_at DESC LIMIT 6`),
+  ]);
+  return { posts: posts.rows, media: media.rows[0].n, content: content.rows[0].n, recent: recent.rows };
+});
+const count = (lang: string, status?: string) =>
+  data.posts.filter((r) => r.lang === lang && (!status || r.status === status)).reduce((a, r) => a + r.n, 0);
+const totalPosts = count('vi') + count('en');
+const source = cfEnv.CONTENT_SOURCE === 'db' ? 'db' : 'files';
+---
+<AdminLayout title="Tổng quan">
+  <a slot="actions" class="btn" href="/admin/tin-tuc/moi">+ Viết bài mới</a>
+
+  <div class="stats">
+    <div class="card"><b>{count('vi', 'published')}</b><span>Bài đã đăng (tiếng Việt)</span><small>{count('vi', 'draft')} bài nháp</small></div>
+    <div class="card"><b>{count('en', 'published')}</b><span>Bài đã đăng (tiếng Anh)</span><small>{count('en', 'draft')} bài nháp</small></div>
+    <div class="card"><b>{data.media}</b><span>Ảnh trong thư viện</span><small><a href="/admin/anh">Mở thư viện</a></small></div>
+  </div>
+
+  <div class="card source">
+    <h2>Nguồn nội dung của website</h2>
+    {source === 'db'
+      ? <p>Website đang hiển thị nội dung <b>từ database</b>. Những gì lưu trong admin sẽ lên website.</p>
+      : <p>Website đang hiển thị nội dung <b>từ file trong code</b> (chế độ demo). Nội dung sửa ở đây được lưu vào database nhưng <b>chưa hiện lên website</b> cho tới khi bật <code>CONTENT_SOURCE=db</code>.</p>}
+  </div>
+
+  {isAdmin(user) && totalPosts === 0 && data.content === 0 && (
+    <div class="card">
+      <h2>Bắt đầu: nhập nội dung đang có</h2>
+      <p class="muted">Database còn trống. Chép toàn bộ tin tức và thông tin công ty hiện có trên website vào database để bắt đầu sửa.</p>
+      <a class="btn" href="/admin/nhap-du-lieu">Nhập dữ liệu hiện có</a>
+    </div>
+  )}
+
+  <div class="card">
+    <h2>Sửa gần đây</h2>
+    {data.recent.length === 0 ? <p class="muted">Chưa có bài viết nào.</p> : (
+      <table>
+        <thead><tr><th>Bài viết</th><th>Ngôn ngữ</th><th>Trạng thái</th><th>Sửa lúc</th><th>Người sửa</th></tr></thead>
+        <tbody>
+          {data.recent.map((p) => (
+            <tr>
+              <td><a href={`/admin/tin-tuc/${p.id}`}>{p.title}</a></td>
+              <td>{p.lang === 'vi' ? 'Tiếng Việt' : 'English'}</td>
+              <td><span class:list={['tag', p.status === 'published' ? 'pub' : 'draft']}>{p.status === 'published' ? 'Đã đăng' : 'Nháp'}</span></td>
+              <td>{fmtTime(p.updated_at)}</td>
+              <td class="muted">{p.who ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</AdminLayout>
+
+<style>
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .stats .card { display: grid; gap: .15rem; margin: 0; }
+  .stats b { font-size: 2rem; font-weight: 600; color: var(--maroon); line-height: 1.1; }
+  .stats small { color: var(--soft); }
+  .source p { margin: 0; }
+  code { background: var(--cream); padding: .1rem .35rem; border-radius: 4px; }
+  @media (max-width: 860px) { .stats { grid-template-columns: 1fr; } }
+</style>

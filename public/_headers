@@ -1,0 +1,13 @@
+# Header cho Cloudflare (đọc từ thư mục dist/ sau khi build).
+# File trong /_astro có mã băm trong tên, đổi nội dung là đổi tên: cho trình duyệt lưu 1 năm.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Ảnh, font: lưu 1 ngày, sau đó hỏi lại máy chủ (đổi ảnh cùng tên vẫn cập nhật trong ngày)
+/images/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+# Bảo mật cơ bản cho mọi trang
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

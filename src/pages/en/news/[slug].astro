@@ -1,10 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPosts } from '../../../i18n/posts';
 import Page from '../../../views/NewsPost.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('tin-tuc-en');
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  // Bài viết: file Markdown, hoặc database khi CONTENT_SOURCE=db
+  const posts = await getPosts('en');
+  const have = new Set(posts.map((p) => p.id));
+  return [
+    ...posts.map((post) => ({ params: { slug: post.id }, props: { post } })),
+    // Bài chỉ có bản tiếng Việt: nút đổi ngôn ngữ dẫn về danh sách Tin tức thay vì trang 404
+    ...(await getPosts('vi')).filter((p) => !have.has(p.id)).map((p) => ({ params: { slug: p.id }, props: { post: null } })),
+  ];
 }
+const { post } = Astro.props;
+if (!post) return Astro.redirect('/en/news');
 ---
-<Page post={Astro.props.post} />
+<Page post={post} />

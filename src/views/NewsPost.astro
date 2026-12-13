@@ -7,14 +7,15 @@ import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import { getLang, localizePath, formatDate } from '../i18n';
-import { getPosts, postCategory, type Post } from '../i18n/posts';
+import { getPosts, isDbPost, postCategory, type Post } from '../i18n/posts';
 import { getData } from '../data';
 
 interface Props { post: Post }
 const { post } = Astro.props;
 const lang = getLang(Astro.url);
 const { services } = getData(lang);
-const { Content } = await render(post);
+// Bài Markdown: Astro dựng nội dung; bài từ database: đã có sẵn html
+const Content = isDbPost(post) ? null : (await render(post)).Content;
 const svc = postCategory(post.data.category, lang, services);
 const date = formatDate(post.data.date, lang, true);
 const more = (await getPosts(lang)).filter((p) => p.id !== post.id).slice(0, 2);
@@ -39,7 +40,7 @@ const t = {
         <a class="back" href={localizePath('/tin-tuc', lang)}><Icon name="arrow" size={16} /> {t.back}</a>
       </aside>
       <article class="article">
-        <Content />
+        {Content ? <Content /> : isDbPost(post) && <Fragment set:html={post.html} />}
       </article>
     </div>
   </section>

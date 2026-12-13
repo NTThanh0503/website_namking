@@ -1,0 +1,91 @@
+---
+// Thông tin công ty: phần dùng chung (điện thoại, email…) và phần có bản tiếng Việt / tiếng Anh.
+// Lưu vào bảng content: key 'company' với lang 'all' (dùng chung), 'vi', 'en'.
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { withDb, tx } from '../../lib/server/db';
+import { COMPANY_FIELDS, isAdmin, saveRevision, str } from '../../lib/server/admin';
+import * as viFile from '../../data/site';
+import * as enFile from '../../data/site.en';
+
+const user = Astro.locals.user!;
+if (!isAdmin(user)) return Astro.redirect('/admin?ok=' + encodeURIComponent('Chỉ người quản trị được sửa thông tin công ty.'));
+
+type Rec = Record<string, string>;
+const load = () =>
+  withDb(async (db) => {
+    const { rows } = await db.query(`SELECT lang, data FROM content WHERE key = 'company'`);
+    const by = Object.fromEntries(rows.map((r) => [r.lang, r.data as Rec]));
+    return { all: by.all ?? {}, vi: by.vi ?? {}, en: by.en ?? {} };
+  });
+let saved = await load();
+const base = { vi: viFile.company as unknown as Rec, en: enFile.company as unknown as Rec };
+const value = (lang: 'vi' | 'en', key: string, shared?: boolean) =>
+  String((shared ? saved.all[key] : saved[lang][key]) ?? base[lang][key] ?? '');
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const next = { all: {} as Rec, vi: {} as Rec, en: {} as Rec };
+  for (const fd of COMPANY_FIELDS) {
+    if (fd.shared) next.all[fd.key] = str(f, fd.key);
+    else for (const l of ['vi', 'en'] as const) next[l][fd.key] = str(f, `${l}.${fd.key}`);
+  }
+  if (!next.all.phone) error = 'Cần nhập số điện thoại.';
+  else if (next.all.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.all.email)) error = 'Email không đúng định dạng.';
+  else {
+    await tx(async (db) => {
+      for (const l of ['all', 'vi', 'en'] as const) {
+        if (Object.keys(saved[l]).length) await saveRevision(db, `content:company:${l}`, 'update', saved[l], user.id);
+        await db.query(
+          `INSERT INTO content (key, lang, data, updated_by) VALUES ('company', $1, $2, $3)
+           ON CONFLICT (key, lang) DO UPDATE SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+          [l, JSON.stringify(next[l]), user.id],
+        );
+      }
+    });
+    return Astro.redirect('/admin/cong-ty?ok=' + encodeURIComponent('Đã lưu thông tin công ty.'));
+  }
+  saved = next;
+}
+const shared = COMPANY_FIELDS.filter((f) => f.shared);
+const translated = COMPANY_FIELDS.filter((f) => !f.shared);
+---
+<AdminLayout title="Thông tin công ty">
+  {error && <p class="error" role="alert">{error}</p>}
+  <form method="post" class="stack">
+    <div class="card">
+      <h2>Dùng chung cho hai thứ tiếng</h2>
+      <div class="grid2">
+        {shared.map((fd) => (
+          <label>{fd.label}{fd.hint && <small>{fd.hint}</small>}
+            <input type={fd.key === 'email' ? 'email' : 'text'} name={fd.key} value={value('vi', fd.key, true)} /></label>
+        ))}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Nội dung theo ngôn ngữ</h2>
+      <div class="pairs">
+        <span class="head">Tiếng Việt</span><span class="head">English</span>
+        {translated.map((fd) => (
+          <>
+            <label>{fd.label}{fd.hint && <small>{fd.hint}</small>}
+              {fd.long ? <textarea name={`vi.${fd.key}`} rows="3">{value('vi', fd.key)}</textarea> : <input type="text" name={`vi.${fd.key}`} value={value('vi', fd.key)} />}</label>
+            <label><span class="sr">{fd.label} (English)</span><span aria-hidden="true">&nbsp;</span>{fd.hint && <small>&nbsp;</small>}
+              {fd.long ? <textarea name={`en.${fd.key}`} rows="3">{value('en', fd.key)}</textarea> : <input type="text" name={`en.${fd.key}`} value={value('en', fd.key)} />}</label>
+          </>
+        ))}
+      </div>
+    </div>
+
+    <div class="row"><button class="btn" type="submit">Lưu thông tin</button><span class="muted">Ô nào chưa sửa sẽ giữ nội dung đang có trên website.</span></div>
+  </form>
+</AdminLayout>
+
+<style>
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+  .head { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--maroon); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 860px) { .pairs { grid-template-columns: 1fr; } .head { display: none; } }
+</style>

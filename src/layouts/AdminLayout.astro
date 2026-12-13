@@ -1,0 +1,120 @@
+---
+// Khung trang admin: thanh bên trái (menu) + nội dung. Màu và phông theo website (đỏ đô, Be Vietnam Pro).
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/montserrat/latin-800.css';
+import { NK_PATH, NK_VIEWBOX } from '../lib/brand';
+
+interface Props { title: string; bare?: boolean }
+const { title, bare = false } = Astro.props;
+const user = Astro.locals.user;
+const path = Astro.url.pathname;
+const notice = Astro.url.searchParams.get('ok');
+const menu = [
+  { href: '/admin', label: 'Tổng quan', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
+  { href: '/admin/tin-tuc', label: 'Tin tức', icon: 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5' },
+  ...(user?.role === 'admin'
+    ? [
+        { href: '/admin/cong-ty', label: 'Thông tin công ty', icon: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5' },
+        { href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' },
+        { href: '/admin/tai-khoan', label: 'Tài khoản', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6' },
+      ]
+    : [{ href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' }]),
+];
+const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Quản trị Nam Kinh Digital</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class:list={[{ bare }]}>
+    {bare ? <slot /> : (
+      <div class="shell">
+        <aside class="side">
+          <a class="brand" href="/admin">
+            <svg viewBox={NK_VIEWBOX} width="34" height="27" aria-hidden="true"><path d={NK_PATH} fill="currentColor" fill-rule="evenodd" /></svg>
+            <span><b>NAM KINH</b><small>Quản trị website</small></span>
+          </a>
+          <nav>
+            {menu.map((m) => (
+              <a href={m.href} class:list={[{ on: active(m.href) }]}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={m.icon} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                {m.label}
+              </a>
+            ))}
+          </nav>
+          <div class="me">
+            <span>{user?.display_name}<small>{user?.role === 'admin' ? 'Quản trị' : 'Biên tập viên'}</small></span>
+            <a href="/" target="_blank" rel="noopener">Xem website ↗</a>
+            <form method="post" action="/admin/dang-xuat"><button type="submit">Đăng xuất</button></form>
+          </div>
+        </aside>
+        <main class="main">
+          <header class="top"><h1>{title}</h1><slot name="actions" /></header>
+          {notice && <p class="notice" role="status">{notice}</p>}
+          <slot />
+        </main>
+      </div>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  :root { --maroon: #660810; --maroon-2: #8a1522; --ink: #2b1b1d; --soft: #6b5a55; --line: #ebe3d6; --cream: #f7f4ec; --bg: #fbfaf7; --ok: #2e7d4f; --bad: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--maroon); }
+  .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1rem; background: #fff; border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: .6rem; color: var(--maroon); text-decoration: none; padding: 0 .4rem; }
+  .brand b { display: block; font: 800 1rem/1 Montserrat, sans-serif; }
+  .brand small { display: block; margin-top: .2rem; font-size: .75rem; color: var(--soft); }
+  .side nav { display: grid; gap: .2rem; }
+  .side nav a { display: flex; align-items: center; gap: .65rem; padding: .55rem .7rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .side nav a:hover { background: var(--cream); }
+  .side nav a.on { background: var(--maroon); color: #fff; }
+  .me { margin-top: auto; display: grid; gap: .5rem; padding: .9rem .7rem 0; border-top: 1px solid var(--line); font-size: .875rem; }
+  .me span { font-weight: 600; } .me small { display: block; font-weight: 400; color: var(--soft); }
+  .me button { all: unset; cursor: pointer; color: var(--bad); }
+  .main { padding: 1.75rem 2.25rem 4rem; max-width: 1180px; width: 100%; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .top h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -.01em; }
+  .notice { margin: 0 0 1.25rem; padding: .7rem 1rem; border-left: 3px solid var(--ok); background: #eef7f1; border-radius: 4px; }
+  .error { margin: 0 0 1.25rem; padding: .7rem 1rem; border-left: 3px solid var(--bad); background: #fbeeed; border-radius: 4px; }
+
+  /* Thành phần dùng chung */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.4rem; }
+  .card + .card { margin-top: 1rem; }
+  .card h2 { margin: 0 0 1rem; font-size: 1.05rem; font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .6rem 1.1rem; border: 1px solid var(--maroon); border-radius: 6px; background: var(--maroon); color: #fff; font: 600 .9rem/1.2 inherit; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--maroon-2); }
+  .btn.ghost { background: #fff; color: var(--maroon); }
+  .btn.danger { background: #fff; color: var(--bad); border-color: #e3b9b5; }
+  .btn.sm { padding: .35rem .7rem; font-size: .8rem; }
+  label { display: grid; gap: .35rem; font-weight: 500; font-size: .9rem; }
+  label small, .hint { font-weight: 400; color: var(--soft); font-size: .8rem; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=search], select, textarea {
+    width: 100%; padding: .55rem .7rem; border: 1px solid #d9cfc2; border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(102, 8, 16, .25); border-color: var(--maroon); }
+  textarea { min-height: 5rem; resize: vertical; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+  .stack { display: grid; gap: 1rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); background: var(--cream); }
+  .tag { display: inline-block; padding: .12rem .5rem; border-radius: 99px; font-size: .75rem; font-weight: 600; background: var(--cream); color: var(--soft); }
+  .tag.pub { background: #e6f3ea; color: var(--ok); }
+  .tag.draft { background: #fdf3dc; color: #8a5a00; }
+  .muted { color: var(--soft); }
+  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } .side { position: static; height: auto; } .grid2 { grid-template-columns: 1fr; } .main { padding: 1.25rem; } }
+
+  /* Trang đăng nhập */
+  body.bare { display: grid; place-items: center; min-height: 100vh; background: var(--cream); }
+</style>

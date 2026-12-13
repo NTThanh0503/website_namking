@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import cloudflare from '@astrojs/cloudflare';
 
 // Đường dẫn cũ → mới (đổi tên giải pháp; gộp bảy nhóm giải pháp thành ba, 12/2026; đường dẫn tiếng Anh /en/solutions...; đổi tên bài viết)
 const REDIRECTS = [
@@ -47,6 +48,8 @@ const REDIRECTS = [
 // Địa chỉ website (dùng cho sitemap & SEO). Đổi tên miền: sửa ở đây và trong public/robots.txt
 export default defineConfig({
   site: 'https://namkinh.vn',
+  // Chạy trên Cloudflare Workers: trang công khai dựng sẵn (tĩnh), riêng /admin và /media chạy trên máy chủ
+  adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [
     sitemap({
       // Sinh thẻ hreflang cho bản tiếng Việt (/) và tiếng Anh (/en)

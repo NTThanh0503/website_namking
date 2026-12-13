@@ -1,0 +1,140 @@
+---
+// Thư viện ảnh: tải ảnh lên (lưu trên Cloudflare R2), sửa mô tả ảnh, xóa ảnh.
+// Trình duyệt tự thu nhỏ ảnh (cạnh dài tối đa 2000px) và nén sang WebP trước khi gửi.
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { withDb, tx, cfEnv } from '../../lib/server/db';
+import { isAdmin, slugify, str } from '../../lib/server/admin';
+
+const user = Astro.locals.user!;
+const MAX = 8 * 1024 * 1024;
+const TYPES: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/avif': 'avif' };
+let errors: string[] = [];
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f, 'action');
+  if (action === 'upload') {
+    const files = f.getAll('files').filter((x): x is File => x instanceof File && x.size > 0);
+    if (!files.length) errors.push('Chọn ít nhất một ảnh.');
+    let done = 0;
+    for (const file of files) {
+      const ext = TYPES[file.type];
+      if (!ext) { errors.push(`${file.name}: chỉ nhận ảnh JPG, PNG, WebP, AVIF.`); continue; }
+      if (file.size > MAX) { errors.push(`${file.name}: ảnh quá 8 MB.`); continue; }
+      const now = new Date();
+      const base = slugify(file.name.replace(/\.[^.]+$/, '')).slice(0, 60) || 'anh';
+      const key = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${base}-${crypto.randomUUID().slice(0, 6)}.${ext}`;
+      await cfEnv.MEDIA.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+      await withDb((db) => db.query(
+        'INSERT INTO media (path, filename, mime, size, alt_vi, created_by) VALUES ($1, $2, $3, $4, $5, $6)',
+        [`/media/${key}`, file.name, file.type, file.size, str(f, 'alt_vi'), user.id],
+      ));
+      done++;
+    }
+    if (done && !errors.length) return Astro.redirect('/admin/anh?ok=' + encodeURIComponent(`Đã tải lên ${done} ảnh.`));
+  } else if (action === 'alt') {
+    await withDb((db) => db.query('UPDATE media SET alt_vi = $2, alt_en = $3 WHERE id = $1', [Number(str(f, 'id')), str(f, 'alt_vi'), str(f, 'alt_en')]));
+    return Astro.redirect('/admin/anh?ok=' + encodeURIComponent('Đã lưu mô tả ảnh.'));
+  } else if (action === 'delete') {
+    if (!isAdmin(user)) errors.push('Chỉ người quản trị được xóa ảnh.');
+    else {
+      const id = Number(str(f, 'id'));
+      const used = await withDb((db) => db.query(
+        `SELECT count(*)::int AS n FROM posts p, media m WHERE m.id = $1 AND (p.image = m.path OR p.body LIKE '%' || m.path || '%')`, [id]));
+      if (used.rows[0].n > 0) errors.push(`Ảnh đang được dùng trong ${used.rows[0].n} bài viết. Bỏ ảnh khỏi bài trước khi xóa.`);
+      else {
+        const path = await tx(async (db) => {
+          const r = await db.query('DELETE FROM media WHERE id = $1 RETURNING path', [id]);
+          return r.rows[0]?.path as string | undefined;
+        });
+        if (path) await cfEnv.MEDIA.delete(path.replace(/^\/media\//, ''));
+        return Astro.redirect('/admin/anh?ok=' + encodeURIComponent('Đã xóa ảnh.'));
+      }
+    }
+  }
+}
+
+const items = await withDb((db) => db.query(
+  `SELECT m.id, m.path, m.filename, m.size, m.alt_vi, m.alt_en, m.created_at, u.display_name AS who
+   FROM media m LEFT JOIN users u ON u.id = m.created_by ORDER BY m.created_at DESC`));
+const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
+---
+<AdminLayout title="Thư viện ảnh">
+  {errors.length > 0 && <div class="error" role="alert">{errors.map((e) => <div>{e}</div>)}</div>}
+
+  <form class="card upload" method="post" enctype="multipart/form-data" data-upload>
+    <h2>Tải ảnh lên</h2>
+    <div class="row">
+      <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/avif" multiple required data-files />
+      <input type="text" name="alt_vi" placeholder="Mô tả ảnh (tiếng Việt), vd. Sân đình Đại Xuyên lúc hoàng hôn" />
+      <button class="btn" type="submit" name="action" value="upload" data-submit>Tải lên</button>
+    </div>
+    <p class="hint" data-status>Ảnh được tự thu nhỏ (cạnh dài tối đa 2000px) và nén WebP trước khi tải lên. Tối đa 8 MB mỗi ảnh.</p>
+  </form>
+
+  {items.rows.length === 0 ? <div class="card"><p class="muted">Chưa có ảnh nào.</p></div> : (
+    <div class="grid">
+      {items.rows.map((m) => (
+        <figure class="card">
+          <a href={m.path} target="_blank" rel="noopener"><img src={m.path} alt={m.alt_vi} loading="lazy" /></a>
+          <figcaption>
+            <div class="row path"><code>{m.path}</code><button class="btn sm ghost" type="button" data-copy={m.path}>Chép</button></div>
+            <form method="post" class="stack alt">
+              <input type="hidden" name="id" value={m.id} />
+              <input type="text" name="alt_vi" value={m.alt_vi} placeholder="Mô tả (tiếng Việt)" aria-label="Mô tả tiếng Việt" />
+              <input type="text" name="alt_en" value={m.alt_en} placeholder="Description (English)" aria-label="Mô tả tiếng Anh" />
+              <div class="row">
+                <button class="btn sm" type="submit" name="action" value="alt">Lưu mô tả</button>
+                {isAdmin(user) && <button class="btn sm danger" type="submit" name="action" value="delete" onclick="return confirm('Xóa ảnh này khỏi thư viện?')">Xóa</button>}
+              </div>
+            </form>
+            <small class="muted">{m.filename} · {kb(m.size)} · {m.who ?? '—'}</small>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  // Thu nhỏ + nén WebP ngay trên trình duyệt trước khi gửi (ảnh điện thoại 5–10 MB còn vài trăm KB)
+  const form = document.querySelector<HTMLFormElement>('[data-upload]');
+  const input = document.querySelector<HTMLInputElement>('[data-files]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const MAX_SIDE = 2000;
+  async function shrink(file: File): Promise<File> {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const canvas = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k));
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 });
+    return blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' }) : file;
+  }
+  form?.addEventListener('submit', async (e) => {
+    if (!input?.files?.length || form.dataset.ready) return;
+    e.preventDefault();
+    if (status) status.textContent = 'Đang thu nhỏ và nén ảnh…';
+    const dt = new DataTransfer();
+    for (const f of Array.from(input.files)) dt.items.add(await shrink(f).catch(() => f));
+    input.files = dt.files;
+    form.dataset.ready = '1';
+    if (status) status.textContent = 'Đang tải lên…';
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]');
+    form.requestSubmit(btn ?? undefined);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Đã chép'; }));
+</script>
+
+<style>
+  .upload .row > input[type=text] { flex: 1; min-width: 240px; }
+  .upload .hint { margin: .6rem 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .grid .card { margin: 0; padding: .7rem; display: grid; gap: .6rem; }
+  .grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block; background: var(--cream); }
+  figcaption { display: grid; gap: .5rem; }
+  .path code { flex: 1; font-size: .75rem; word-break: break-all; }
+  .alt { gap: .4rem; }
+</style>

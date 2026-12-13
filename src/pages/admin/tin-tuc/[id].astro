@@ -1,0 +1,202 @@
+---
+// Viết bài mới (/admin/tin-tuc/moi, có thể kèm ?ban-dich=<id> để dịch một bài) hoặc sửa bài (/admin/tin-tuc/<id>)
+export const prerender = false;
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { withDb, tx } from '../../../lib/server/db';
+import { CATEGORIES, LANGS, isAdmin, saveRevision, slugify, str } from '../../../lib/server/admin';
+import { markdownToHtml } from '../../../lib/markdown';
+
+type Post = {
+  id?: number; slug: string; lang: string; title: string; description: string; category: string;
+  author: string; image: string; body: string; status: string; published_on: string;
+};
+
+const user = Astro.locals.user!;
+const isNew = Astro.params.id === 'moi';
+const id = isNew ? 0 : Number(Astro.params.id);
+if (!isNew && !Number.isInteger(id)) return Astro.redirect('/admin/tin-tuc');
+
+const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+let post: Post = {
+  slug: '', lang: 'vi', title: '', description: '', category: 'ke-mien-di-san',
+  author: 'Ban biên tập Nam Kinh Digital', image: '', body: '', status: 'draft', published_on: today,
+};
+let errors: string[] = [];
+
+if (!isNew) {
+  const found = await withDb((db) => db.query('SELECT * FROM posts WHERE id = $1', [id]));
+  if (!found.rows[0]) return Astro.redirect('/admin/tin-tuc?ok=' + encodeURIComponent('Bài viết không còn tồn tại.'));
+  post = { ...found.rows[0], image: found.rows[0].image ?? '' };
+} else {
+  // Dịch bài: lấy sẵn đường dẫn, chuyên mục, ảnh, ngày của bài gốc
+  const src = Number(Astro.url.searchParams.get('ban-dich'));
+  if (src) {
+    const r = await withDb((db) => db.query('SELECT * FROM posts WHERE id = $1', [src]));
+    const s = r.rows[0];
+    if (s) post = { ...post, slug: s.slug, lang: s.lang === 'vi' ? 'en' : 'vi', category: s.category, image: s.image ?? '', published_on: s.published_on,
+      author: s.lang === 'vi' ? 'Nam Kinh Digital editorial team' : s.author };
+  }
+}
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f, 'action');
+
+  if (action === 'delete') {
+    if (!isAdmin(user)) errors.push('Chỉ người quản trị được xóa bài.');
+    else {
+      await tx(async (db) => {
+        await saveRevision(db, `post:${post.slug}:${post.lang}`, 'delete', post, user.id);
+        await db.query('DELETE FROM posts WHERE id = $1', [id]);
+      });
+      return Astro.redirect('/admin/tin-tuc?ok=' + encodeURIComponent(`Đã xóa bài "${post.title}". Có thể khôi phục từ lịch sử.`));
+    }
+  } else {
+    const next: Post = {
+      slug: slugify(str(f, 'slug') || str(f, 'title')),
+      lang: str(f, 'lang') === 'en' ? 'en' : 'vi',
+      title: str(f, 'title'),
+      description: str(f, 'description'),
+      category: str(f, 'category'),
+      author: str(f, 'author') || 'Ban biên tập Nam Kinh Digital',
+      image: str(f, 'image'),
+      body: String(f.get('body') ?? '').replace(/\r\n?/g, '\n').trim(),
+      status: action === 'publish' ? 'published' : action === 'unpublish' ? 'draft' : (str(f, 'status') === 'published' ? 'published' : 'draft'),
+      published_on: /^\d{4}-\d{2}-\d{2}$/.test(str(f, 'published_on')) ? str(f, 'published_on') : today,
+    };
+    if (!next.title) errors.push('Cần nhập tiêu đề.');
+    if (!next.description) errors.push('Cần nhập mô tả ngắn.');
+    if (!next.slug) errors.push('Đường dẫn không hợp lệ.');
+    if (!CATEGORIES.some((c) => c.value === next.category)) errors.push('Chọn chuyên mục.');
+    if (next.image && !/^\/(images|media)\//.test(next.image)) errors.push('Ảnh đại diện phải là ảnh trong thư viện (bắt đầu bằng /media/ hoặc /images/).');
+    if (next.status === 'published' && !next.image) errors.push('Cần chọn ảnh đại diện trước khi đăng bài (bài nháp thì chưa cần).');
+
+    if (!errors.length) {
+      try {
+        const newId = await tx(async (db) => {
+          if (isNew) {
+            const r = await db.query(
+              `INSERT INTO posts (slug, lang, title, description, category, author, image, body, status, published_on, updated_by)
+               VALUES ($1,$2,$3,$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11) RETURNING id`,
+              [next.slug, next.lang, next.title, next.description, next.category, next.author, next.image, next.body, next.status, next.published_on, user.id],
+            );
+            return r.rows[0].id as number;
+          }
+          await saveRevision(db, `post:${post.slug}:${post.lang}`, 'update', post, user.id);
+          await db.query(
+            `UPDATE posts SET slug=$2, lang=$3, title=$4, description=$5, category=$6, author=$7, image=NULLIF($8,''), body=$9,
+               status=$10, published_on=$11, updated_by=$12, updated_at=now() WHERE id=$1`,
+            [id, next.slug, next.lang, next.title, next.description, next.category, next.author, next.image, next.body, next.status, next.published_on, user.id],
+          );
+          return id;
+        });
+        const msg = next.status === 'published' ? 'Đã lưu và đăng bài.' : 'Đã lưu bản nháp.';
+        return Astro.redirect(`/admin/tin-tuc/${newId}?ok=${encodeURIComponent(msg)}`);
+      } catch (e: any) {
+        if (e?.code === '23505') errors.push(`Đã có bài ${next.lang === 'vi' ? 'tiếng Việt' : 'tiếng Anh'} với đường dẫn "${next.slug}". Đổi đường dẫn khác.`);
+        else throw e;
+      }
+    }
+    post = { ...post, ...next };
+  }
+}
+
+const media = await withDb((db) => db.query(`SELECT path, filename FROM media ORDER BY created_at DESC LIMIT 200`));
+const pair = post.slug
+  ? (await withDb((db) => db.query('SELECT id FROM posts WHERE slug = $1 AND lang = $2', [post.slug, post.lang === 'vi' ? 'en' : 'vi']))).rows[0]
+  : null;
+const publicUrl = post.lang === 'en' ? `/en/news/${post.slug}` : `/tin-tuc/${post.slug}`;
+const preview = markdownToHtml(post.body);
+---
+<AdminLayout title={isNew ? 'Viết bài mới' : 'Sửa bài viết'}>
+  <div slot="actions" class="row">
+    {!isNew && pair && <a class="btn ghost" href={`/admin/tin-tuc/${pair.id}`}>Bản {post.lang === 'vi' ? 'tiếng Anh' : 'tiếng Việt'}</a>}
+    {!isNew && !pair && <a class="btn ghost" href={`/admin/tin-tuc/moi?ban-dich=${id}`}>+ Thêm bản {post.lang === 'vi' ? 'tiếng Anh' : 'tiếng Việt'}</a>}
+    <a class="btn ghost" href="/admin/tin-tuc">← Danh sách</a>
+  </div>
+
+  {errors.length > 0 && <div class="error" role="alert">{errors.map((e) => <div>{e}</div>)}</div>}
+
+  <form method="post" class="editor">
+    <div class="stack">
+      <div class="card stack">
+        <label>Tiêu đề <input type="text" name="title" value={post.title} required maxlength="160" data-title /></label>
+        <label>Mô tả ngắn <small>Hiện dưới tiêu đề, trên Google và khi chia sẻ link. Khoảng 1–2 câu.</small>
+          <textarea name="description" rows="2" required maxlength="300">{post.description}</textarea></label>
+        <label>Nội dung
+          <small>Viết như văn bản thường. <code>## Tiêu đề con</code>, <code>**chữ đậm**</code>, <code>- gạch đầu dòng</code>, <code>[chữ](https://liên-kết)</code>, <code>![mô tả](/media/anh.webp)</code>.</small>
+          <textarea name="body" rows="22" class="body">{post.body}</textarea></label>
+      </div>
+      {post.body && (
+        <details class="card">
+          <summary><b>Xem trước nội dung</b> <span class="muted">(theo lần lưu gần nhất)</span></summary>
+          <div class="prose" set:html={preview} />
+        </details>
+      )}
+    </div>
+
+    <aside class="stack">
+      <div class="card stack">
+        <p class="state">Trạng thái: <span class:list={['tag', post.status === 'published' ? 'pub' : 'draft']}>{post.status === 'published' ? 'Đã đăng' : 'Nháp'}</span></p>
+        <input type="hidden" name="status" value={post.status} />
+        <button class="btn" type="submit" name="action" value={post.status === 'published' ? 'save' : 'publish'}>{post.status === 'published' ? 'Lưu thay đổi' : 'Lưu và đăng'}</button>
+        {post.status === 'published'
+          ? <button class="btn ghost" type="submit" name="action" value="unpublish">Chuyển về nháp</button>
+          : <button class="btn ghost" type="submit" name="action" value="save">Lưu nháp</button>}
+        {!isNew && post.status === 'published' && <a href={publicUrl} target="_blank" rel="noopener">Xem trên website ↗</a>}
+      </div>
+
+      <div class="card stack">
+        <label>Ngôn ngữ
+          <select name="lang">{LANGS.map((l) => <option value={l.value} selected={post.lang === l.value}>{l.label}</option>)}</select></label>
+        <label>Đường dẫn <small>Tự tạo từ tiêu đề nếu để trống. Bản dịch dùng chung đường dẫn.</small>
+          <input type="text" name="slug" value={post.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="vd. 5-ly-do-nen-co-tour-360" data-slug /></label>
+        <label>Chuyên mục
+          <select name="category">{CATEGORIES.map((c) => <option value={c.value} selected={post.category === c.value}>{c.label}</option>)}</select></label>
+        <label>Ngày đăng <input type="date" name="published_on" value={post.published_on} /></label>
+        <label>Người viết <input type="text" name="author" value={post.author} /></label>
+      </div>
+
+      <div class="card stack">
+        <label>Ảnh đại diện <small>Chọn ảnh trong thư viện, hoặc dán đường dẫn ảnh.</small>
+          <input type="text" name="image" value={post.image} list="media-list" placeholder="/media/… hoặc /images/…" data-image /></label>
+        <datalist id="media-list">{media.rows.map((m) => <option value={m.path}>{m.filename}</option>)}</datalist>
+        <img class="thumb" src={post.image || undefined} alt="" data-thumb hidden={!post.image} />
+        <a href="/admin/anh" target="_blank" rel="noopener">Tải ảnh mới lên thư viện ↗</a>
+      </div>
+    </aside>
+  </form>
+
+  {!isNew && isAdmin(user) && (
+    <form method="post" class="del" onsubmit="return confirm('Xóa bài này? Bài sẽ biến mất khỏi website (vẫn khôi phục được từ lịch sử).')">
+      <button class="btn danger" type="submit" name="action" value="delete">Xóa bài viết</button>
+    </form>
+  )}
+</AdminLayout>
+
+<script>
+  // Tự tạo đường dẫn từ tiêu đề khi viết bài mới; xem trước ảnh đại diện
+  const title = document.querySelector<HTMLInputElement>('[data-title]');
+  const slug = document.querySelector<HTMLInputElement>('[data-slug]');
+  const toSlug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let auto = !slug?.value;
+  slug?.addEventListener('input', () => (auto = false));
+  title?.addEventListener('input', () => { if (auto && slug) slug.value = toSlug(title.value); });
+  const image = document.querySelector<HTMLInputElement>('[data-image]');
+  const thumb = document.querySelector<HTMLImageElement>('[data-thumb]');
+  image?.addEventListener('change', () => { if (thumb) { thumb.src = image.value; thumb.hidden = !image.value; } });
+</script>
+
+<style>
+  .editor { display: grid; grid-template-columns: 1fr 300px; gap: 1rem; align-items: start; }
+  .editor .card + .card { margin-top: 0; }
+  .body { font-family: 'JetBrains Mono', Consolas, monospace; font-size: .88rem; line-height: 1.6; }
+  .state { margin: 0; }
+  .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+  code { background: var(--cream); padding: 0 .3rem; border-radius: 3px; }
+  summary { cursor: pointer; }
+  .prose { margin-top: 1rem; max-width: 46rem; line-height: 1.7; }
+  .prose :global(img) { max-width: 100%; }
+  .del { margin-top: 2rem; }
+  @media (max-width: 980px) { .editor { grid-template-columns: 1fr; } }
+</style>

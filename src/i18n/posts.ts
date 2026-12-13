@@ -1,8 +1,12 @@
-// Lấy danh sách bài viết Tin tức theo ngôn ngữ (mới nhất trước)
+// Lấy danh sách bài viết Tin tức theo ngôn ngữ (mới nhất trước).
+// Nguồn: file Markdown trong src/content (mặc định), hoặc database khi CONTENT_SOURCE=db.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from './index';
 
-export type Post = CollectionEntry<'tin-tuc'> | CollectionEntry<'tin-tuc-en'>;
+/** Bài từ database có thêm html (nội dung đã dựng); bài Markdown thì dựng bằng render() của Astro */
+export type DbPost = import('../lib/server/content').DbPost;
+export type Post = CollectionEntry<'tin-tuc'> | CollectionEntry<'tin-tuc-en'> | DbPost;
+export const isDbPost = (p: Post): p is DbPost => 'html' in p;
 
 /** Tên và đường dẫn của chuyên mục bài viết (nhóm giải pháp, hoặc kênh Kể Miền Di Sản) */
 export function postCategory(slug: string, lang: Lang, services: { slug: string; name: string }[]) {
@@ -17,6 +21,8 @@ export function readingMinutes(body = '') {
 }
 
 export async function getPosts(lang: Lang): Promise<Post[]> {
+  const { contentFromDb, loadPosts } = await import('../lib/server/content');
+  if (contentFromDb()) return loadPosts(lang);
   const posts: Post[] = lang === 'en' ? await getCollection('tin-tuc-en') : await getCollection('tin-tuc');
   return posts.sort((a, b) => +b.data.date - +a.data.date);
 }
