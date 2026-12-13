@@ -30,7 +30,9 @@ Quy tắc:
 - Mã (ô kiểu slug) của mục đã có là cố định vì có liên kết trỏ tới; không đổi mã của mục cũ.
 - Thay đổi lớn: gọi trước với chi_kiem_tra=true, tóm tắt cho người dùng, được đồng ý mới lưu.
 - Bị chặn vì có bài tin tức liên kết tới mục bị xóa: hỏi người dùng, chỉ gửi lại với xac_nhan_xoa_lien_ket=true khi họ đồng ý.
-- Bài tin tức AI viết luôn là bản nháp; người duyệt đăng trong trang admin.
+- Bài mới luôn tạo ở dạng nháp. Chỉ đăng (dang_bai) khi người dùng nói rõ muốn đăng bài đó; nếu không có công cụ dang_bai
+  (khóa không được cấp quyền đăng) thì báo người dùng mở bài trong admin và bấm "Lưu và đăng".
+- Đăng bài cần đủ tiêu đề, mô tả, chuyên mục và ảnh đại diện; bản tiếng Việt và tiếng Anh là hai bài riêng, đăng từng bài.
 - Văn phong: rõ ràng, ngắn gọn, đúng sự thật; không bịa số liệu hay dự án. Website cập nhật sau khi dựng lại trang.`;
 
 // ───────────── Mô tả các ô cho AI ─────────────
@@ -75,7 +77,7 @@ function pageChanges(page: PageDef, a: Record<string, Item[]>, b: Record<string,
 }
 
 // ───────────── Các công cụ ─────────────
-type Tool = { name: string; title: string; description: string; inputSchema: Item; readOnly?: boolean; run: (a: Args, actor: Actor) => Promise<unknown> };
+type Tool = { name: string; title: string; description: string; inputSchema: Item; readOnly?: boolean; publish?: boolean; run: (a: Args, actor: Actor) => Promise<unknown> };
 const LANG = { type: 'string', enum: ['vi', 'en'] };
 const CHECK = { type: 'boolean', description: 'true: chỉ kiểm tra và báo trước sẽ đổi gì, không lưu.' };
 
@@ -217,7 +219,7 @@ const tools: Tool[] = [
   },
   {
     name: 'luu_bai', title: 'Viết hoặc sửa bài tin tức',
-    description: 'Không có id: tạo bài mới, luôn là bản nháp (người duyệt đăng trong admin). Có id: sửa bài đó, chỉ gửi ô muốn đổi, giữ nguyên trạng thái đăng/nháp. Bản dịch: tạo bài cùng slug với ngôn ngữ kia. Body viết Markdown.',
+    description: 'Không có id: tạo bài mới, luôn là bản nháp (đăng bằng dang_bai nếu được phép, không thì người duyệt đăng trong admin). Có id: sửa bài đó, chỉ gửi ô muốn đổi, giữ nguyên trạng thái đăng/nháp. Bản dịch: tạo bài cùng slug với ngôn ngữ kia. Body viết Markdown.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -249,6 +251,27 @@ const tools: Tool[] = [
       return before
         ? `Đã sửa bài ${id} "${next.title}" (${next.status === 'published' ? 'đang đăng' : 'nháp'}). Bản trước đã vào lịch sử. Sửa trong admin: /admin/tin-tuc/${id}`
         : `Đã tạo bài nháp ${id} "${next.title}". Người duyệt xem và đăng tại /admin/tin-tuc/${id}`;
+    },
+  },
+  {
+    name: 'dang_bai', title: 'Đăng bài / chuyển về nháp', publish: true,
+    description: 'Đăng một bài lên website (trang_thai=published) hoặc gỡ xuống thành nháp (draft). Chỉ dùng khi người dùng nói rõ muốn đăng/gỡ bài đó. Bài phải đủ tiêu đề, mô tả, chuyên mục, ảnh đại diện. Trạng thái trước được giữ vào lịch sử.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'integer' }, trang_thai: { type: 'string', enum: ['published', 'draft'], description: 'Mặc định published.' } } },
+    run: async (a, actor) => {
+      if (!actor.can_publish) refuse('Khóa này không được cấp quyền đăng bài. Người dùng mở bài trong admin và bấm "Lưu và đăng", hoặc người quản trị bật quyền ở trang Kết nối AI.');
+      const before = (await loadPost(Number(a.id))) ?? refuse(`Không có bài ${a.id}.`);
+      const status = a.trang_thai === 'draft' ? 'draft' : 'published';
+      const url = `${before.lang === 'en' ? '/en/news/' : '/tin-tuc/'}${before.slug}`;
+      if (before.status === status) return status === 'published' ? `Bài ${before.id} đã đăng sẵn: ${url}` : `Bài ${before.id} đang là nháp sẵn.`;
+      const next: Post = { ...before, status };
+      delete next.id;
+      const errors = checkPost(next);
+      if (errors.length) refuse([`Chưa ${status === 'published' ? 'đăng' : 'gỡ'} bài ${before.id}:`, ...errors]);
+      const r = await savePost(before, next, actor);
+      if ('error' in r) refuse(r.error);
+      return status === 'published'
+        ? `Đã đăng bài ${before.id} "${before.title}". Bài hiện ở ${url} sau khi dựng lại trang. Gỡ xuống: dang_bai với trang_thai=draft.`
+        : `Đã chuyển bài ${before.id} "${before.title}" về nháp; bài không còn hiện trên website sau khi dựng lại trang.`;
     },
   },
   {
@@ -316,13 +339,13 @@ async function handle(m: Msg, actor: Actor): Promise<Item | null> {
       return ok({});
     case 'tools/list':
       return ok({
-        tools: tools.map((t) => ({
+        tools: tools.filter((t) => !t.publish || actor.can_publish).map((t) => ({
           name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
           annotations: { title: t.title, readOnlyHint: !!t.readOnly, destructiveHint: !t.readOnly && t.name !== 'luu_bai', idempotentHint: !!t.readOnly, openWorldHint: false },
         })),
       });
     case 'tools/call': {
-      const tool = tools.find((t) => t.name === m.params?.name);
+      const tool = tools.find((t) => t.name === m.params?.name); // dang_bai không quyền: tự báo lý do rõ ràng
       if (!tool) return { jsonrpc: '2.0', id: m.id, error: { code: -32602, message: `Unknown tool: ${m.params?.name}` } };
       try {
         const r = await tool.run((m.params?.arguments ?? {}) as Args, actor);

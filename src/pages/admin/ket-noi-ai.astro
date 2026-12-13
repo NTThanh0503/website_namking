@@ -4,7 +4,7 @@
 export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { fmtTime, isAdmin, str } from '../../lib/server/admin';
-import { createToken, listTokens, revokeToken } from '../../lib/server/tokens';
+import { createToken, listTokens, revokeToken, setPublish } from '../../lib/server/tokens';
 
 const user = Astro.locals.user!;
 if (!isAdmin(user)) return Astro.redirect('/admin?ok=' + encodeURIComponent('Chỉ người quản trị được tạo kết nối AI.'));
@@ -25,11 +25,15 @@ if (Astro.request.method === 'POST') {
     const name = str(f, 'name');
     if (!name) error = 'Đặt tên cho kết nối (vd. "ChatGPT của chị Lan") để sau này biết khóa nào là của ai.';
     else {
-      Astro.cookies.set(FLASH, JSON.stringify({ name, token: await createToken(user.id, name) }), {
+      Astro.cookies.set(FLASH, JSON.stringify({ name, token: await createToken(user.id, name, f.get('can_publish') === '1') }), {
         path: '/admin/ket-noi-ai', httpOnly: true, secure: Astro.url.protocol === 'https:', sameSite: 'strict', maxAge: 120,
       });
       return Astro.redirect('/admin/ket-noi-ai');
     }
+  } else if (str(f, 'action') === 'publish-on' || str(f, 'action') === 'publish-off') {
+    const on = str(f, 'action') === 'publish-on';
+    await setPublish(Number(str(f, 'id')), on);
+    return Astro.redirect('/admin/ket-noi-ai?ok=' + encodeURIComponent(on ? 'Đã cho phép khóa này đăng bài.' : 'Đã tắt quyền đăng bài của khóa này: AI chỉ viết được nháp.'));
   } else if (str(f, 'action') === 'revoke') {
     await revokeToken(Number(str(f, 'id')));
     return Astro.redirect('/admin/ket-noi-ai?ok=' + encodeURIComponent('Đã thu hồi khóa. AI dùng khóa này không sửa được nữa.'));
@@ -77,7 +81,8 @@ const clients: { name: string; how: string; code: string; note?: string }[] = [
     <ul class="what">
       <li>Đọc và sửa Thông tin công ty, Trang Giới thiệu, Giải pháp, Dự án, Thư viện video. Mỗi lần lưu đi qua <b>đúng bước kiểm tra như khi sửa tay</b>; sai là bị từ chối.</li>
       <li>Xóa mục đang có bài tin tức liên kết tới thì bị chặn, AI phải hỏi bạn và gửi lại kèm xác nhận.</li>
-      <li>Viết bài tin tức mới: <b>luôn lưu dạng nháp</b>. Sửa bài có sẵn thì giữ nguyên trạng thái đăng/nháp. AI không xóa bài, không đăng bài.</li>
+      <li>Viết bài tin tức mới: <b>luôn lưu dạng nháp</b>. Sửa bài có sẵn thì giữ nguyên trạng thái đăng/nháp.</li>
+      <li><b>Đăng bài / chuyển về nháp:</b> chỉ khóa được bật quyền "Đăng bài" mới làm được, và chỉ khi bạn nói rõ trong lúc chat. Bài vẫn phải đủ ảnh đại diện, mô tả, chuyên mục như khi bấm tay. AI không xóa bài được.</li>
       <li>Mọi lần lưu đều vào Lịch sử với dòng "qua AI (tên khóa)", bấm Khôi phục là quay lại được.</li>
       <li>Không đụng tới tài khoản, mật khẩu, ảnh (ảnh mới vẫn tải lên ở Thư viện ảnh, AI chọn từ đó).</li>
     </ul>
@@ -87,11 +92,17 @@ const clients: { name: string; how: string; code: string; note?: string }[] = [
     <h2>Khóa truy cập</h2>
     {tokens.length === 0 ? <p class="muted">Chưa có khóa nào.</p> : (
       <table>
-        <thead><tr><th>Tên</th><th>Người tạo</th><th>Tạo lúc</th><th>Dùng lần cuối</th><th></th></tr></thead>
+        <thead><tr><th>Tên</th><th>Đăng bài</th><th>Người tạo</th><th>Tạo lúc</th><th>Dùng lần cuối</th><th></th></tr></thead>
         <tbody>
           {tokens.map((t) => (
             <tr class:list={[{ off: t.revoked_at }]}>
               <td><b>{t.name}</b></td>
+              <td>{t.revoked_at ? <span class="muted">{t.can_publish ? 'Được' : 'Không'}</span> : (
+                <form method="post" class="perm"><input type="hidden" name="id" value={t.id} />
+                  <span class:list={['tag', t.can_publish ? 'pub' : 'draft']}>{t.can_publish ? 'Được đăng' : 'Chỉ nháp'}</span>
+                  <button class="btn sm ghost" name="action" value={t.can_publish ? 'publish-off' : 'publish-on'}>{t.can_publish ? 'Tắt' : 'Cho phép'}</button>
+                </form>
+              )}</td>
               <td>{t.owner}</td>
               <td class="muted">{fmtTime(t.created_at)}</td>
               <td class="muted">{t.last_used_at ? fmtTime(t.last_used_at) : 'Chưa dùng'}</td>
@@ -107,6 +118,7 @@ const clients: { name: string; how: string; code: string; note?: string }[] = [
     )}
     <form method="post" class="row new">
       <input name="name" placeholder="Tên kết nối, vd. ChatGPT của chị Lan" maxlength="80" />
+      <label class="pubchk"><input type="checkbox" name="can_publish" value="1" /> Cho phép AI đăng bài</label>
       <button class="btn" name="action" value="create">Tạo khóa mới</button>
     </form>
     <p class="muted">AI sửa dưới tên người tạo khóa. Thu hồi khóa, hoặc khóa tài khoản người tạo, là AI mất quyền ngay.</p>
@@ -139,7 +151,10 @@ const clients: { name: string; how: string; code: string; note?: string }[] = [
   .client p { margin: .4rem 0; }
   .what { margin: .25rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
   .new { margin-top: 1rem; }
-  .new input { flex: 1; min-width: 14rem; }
+  .new input[name=name] { flex: 1; min-width: 14rem; }
+  .pubchk { display: flex; align-items: center; gap: .4rem; font-weight: 500; white-space: nowrap; }
+  .pubchk input { width: auto; }
+  .perm { display: flex; align-items: center; gap: .5rem; margin: 0; }
   tr.off td { opacity: .55; }
   table { width: 100%; }
 </style>
