@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "deploy": "cf deploy",
+    "deploy:check": "cf deploy --dry-run"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -19,6 +21,7 @@
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
+    "cf": "^1.1.0",
     "wrangler": "^4.173.1"
   }
 }

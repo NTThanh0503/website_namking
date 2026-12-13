@@ -32,7 +32,7 @@ Cần trước: người quản lý đồng ý; tài khoản quản trị tên m
 | # | Việc | Ai làm | Website lúc này chạy ở |
 |---|---|---|---|
 | A1 | Tài khoản công ty: **Add a domain** → `namkinh.vn` → gói **Free**. Ở bước quét bản ghi, nhập file [`namkinh.vn.zone`](namkinh.vn.zone) (DNS → Records → Import and Export). Đối chiếu đủ 9 bản ghi ở mục 1. Để các bản ghi ở chế độ **DNS only** (mây xám). | Bạn | Vercel |
-| A2 | Đưa website lên Workers ở tài khoản công ty (`npx wrangler login`, rồi `npm run build` và `npx wrangler deploy`). Kiểm tra ở địa chỉ `*.workers.dev`. | Mình chạy lệnh, bạn đăng nhập | Vercel |
+| A2 | Đưa website lên Workers ở tài khoản công ty: `npx cf auth login`, rồi `npm run deploy` (tức `cf deploy`, tự build rồi tải lên). Kiểm tra ở địa chỉ `*.workers.dev`. Về sau nối với GitHub để tự cập nhật: xem mục 4. | Mình chạy lệnh, bạn đăng nhập | Vercel |
 | A3 | Tại Long Vân: đổi máy chủ tên miền sang **cặp mới** do tài khoản công ty cấp (hiện ở trang Overview của tên miền). | Bạn hoặc người quản lý | Vercel |
 | A4 | Chờ Cloudflare báo tên miền **Active** (thường vài giờ, tối đa 24–48 giờ). Gửi và nhận thử email @namkinh.vn. | Bạn | Vercel |
 | A5 | Workers → `website-namkinh` → Settings → Domains & Routes → **Add Custom Domain**: `namkinh.vn` và `www.namkinh.vn`. Cloudflare tự thay bản ghi trỏ Vercel. | Bạn hoặc mình qua wrangler | **Cloudflare** |
@@ -58,3 +58,25 @@ Nhanh hơn, không phải đổi máy chủ tên miền, nhưng website, admin v
 - Cách A, sau bước A5: xóa Custom Domain trên Workers, thêm lại 3 bản ghi Vercel (2 bản ghi A, 1 CNAME `www`) trong tài khoản công ty. Website về Vercel trong vài phút.
 - Tên miền vẫn còn trong tài khoản người quản lý cho tới bước A7, nên luôn quay lại được cấu hình cũ.
 - Không xóa project trên Vercel cho tới khi Cloudflare chạy ổn ít nhất vài ngày.
+
+## 4. Đưa website lên Cloudflare: lệnh và tự cập nhật từ GitHub
+
+Website dùng bộ chuyển đổi `@astrojs/cloudflare` bản 15: cấu hình nằm trong `cloudflare.config.ts`, bản build nằm ở `.cloudflare/output`. **Không dùng `wrangler deploy`**: Wrangler không đọc được kiểu build này và báo phải dùng công cụ `cf` của Cloudflare (gói `cf` trên npm, đã có trong devDependencies).
+
+| Lệnh | Làm gì |
+|---|---|
+| `npx cf auth login` | Đăng nhập tài khoản Cloudflare (mở trình duyệt) |
+| `npm run deploy:check` | Build và kiểm tra, **không tải lên** (`cf deploy --dry-run`) |
+| `npm run deploy` | Build rồi tải lên Workers (`cf deploy`) |
+
+**Tự cập nhật khi push lên GitHub** (máy chủ công ty không cần code): Workers & Pages → Create → Import a repository → chọn kho `website_namking`, nhánh `main`.
+- Build command: để trống (lệnh deploy tự build).
+- Deploy command: `npx cf deploy` (thay cho mặc định `npx wrangler deploy`).
+- Biến build: không cần. `CONTENT_SOURCE` mặc định `files`; chỉ đặt `db` khi trang công khai đã được sửa để đọc database lúc tải trang.
+
+Từ đó mỗi lần push lên `main`, Cloudflare tự build và cập nhật website.
+
+**Trước lần deploy thật đầu tiên:**
+- Thay mã Hyperdrive giả (`00000000…`) trong `cloudflare.config.ts` bằng mã thật (Hyperdrive nối PostgreSQL trên máy chủ công ty qua Cloudflare Tunnel; tài khoản và mật khẩu database nằm trong Hyperdrive, không nằm trong code).
+- Kho ảnh R2 `namkinh-media` phải có trong tài khoản. Bộ chuyển đổi còn tự thêm kho KV `SESSION` (code không dùng); lần deploy đầu sẽ biết `cf` tự tạo hay phải tạo tay.
+- Cấu trúc database **không** tự cập nhật khi push: có file mới trong `db/migrations` thì chạy `node scripts/db-migrate.mjs` (từ máy có quyền vào database).
