@@ -26,7 +26,7 @@ npm run preview    # xem thử bản đã build
 | Tên miền | `astro.config.mjs` (dòng `site`) và `public/robots.txt` |
 | Bản đồ Google | `company.mapEmbed` trong `src/data/site.ts` |
 | Form liên hệ | Lấy access key miễn phí tại web3forms.com, dán vào `company.web3formsKey` |
-| Ảnh chia sẻ Facebook/Zalo | Thay `public/og-image.png` (1200×630) |
+| Ảnh chia sẻ Facebook/Zalo | Sửa chữ trong `scripts/og-image.mjs` rồi chạy `node scripts/og-image.mjs` (tạo `public/og-image.jpg` và `og-image-en.jpg`, 1200×630) |
 
 ### Thêm ảnh thật
 

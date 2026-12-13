@@ -24,7 +24,9 @@ interface Props {
 }
 const lang = getLang(Astro.url);
 const { company } = getData(lang);
-const { title, description = company.description, image = '/og-image.png' } = Astro.props;
+// Ảnh chia sẻ mặc định theo ngôn ngữ (tạo bằng: node scripts/og-image.mjs)
+const { title, description = company.description, image = lang === 'en' ? '/og-image-en.jpg' : '/og-image.jpg' } = Astro.props;
+const ogImageAlt = `${company.brand}: ${company.slogan}`;
 // Hậu tố tiêu đề là tên thương hiệu Nam Kinh Digital (A.5); trang chủ: "Nam Kinh Digital | Số hóa chuẩn – Di sản sống"
 const fullTitle = title ? `${title} | ${company.brand}` : `${company.brand} | ${company.slogan}`;
 // Đường dẫn chuẩn không có "/" cuối (giống menu): /gioi-thieu
@@ -58,6 +60,10 @@ const skip = { vi: 'Bỏ qua, đến nội dung chính', en: 'Skip to main conte
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {!Astro.props.image && <meta property="og:image:width" content="1200" />}
+    {!Astro.props.image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Font đặt ngay trên web (không lấy từ Google): tải trước hai file dùng nhiều nhất để chữ không nhảy khi font về -->
     <link rel="preload" as="font" type="font/woff2" href={fontLatin300} crossorigin />
