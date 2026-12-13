@@ -2,24 +2,21 @@
 // Viết bài mới (/admin/tin-tuc/moi, có thể kèm ?ban-dich=<id> để dịch một bài) hoặc sửa bài (/admin/tin-tuc/<id>)
 export const prerender = false;
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import History from '../../../components/admin/History.astro';
 import { withDb, tx } from '../../../lib/server/db';
-import { CATEGORIES, LANGS, isAdmin, saveRevision, slugify, str } from '../../../lib/server/admin';
+import { CATEGORIES, LANGS, fmtTime, isAdmin, saveRevision, str } from '../../../lib/server/admin';
+import { DEFAULT_AUTHOR, checkPost, postHistory, restorePost, savePost, today as todayStr, type Post } from '../../../lib/server/edit';
 import { markdownToHtml } from '../../../lib/markdown';
-
-type Post = {
-  id?: number; slug: string; lang: string; title: string; description: string; category: string;
-  author: string; image: string; body: string; status: string; published_on: string;
-};
 
 const user = Astro.locals.user!;
 const isNew = Astro.params.id === 'moi';
 const id = isNew ? 0 : Number(Astro.params.id);
 if (!isNew && !Number.isInteger(id)) return Astro.redirect('/admin/tin-tuc');
 
-const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+const today = todayStr();
 let post: Post = {
   slug: '', lang: 'vi', title: '', description: '', category: 'ke-mien-di-san',
-  author: 'Ban biên tập Nam Kinh Digital', image: '', body: '', status: 'draft', published_on: today,
+  author: DEFAULT_AUTHOR.vi, image: '', body: '', status: 'draft', published_on: today,
 };
 let errors: string[] = [];
 
@@ -34,7 +31,7 @@ if (!isNew) {
     const r = await withDb((db) => db.query('SELECT * FROM posts WHERE id = $1', [src]));
     const s = r.rows[0];
     if (s) post = { ...post, slug: s.slug, lang: s.lang === 'vi' ? 'en' : 'vi', category: s.category, image: s.image ?? '', published_on: s.published_on,
-      author: s.lang === 'vi' ? 'Nam Kinh Digital editorial team' : s.author };
+      author: s.lang === 'vi' ? DEFAULT_AUTHOR.en : s.author };
   }
 }
 
@@ -42,7 +39,12 @@ if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const action = str(f, 'action');
 
-  if (action === 'delete') {
+  if (str(f, '_action') === 'restore' && !isNew) {
+    // Khôi phục bài về một bản trong lịch sử (tìm theo mã bản lưu, phải đúng của bài này); bản hiện tại được giữ vào lịch sử
+    const r = await restorePost(post, Number(str(f, 'rev')), user);
+    if ('at' in r) return Astro.redirect(`/admin/tin-tuc/${id}?ok=` + encodeURIComponent(`Đã khôi phục bài trước lần lưu lúc ${fmtTime(r.at)}.`));
+    errors.push(r.error);
+  } else if (action === 'delete') {
     if (!isAdmin(user)) errors.push('Chỉ người quản trị được xóa bài.');
     else {
       await tx(async (db) => {
@@ -53,49 +55,26 @@ if (Astro.request.method === 'POST') {
     }
   } else {
     const next: Post = {
-      slug: slugify(str(f, 'slug') || str(f, 'title')),
+      slug: str(f, 'slug'),
       lang: str(f, 'lang') === 'en' ? 'en' : 'vi',
       title: str(f, 'title'),
       description: str(f, 'description'),
       category: str(f, 'category'),
-      author: str(f, 'author') || 'Ban biên tập Nam Kinh Digital',
+      author: str(f, 'author') || DEFAULT_AUTHOR.vi,
       image: str(f, 'image'),
-      body: String(f.get('body') ?? '').replace(/\r\n?/g, '\n').trim(),
+      body: String(f.get('body') ?? ''),
       status: action === 'publish' ? 'published' : action === 'unpublish' ? 'draft' : (str(f, 'status') === 'published' ? 'published' : 'draft'),
-      published_on: /^\d{4}-\d{2}-\d{2}$/.test(str(f, 'published_on')) ? str(f, 'published_on') : today,
+      published_on: str(f, 'published_on'),
     };
-    if (!next.title) errors.push('Cần nhập tiêu đề.');
-    if (!next.description) errors.push('Cần nhập mô tả ngắn.');
-    if (!next.slug) errors.push('Đường dẫn không hợp lệ.');
-    if (!CATEGORIES.some((c) => c.value === next.category)) errors.push('Chọn chuyên mục.');
-    if (next.image && !/^\/(images|media)\//.test(next.image)) errors.push('Ảnh đại diện phải là ảnh trong thư viện (bắt đầu bằng /media/ hoặc /images/).');
-    if (next.status === 'published' && !next.image) errors.push('Cần chọn ảnh đại diện trước khi đăng bài (bài nháp thì chưa cần).');
+    errors.push(...checkPost(next));
 
     if (!errors.length) {
-      try {
-        const newId = await tx(async (db) => {
-          if (isNew) {
-            const r = await db.query(
-              `INSERT INTO posts (slug, lang, title, description, category, author, image, body, status, published_on, updated_by)
-               VALUES ($1,$2,$3,$4,$5,$6,NULLIF($7,''),$8,$9,$10,$11) RETURNING id`,
-              [next.slug, next.lang, next.title, next.description, next.category, next.author, next.image, next.body, next.status, next.published_on, user.id],
-            );
-            return r.rows[0].id as number;
-          }
-          await saveRevision(db, `post:${post.slug}:${post.lang}`, 'update', post, user.id);
-          await db.query(
-            `UPDATE posts SET slug=$2, lang=$3, title=$4, description=$5, category=$6, author=$7, image=NULLIF($8,''), body=$9,
-               status=$10, published_on=$11, updated_by=$12, updated_at=now() WHERE id=$1`,
-            [id, next.slug, next.lang, next.title, next.description, next.category, next.author, next.image, next.body, next.status, next.published_on, user.id],
-          );
-          return id;
-        });
+      const r = await savePost(isNew ? null : post, next, user);
+      if ('id' in r) {
         const msg = next.status === 'published' ? 'Đã lưu và đăng bài.' : 'Đã lưu bản nháp.';
-        return Astro.redirect(`/admin/tin-tuc/${newId}?ok=${encodeURIComponent(msg)}`);
-      } catch (e: any) {
-        if (e?.code === '23505') errors.push(`Đã có bài ${next.lang === 'vi' ? 'tiếng Việt' : 'tiếng Anh'} với đường dẫn "${next.slug}". Đổi đường dẫn khác.`);
-        else throw e;
+        return Astro.redirect(`/admin/tin-tuc/${r.id}?ok=${encodeURIComponent(msg)}`);
       }
+      errors.push(r.error);
     }
     post = { ...post, ...next };
   }
@@ -107,6 +86,7 @@ const pair = post.slug
   : null;
 const publicUrl = post.lang === 'en' ? `/en/news/${post.slug}` : `/tin-tuc/${post.slug}`;
 const preview = markdownToHtml(post.body);
+const history = { rows: isNew ? [] : await postHistory(id) };
 ---
 <AdminLayout title={isNew ? 'Viết bài mới' : 'Sửa bài viết'}>
   <div slot="actions" class="row">
@@ -166,6 +146,11 @@ const preview = markdownToHtml(post.body);
       </div>
     </aside>
   </form>
+
+  {!isNew && (
+    <History what="bài viết" name="rev"
+      rows={history.rows.map((h) => ({ created_at: h.created_at, who: h.who, value: String(h.id), note: `"${h.title}"${h.status === 'published' ? ', đã đăng' : ', nháp'}` }))} />
+  )}
 
   {!isNew && isAdmin(user) && (
     <form method="post" class="del" onsubmit="return confirm('Xóa bài này? Bài sẽ biến mất khỏi website (vẫn khôi phục được từ lịch sử).')">

@@ -22,16 +22,24 @@ export const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
 export const isAdmin = (u: AdminUser | null | undefined) => u?.role === 'admin';
 
+/** Người thực hiện thay đổi. via: tên khóa kết nối AI khi sửa qua cổng MCP (trống = sửa tay trong admin) */
+export type Actor = { id: number; via?: string };
+
 /** Lưu bản TRƯỚC khi sửa/xóa vào lịch sử */
-export function saveRevision(db: pg.Client, entityKey: string, action: 'update' | 'delete', data: unknown, userId: number) {
-  return db.query('INSERT INTO revisions (entity, entity_key, action, data, created_by) VALUES ($1, $2, $3, $4, $5)', [
+export function saveRevision(db: pg.Client, entityKey: string, action: 'update' | 'delete', data: unknown, by: number | Actor) {
+  const actor = typeof by === 'number' ? { id: by } : by;
+  return db.query('INSERT INTO revisions (entity, entity_key, action, data, created_by, via) VALUES ($1, $2, $3, $4, $5, $6)', [
     entityKey.split(':')[0],
     entityKey,
     action,
     JSON.stringify(data),
-    userId,
+    actor.id,
+    actor.via ?? null,
   ]);
 }
+
+/** Cột "ai lưu" trong lịch sử (bảng revisions r JOIN users u): tên người, kèm "qua AI" nếu lưu qua cổng MCP */
+export const WHO_SQL = `u.display_name || coalesce(' · qua AI (' || r.via || ')', '')`;
 
 export const fmtTime = (d: Date | string) =>
   new Date(d).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });

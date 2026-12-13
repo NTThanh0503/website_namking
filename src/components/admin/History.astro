@@ -1,0 +1,35 @@
+---
+// Khung "Lịch sử lưu" dùng chung cho các trang admin: mỗi dòng là nội dung NGAY TRƯỚC một lần lưu, kèm nút khôi phục.
+// Nút gửi form POST với _action=restore và <name>=<value> (thời điểm lưu, hoặc mã bản lưu); trang chứa nó tự xử lý.
+import { fmtTime } from '../../lib/server/admin';
+interface Row { created_at: Date | string; who?: string | null; value: string; note?: string }
+interface Props { rows: Row[]; what: string; name?: string }
+const { rows, what, name = 'at' } = Astro.props;
+---
+<section class="card history">
+  <h2>Lịch sử lưu</h2>
+  {rows.length === 0 ? <p class="muted">Chưa có lần lưu nào.</p> : (
+    <>
+      <p class="muted">Mỗi dòng là {what} <b>ngay trước</b> một lần lưu. Khôi phục cũng được ghi vào lịch sử, nên luôn quay lại được.</p>
+      <ul>
+        {rows.map((h) => (
+          <li>
+            <span>Trước lần lưu lúc <b>{fmtTime(h.created_at)}</b>{h.who && <> · {h.who}</>}{h.note && <span class="muted"> · {h.note}</span>}</span>
+            <form method="post" onsubmit={`return confirm('Khôi phục ${what} về bản này? Nội dung hiện tại sẽ được giữ trong lịch sử.')`}>
+              <input type="hidden" name="_action" value="restore" />
+              <input type="hidden" name={name} value={h.value} />
+              <button class="btn sm ghost" type="submit">Khôi phục bản này</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</section>
+
+<style>
+  .history { margin-top: 1.5rem; }
+  .history ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; }
+  .history li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+  .history form { margin: 0; }
+</style>

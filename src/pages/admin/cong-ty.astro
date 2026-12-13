@@ -3,26 +3,23 @@
 // Lưu vào bảng content: key 'company' với lang 'all' (dùng chung), 'vi', 'en'.
 export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { withDb, tx } from '../../lib/server/db';
-import { COMPANY_FIELDS, isAdmin, saveRevision, str } from '../../lib/server/admin';
-import * as viFile from '../../data/site';
-import * as enFile from '../../data/site.en';
+import History from '../../components/admin/History.astro';
+import { COMPANY_FIELDS, fmtTime, isAdmin, str } from '../../lib/server/admin';
+import { checkCompany, companyValue, contentHistory, loadCompany, restoreCompany, writeCompany, type CompanyAll, type Rec } from '../../lib/server/edit';
 
 const user = Astro.locals.user!;
 if (!isAdmin(user)) return Astro.redirect('/admin?ok=' + encodeURIComponent('Chỉ người quản trị được sửa thông tin công ty.'));
 
-type Rec = Record<string, string>;
-const load = () =>
-  withDb(async (db) => {
-    const { rows } = await db.query(`SELECT lang, data FROM content WHERE key = 'company'`);
-    const by = Object.fromEntries(rows.map((r) => [r.lang, r.data as Rec]));
-    return { all: by.all ?? {}, vi: by.vi ?? {}, en: by.en ?? {} };
-  });
-let saved = await load();
-const base = { vi: viFile.company as unknown as Rec, en: enFile.company as unknown as Rec };
-const value = (lang: 'vi' | 'en', key: string, shared?: boolean) =>
-  String((shared ? saved.all[key] : saved[lang][key]) ?? base[lang][key] ?? '');
+let saved: CompanyAll = await loadCompany();
+const value = (lang: 'vi' | 'en', key: string, shared?: boolean) => companyValue(saved, lang, key, shared);
 let error = '';
+
+if (Astro.request.method === 'POST' && (await Astro.request.clone().formData()).get('_action') === 'restore') {
+  // Khôi phục bản trước một lần lưu (ba phần lưu cùng lúc nên tìm theo thời điểm)
+  const at = await restoreCompany(String((await Astro.request.formData()).get('at') ?? ''), user);
+  if (!at) return Astro.redirect('/admin/cong-ty?ok=' + encodeURIComponent('Không tìm thấy bản cần khôi phục.'));
+  return Astro.redirect('/admin/cong-ty?ok=' + encodeURIComponent(`Đã khôi phục thông tin công ty trước lần lưu lúc ${fmtTime(at)}.`));
+}
 
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
@@ -31,25 +28,16 @@ if (Astro.request.method === 'POST') {
     if (fd.shared) next.all[fd.key] = str(f, fd.key);
     else for (const l of ['vi', 'en'] as const) next[l][fd.key] = str(f, `${l}.${fd.key}`);
   }
-  if (!next.all.phone) error = 'Cần nhập số điện thoại.';
-  else if (next.all.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.all.email)) error = 'Email không đúng định dạng.';
-  else {
-    await tx(async (db) => {
-      for (const l of ['all', 'vi', 'en'] as const) {
-        if (Object.keys(saved[l]).length) await saveRevision(db, `content:company:${l}`, 'update', saved[l], user.id);
-        await db.query(
-          `INSERT INTO content (key, lang, data, updated_by) VALUES ('company', $1, $2, $3)
-           ON CONFLICT (key, lang) DO UPDATE SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, updated_at = now()`,
-          [l, JSON.stringify(next[l]), user.id],
-        );
-      }
-    });
+  error = checkCompany(next);
+  if (!error) {
+    await writeCompany(saved, next, user);
     return Astro.redirect('/admin/cong-ty?ok=' + encodeURIComponent('Đã lưu thông tin công ty.'));
   }
   saved = next;
 }
 const shared = COMPANY_FIELDS.filter((f) => f.shared);
 const translated = COMPANY_FIELDS.filter((f) => !f.shared);
+const history = { rows: await contentHistory('content:company:vi') };
 ---
 <AdminLayout title="Thông tin công ty">
   {error && <p class="error" role="alert">{error}</p>}
@@ -81,6 +69,7 @@ const translated = COMPANY_FIELDS.filter((f) => !f.shared);
 
     <div class="row"><button class="btn" type="submit">Lưu thông tin</button><span class="muted">Ô nào chưa sửa sẽ giữ nội dung đang có trên website.</span></div>
   </form>
+  <History rows={history.rows.map((h) => ({ ...h, value: h.at }))} what="thông tin công ty" />
 </AdminLayout>
 
 <style>

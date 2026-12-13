@@ -4,6 +4,8 @@ import { defineMiddleware } from 'astro:middleware';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
+  // Cổng MCP cho AI (/api/mcp) tự kiểm tra khóa truy cập, không dùng cookie đăng nhập
+  if (path.startsWith('/api/')) return next();
   if (path !== '/admin' && !path.startsWith('/admin/')) {
     // Trang công khai: khi CONTENT_SOURCE=db, nạp phần nội dung đã sửa trong admin từ database trước khi dựng trang
     // (chạy lúc build; khi chạy thử trên máy thì chạy mỗi lần tải trang nên thấy ngay nội dung vừa sửa)

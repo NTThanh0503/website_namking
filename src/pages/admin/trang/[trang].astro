@@ -4,65 +4,33 @@
 export const prerender = false;
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import ListItem from '../../../components/admin/ListItem.astro';
-import { withDb, tx } from '../../../lib/server/db';
-import { fmtTime, isAdmin, saveRevision } from '../../../lib/server/admin';
-import { PAGES, existingCodes, fileItems, linkTargets, parseList, type Item } from '../../../lib/server/pages';
-import { VIDEO_PLACES } from '../../../data/videos';
+import History from '../../../components/admin/History.astro';
+import { withDb } from '../../../lib/server/db';
+import { fmtTime, isAdmin } from '../../../lib/server/admin';
+import { PAGES, existingCodes, parseList } from '../../../lib/server/pages';
+import { contentHistory, linkedPosts, loadPage, restorePage, writePage, type Linked, type PageData } from '../../../lib/server/edit';
 
 const user = Astro.locals.user!;
 if (!isAdmin(user)) return Astro.redirect('/admin?ok=' + encodeURIComponent('Chỉ người quản trị được sửa nội dung trang.'));
 const page = PAGES.find((p) => p.slug === Astro.params.trang);
 if (!page) return Astro.redirect('/admin');
 
-type Data = Record<string, Item[]>;
-const load = () =>
-  withDb(async (db) => {
-    const { rows } = await db.query(`SELECT lang, data FROM content WHERE key = $1`, [page.key]);
-    let by = Object.fromEntries(rows.map((r) => [r.lang, r.data as Data]));
-    // Thư viện video chưa lưu lần nào: lấy video từng sửa trong trang Dự án (trước khi tách thành thư viện riêng)
-    if (page.key === 'videos' && !rows.length) {
-      const old = await db.query(`SELECT lang, data FROM content WHERE key = 'projects' AND data ? 'videos'`);
-      // Video cũ chưa có "Hiện ở" thì đang hiện ở mọi nơi: tick sẵn cả ba
-      const all = VIDEO_PLACES.map((x) => x.value);
-      by = Object.fromEntries(old.rows.map((r) => [r.lang, { videos: r.data.videos.map((v: Item) => ({ ...v, show: v.show ?? all })) } as Data]));
-    }
-    return { vi: by.vi ?? {}, en: by.en ?? {} } as Record<'vi' | 'en', Data>;
-  });
-const saved = await load();
-let data = { vi: {} as Data, en: {} as Data };
-for (const l of page.lists) for (const lang of ['vi', 'en'] as const) data[lang][l.key] = saved[lang][l.key] ?? fileItems(l.key, lang);
-const before = data; // nội dung đang hiện trên website trước lần lưu này
+type Data = PageData;
+const { saved, data: current } = await loadPage(page);
+let data = current;
+const before = current; // nội dung đang hiện trên website trước lần lưu này
 const locked = existingCodes(page.lists, before.vi);
 let errors: string[] = [];
-let linked: { label: string; posts: { title: string; lang: string; id: number }[] }[] = [];
-
-/** Ghi cả trang (vi + en) và giữ bản trước vào lịch sử, trong một giao dịch */
-const write = (next: Record<'vi' | 'en', Data>) =>
-  tx(async (db) => {
-    for (const lang of ['vi', 'en'] as const) {
-      await saveRevision(db, `content:${page.key}:${lang}`, 'update', before[lang], user.id);
-      await db.query(
-        `INSERT INTO content (key, lang, data, updated_by) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (key, lang) DO UPDATE SET data = EXCLUDED.data, updated_by = EXCLUDED.updated_by, updated_at = now()`,
-        [page.key, lang, JSON.stringify(next[lang]), user.id],
-      );
-    }
-  });
+let linked: Linked = [];
 
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
 
   // Khôi phục một bản trong lịch sử (bản đang có lại được giữ vào lịch sử, nên có thể quay lại)
   if (f.get('_action') === 'restore') {
-    const at = String(f.get('at') ?? '');
-    const { rows } = await withDb((db) =>
-      db.query(`SELECT entity_key, data, created_at FROM revisions WHERE entity_key = ANY($1) AND created_at = $2::timestamptz`, [[`content:${page.key}:vi`, `content:${page.key}:en`], at]),
-    );
-    const vi = rows.find((r) => r.entity_key.endsWith(':vi'))?.data;
-    const en = rows.find((r) => r.entity_key.endsWith(':en'))?.data;
-    if (!vi || !en) return Astro.redirect(`/admin/trang/${page.slug}?ok=` + encodeURIComponent('Không tìm thấy bản cần khôi phục.'));
-    await write({ vi, en });
-    return Astro.redirect(`/admin/trang/${page.slug}?ok=` + encodeURIComponent(`Đã khôi phục nội dung trước lần lưu lúc ${fmtTime(rows[0].created_at)}.`));
+    const at = await restorePage(page, String(f.get('at') ?? ''), user);
+    if (!at) return Astro.redirect(`/admin/trang/${page.slug}?ok=` + encodeURIComponent('Không tìm thấy bản cần khôi phục.'));
+    return Astro.redirect(`/admin/trang/${page.slug}?ok=` + encodeURIComponent(`Đã khôi phục nội dung trước lần lưu lúc ${fmtTime(at)}.`));
   }
 
   const next = { vi: {} as Data, en: {} as Data };
@@ -73,35 +41,17 @@ if (Astro.request.method === 'POST') {
   }
 
   // Mục bị xóa (dự án, hạng mục) mà bài tin tức đang gõ liên kết tới: báo trước, phải xác nhận mới lưu
-  if (!errors.length && f.get('_confirm') !== '1') {
-    const keep = new Set(linkTargets(page.key, next.vi).map((x) => x.key));
-    const gone = linkTargets(page.key, before.vi).filter((x) => !keep.has(x.key));
-    if (gone.length)
-      linked = (
-        await withDb((db) =>
-          Promise.all(gone.map(async (g) => ({
-            label: g.label,
-            posts: (await db.query(`SELECT id, title, lang FROM posts WHERE body ~ $1 ORDER BY lang, title`, [g.re])).rows,
-          }))),
-        )
-      ).filter((x) => x.posts.length);
-  }
+  if (!errors.length && f.get('_confirm') !== '1') linked = await linkedPosts(page, before.vi, next.vi);
 
   if (!errors.length && !linked.length) {
-    await write(next);
+    await writePage(page, before, next, user);
     return Astro.redirect(`/admin/trang/${page.slug}?ok=` + encodeURIComponent(`Đã lưu ${page.title.toLowerCase()}.`));
   }
   data = next; // giữ nguyên những gì vừa nhập để sửa lỗi hoặc xác nhận
 }
 
 // Lịch sử: mỗi lần lưu giữ bản trước đó (hai thứ tiếng lưu cùng lúc nên gộp theo thời điểm)
-const history = await withDb((db) =>
-  db.query(
-    `SELECT r.created_at, r.created_at::text AS at, u.display_name AS who FROM revisions r LEFT JOIN users u ON u.id = r.created_by
-     WHERE r.entity_key = $1 ORDER BY r.created_at DESC LIMIT 15`,
-    [`content:${page.key}:vi`],
-  ),
-);
+const history = { rows: await contentHistory(`content:${page.key}:vi`) };
 const media = await withDb((db) => db.query(`SELECT path, filename FROM media ORDER BY created_at DESC LIMIT 300`));
 const fromDb = Object.keys(saved.vi).length > 0;
 ---
@@ -135,26 +85,7 @@ const fromDb = Object.keys(saved.vi).length > 0;
     <datalist id="media-list">{media.rows.map((m) => <option value={m.path}>{m.filename}</option>)}</datalist>
   </form>
 
-  <section class="card history">
-    <h2>Lịch sử lưu</h2>
-    {history.rows.length === 0 ? <p class="muted">Chưa có lần lưu nào.</p> : (
-      <>
-        <p class="muted">Mỗi dòng là nội dung trang <b>ngay trước</b> một lần lưu. Khôi phục cũng được ghi vào lịch sử, nên luôn quay lại được.</p>
-        <ul>
-          {history.rows.map((h) => (
-            <li>
-              <span>Trước lần lưu lúc <b>{fmtTime(h.created_at)}</b>{h.who && <> · {h.who}</>}</span>
-              <form method="post" onsubmit="return confirm('Khôi phục trang về bản này? Nội dung hiện tại sẽ được giữ trong lịch sử.')">
-                <input type="hidden" name="_action" value="restore" />
-                <input type="hidden" name="at" value={h.at} />
-                <button class="btn sm ghost" type="submit">Khôi phục bản này</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
-  </section>
+  <History rows={history.rows.map((h) => ({ ...h, value: h.at }))} what="nội dung trang" />
 </AdminLayout>
 
 <script>
@@ -200,10 +131,6 @@ const fromDb = Object.keys(saved.vi).length > 0;
   .warn p { margin: .5rem 0 0; }
   .confirm { display: flex; align-items: center; gap: .4rem; font-weight: 600; color: #8a5a00; }
   .confirm input { width: auto; }
-  .history { margin-top: 1.5rem; }
-  .history ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; }
-  .history li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); }
-  .history form { margin: 0; }
   :global(.item .code) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   :global(.item .code code) { padding: .3rem .55rem; background: var(--cream); border-radius: 4px; font-size: .9rem; }
   .lhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .75rem; }

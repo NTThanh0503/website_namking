@@ -2,7 +2,45 @@
 export const prerender = false;
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { withDb } from '../../../lib/server/db';
-import { CATEGORIES, fmtTime } from '../../../lib/server/admin';
+import { CATEGORIES, WHO_SQL, fmtTime, isAdmin } from '../../../lib/server/admin';
+
+// Khôi phục bài đã xóa (chỉ người quản trị): lấy lại từ lịch sử, đưa về dạng nháp để xem lại trước khi đăng
+const user = Astro.locals.user!;
+let restoreError = '';
+if (Astro.request.method === 'POST' && isAdmin(user)) {
+  const f = await Astro.request.formData();
+  if (f.get('_action') === 'restore') {
+    const rev = (await withDb((db) => db.query(`SELECT data FROM revisions WHERE id = $1 AND entity = 'post' AND action = 'delete'`, [Number(f.get('rev'))]))).rows[0];
+    if (rev) {
+      const d = rev.data;
+      try {
+        const r = await withDb((db) =>
+          db.query(
+            `INSERT INTO posts (slug, lang, title, description, category, author, image, body, status, published_on, updated_by)
+             VALUES ($1,$2,$3,$4,$5,$6,NULLIF($7,''),$8,'draft',$9,$10) RETURNING id`,
+            [d.slug, d.lang, d.title, d.description, d.category, d.author, d.image ?? '', d.body, d.published_on, user.id],
+          ),
+        );
+        // Bản lưu xóa giờ thuộc về bài mới (để không còn hiện trong danh sách "đã xóa")
+        await withDb((db) => db.query(`UPDATE revisions SET data = jsonb_set(data, '{id}', to_jsonb($2::int)) WHERE id = $1`, [Number(f.get('rev')), r.rows[0].id]));
+        return Astro.redirect(`/admin/tin-tuc/${r.rows[0].id}?ok=` + encodeURIComponent('Đã khôi phục bài dưới dạng nháp. Kiểm tra lại rồi bấm Lưu và đăng.'));
+      } catch (e: any) {
+        if (e?.code === '23505') restoreError = `Không khôi phục được "${d.title}": đã có bài khác dùng đường dẫn "${d.slug}" (${d.lang === 'vi' ? 'tiếng Việt' : 'tiếng Anh'}).`;
+        else throw e;
+      }
+    }
+  }
+}
+const deleted = isAdmin(user)
+  ? (await withDb((db) =>
+      db.query(
+        `SELECT r.id, r.created_at, ${WHO_SQL} AS who, r.data->>'title' AS title, r.data->>'lang' AS lang
+         FROM revisions r LEFT JOIN users u ON u.id = r.created_by
+         WHERE r.entity = 'post' AND r.action = 'delete' AND NOT EXISTS (SELECT 1 FROM posts p WHERE p.id = (r.data->>'id')::int)
+         ORDER BY r.created_at DESC LIMIT 20`,
+      ),
+    )).rows
+  : [];
 
 const q = Astro.url.searchParams;
 const lang = q.get('lang') === 'en' ? 'en' : q.get('lang') === 'vi' ? 'vi' : '';
@@ -30,6 +68,7 @@ const other = (l: string) => (l === 'vi' ? 'en' : 'vi');
 ---
 <AdminLayout title="Tin tức">
   <a slot="actions" class="btn" href="/admin/tin-tuc/moi">+ Viết bài mới</a>
+  {restoreError && <p class="error" role="alert">{restoreError}</p>}
 
   <form class="filters row" method="get">
     <input type="search" name="q" value={search} placeholder="Tìm theo tiêu đề hoặc đường dẫn…" />
@@ -71,9 +110,29 @@ const other = (l: string) => (l === 'vi' ? 'en' : 'vi');
       </tbody>
     </table>
   )}
+
+  {deleted.length > 0 && (
+    <section class="card deleted">
+      <h2>Bài đã xóa gần đây</h2>
+      <p class="muted">Khôi phục thì bài quay lại dưới dạng nháp, kiểm tra xong mới đăng lại.</p>
+      <ul>
+        {deleted.map((d) => (
+          <li>
+            <span><span class="tag">{String(d.lang).toUpperCase()}</span> <b>{d.title}</b> <span class="muted">· xóa lúc {fmtTime(d.created_at)}{d.who && <> bởi {d.who}</>}</span></span>
+            <form method="post"><input type="hidden" name="_action" value="restore" /><input type="hidden" name="rev" value={d.id} />
+              <button class="btn sm ghost" type="submit">Khôi phục</button></form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </AdminLayout>
 
 <style>
+  .deleted { margin-top: 1.5rem; }
+  .deleted ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+  .deleted li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+  .deleted form { margin: 0; }
   .filters { margin-bottom: 1rem; }
   .filters input { max-width: 320px; }
   .filters select { width: auto; }
