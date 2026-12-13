@@ -1,6 +1,6 @@
 ---
 // Trang Giải pháp: phần đầu có trình phát video sản phẩm đã làm (chọn ở danh sách dưới);
-// bảy nhóm giải pháp dạng hàng danh mục (số · hình đẳng cự · tên; đã bỏ nhãn tình trạng theo yêu cầu 12/2026),
+// ba nhóm giải pháp dạng hàng danh mục (số · hình đẳng cự · tên; đã bỏ nhãn tình trạng theo yêu cầu 12/2026),
 // phân biệt 360° / 3D / bản sao số, chuỗi giá trị (khối đỏ đô) và nhóm khách hàng (ảnh di tích).
 // Không dùng dải sọc trang trí; chữ ngắn gọn.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -26,22 +26,22 @@ const reel = productVideos.map((v) => ({ ...v, text: v[lang] }));
 const t = {
   vi: {
     title: 'Giải pháp',
-    desc: 'Bảy nhóm giải pháp của Nam Kinh Digital: số hóa di sản, cơ sở dữ liệu, trải nghiệm 360° và 3D, bản sao số, trí tuệ nhân tạo, nội dung và sản phẩm văn hóa, du lịch và kinh tế di sản.',
+    desc: 'Ba nhóm giải pháp của Nam Kinh Digital: dữ liệu di sản, trải nghiệm số, kinh tế di sản và kinh tế đêm; cùng các gói dành cho doanh nghiệp và cộng đồng.',
     hero: 'Giải pháp số cho di sản, văn hóa và du lịch',
-    lead: 'Bảy nhóm giải pháp, có thể triển khai riêng từng nhóm, cùng dựa trên một nền dữ liệu di sản đã duyệt.',
-    list: 'Bảy nhóm giải pháp',
+    lead: 'Ba nhóm giải pháp, có thể triển khai riêng từng nhóm, cùng dựa trên một nền dữ liệu di sản đã duyệt.',
+    list: 'Ba nhóm giải pháp',
     home: 'Trang chủ', crumbs: 'Đường dẫn',
-    jump: 'Xem bảy nhóm giải pháp',
+    jump: 'Xem ba nhóm giải pháp',
     reel: 'Video dự án', play: 'Phát video', playlist: 'Chọn video',
-    listA: 'Bảy nhóm,', listB: 'một nền dữ liệu đã duyệt.',
+    listA: 'Ba nhóm,', listB: 'một nền dữ liệu đã duyệt.',
     more: 'Xem chi tiết',
     cmpLabel: 'Phân biệt',
     cmpA: '360°, 3D hay bản sao số?', cmpB: 'Ba thứ khác nhau, phục vụ ba mục đích.',
     cmpRows: ['Dùng để', 'Đầu ra', 'Độ chính xác'],
     cmpCols: [
-      { name: 'Tour 360°', art: 'trai-nghiem-360-3d', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Mô hình 3D', art: 'so-hoa-di-san', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Bản sao số', art: 'ban-sao-so', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu', 'Theo mục đích sử dụng, cùng đơn vị đo đạc chuyên môn'], href: '/giai-phap/ban-sao-so' },
+      { name: 'Tour 360°', art: 'trai-nghiem-360-3d', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
+      { name: 'Mô hình 3D', art: 'so-hoa-di-san', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
+      { name: 'Bản sao số', art: 'ban-sao-so', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu', 'Theo mục đích sử dụng, cùng đơn vị đo đạc chuyên môn'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
     ],
     chainLabel: 'Lộ trình số hóa 5 giai đoạn', chainA: 'Lộ trình rõ ràng,', chainB: 'làm đến đâu chắc đến đó.',
     chainLead: 'Mỗi đơn vị ở một điểm xuất phát khác nhau. Lộ trình 5 giai đoạn giúp xác định đã có gì, còn thiếu gì và nên đầu tư theo thứ tự nào.', stage: 'Giai đoạn',
@@ -50,22 +50,22 @@ const t = {
   },
   en: {
     title: 'Solutions',
-    desc: 'Nam Kinh Digital’s seven solution groups: heritage digitization, heritage database, 360° and 3D experiences, digital twins, AI, cultural content and products, heritage tourism and economy.',
+    desc: 'Nam Kinh Digital’s three solution groups: heritage data, digital experiences, and the heritage and night-time economy; plus packages for businesses and communities.',
     hero: 'Digital solutions for heritage, culture and tourism',
-    lead: 'Seven solution groups that can be deployed one at a time, all built on one base of approved heritage data.',
-    list: 'Seven solution groups',
+    lead: 'Three solution groups that can be deployed one at a time, all built on one base of approved heritage data.',
+    list: 'Three solution groups',
     home: 'Home', crumbs: 'Breadcrumb',
-    jump: 'See the seven groups',
+    jump: 'See the three groups',
     reel: 'Project videos', play: 'Play video', playlist: 'Choose a video',
-    listA: 'Seven groups,', listB: 'one base of approved data.',
+    listA: 'Three groups,', listB: 'one base of approved data.',
     more: 'Learn more',
     cmpLabel: 'Know the difference',
     cmpA: '360°, 3D or digital twin?', cmpB: 'Three things for three purposes.',
     cmpRows: ['Used for', 'Output', 'Accuracy'],
     cmpCols: [
-      { name: '360° tour', art: 'trai-nghiem-360-3d', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: '3D model', art: 'so-hoa-di-san', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-360-3d' },
-      { name: 'Digital twin', art: 'ban-sao-so', cells: ['Research, management, restoration', 'A model with data layers', 'Matched to purpose, with specialist surveyors'], href: '/giai-phap/ban-sao-so' },
+      { name: '360° tour', art: 'trai-nghiem-360-3d', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
+      { name: '3D model', art: 'so-hoa-di-san', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
+      { name: 'Digital twin', art: 'ban-sao-so', cells: ['Research, management, restoration', 'A model with data layers', 'Matched to purpose, with specialist surveyors'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
     ],
     chainLabel: 'Five-stage digitization roadmap', chainA: 'A clear roadmap,', chainB: 'each step on solid ground.',
     chainLead: 'Every organization starts from a different point. The five-stage roadmap shows what you have, what is missing and in which order to invest.', stage: 'Stage',
@@ -110,7 +110,7 @@ const t = {
     </div>
   </section>
 
-  <!-- Bảy nhóm giải pháp: hàng danh mục; đầu phần kèm chú thích tình trạng -->
+  <!-- Ba nhóm giải pháp: hàng danh mục -->
   <section class="section groups" id="nhom-giai-phap" aria-labelledby="h-list">
     <div class="container">
       <div class="groups-head" data-reveal>
@@ -121,7 +121,7 @@ const t = {
           <li id={s.slug} data-reveal style={`--d:${(i % 4) * 60}ms`}>
             <a class="row" href={L(`/giai-phap/${s.slug}`)}>
               <span class="row-num">{pad(i + 1)}</span>
-              <span class="row-art"><IsoArt name={s.slug} /></span>
+              <span class="row-art"><IsoArt name={s.art} /></span>
               <span class="row-text"><strong>{s.name}</strong><span>{s.short}</span></span>
               <span class="row-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
             </a>
@@ -251,6 +251,8 @@ const t = {
 <style>
   .eyebrow { margin-bottom: .6rem; }
   .head { margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+  /* Tiêu đề phần Phân biệt: dòng chữ nhạt không bị bẻ đôi trên máy tính (bớt một dòng cho bảng vừa khung hình) */
+  @media (min-width: 1080px) { #phan-biet .head :global(.tt) { max-width: none; } }
   .head :global(.tt), .head h2 { max-width: 22ch; font-size: var(--fs-h2); }
 
   /* ===== Phần đầu: chữ | trình phát video ===== */
@@ -296,7 +298,7 @@ const t = {
   .reel-item.is-on .ri-name { color: var(--ink); }
   @media (max-width: 639px) { .ri-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-xs); } }
 
-  /* ===== Bảy nhóm: hàng danh mục ===== */
+  /* ===== Ba nhóm: hàng danh mục ===== */
   .groups-head { display: grid; gap: 2rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
   @media (min-width: 1080px) { .groups-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4rem; } }
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
@@ -311,7 +313,7 @@ const t = {
   .row-text > span { max-width: 44rem; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
   .row-go { display: none; }
   @media (min-width: 960px) {
-    .row { grid-template-columns: 4rem 9rem minmax(0, 1fr) 3.25rem; grid-template-areas: 'num art text go'; gap: 2rem; padding: 1.5rem 0; }
+    .row { grid-template-columns: 4rem 9rem minmax(0, 1fr) 3.25rem; grid-template-areas: 'num art text go'; gap: 2rem; padding: clamp(1.1rem, 2.6svh, 1.5rem) 0; }
     .row-num { align-self: center; padding: 0; font-size: var(--fs-base); }
     .row-art :global(.iso) { max-height: 88px; }
     .row-text strong { font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); }
@@ -324,12 +326,13 @@ const t = {
   /* ===== Phân biệt: bảng chia ô ===== */
   .cmp { background: var(--paper); }
   .cmp-row { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--hair); }
-  .cmp-row > span { padding: 1rem clamp(1rem, 1.6vw, 1.5rem); }
+  .cmp-row > span { padding: clamp(.75rem, 1.8svh, 1rem) clamp(1rem, 1.6vw, 1.5rem); }
   .cmp-key { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-mute); }
   .cmp-val { font-size: var(--fs-base); }
   .cmp-col { display: grid; gap: .8rem; }
   .cmp-col strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; letter-spacing: -0.015em; }
-  .cmp-art :global(.iso) { width: 100%; max-width: 120px; max-height: 90px; }
+  /* Hình và khoảng đệm co theo chiều cao màn hình: cả bảng vừa một khung hình ở 1280 × 800 */
+  .cmp-art :global(.iso) { width: 100%; max-width: 120px; max-height: clamp(56px, 10svh - 16px, 90px); }
   .cmp-links { border-bottom: 0; }
   .cmp { overflow-x: auto; }
   .cmp-row { grid-template-columns: 7rem repeat(3, minmax(11rem, 1fr)); min-width: 42rem; }

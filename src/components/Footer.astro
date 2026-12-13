@@ -5,8 +5,8 @@ const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company, nav, services } = getData(lang);
 const t = {
-  vi: { services: 'Giải pháp', company: 'Công ty', contact: 'Liên hệ', top: 'Lên đầu trang', directions: 'Chỉ đường', directionsLabel: 'Chỉ đường trên Google Maps', tax: 'Mã số thuế', brandOf: 'Nam Kinh Digital là thương hiệu công nghệ của Nam Kinh Group.' },
-  en: { services: 'Solutions', company: 'Company', contact: 'Contact', top: 'Back to top', directions: 'Get directions', directionsLabel: 'Get directions on Google Maps', tax: 'Tax code', brandOf: 'Nam Kinh Digital is the technology brand of Nam Kinh Group.' },
+  vi: { packages: 'Gói doanh nghiệp và cộng đồng', roadmap: 'Lộ trình số hóa 5 giai đoạn', services: 'Giải pháp', company: 'Công ty', contact: 'Liên hệ', top: 'Lên đầu trang', directions: 'Chỉ đường', directionsLabel: 'Chỉ đường trên Google Maps', tax: 'Mã số thuế', brandOf: 'Nam Kinh Digital là thương hiệu công nghệ của Nam Kinh Group.' },
+  en: { packages: 'Business and community packages', roadmap: 'Five-stage digitization roadmap', services: 'Solutions', company: 'Company', contact: 'Contact', top: 'Back to top', directions: 'Get directions', directionsLabel: 'Get directions on Google Maps', tax: 'Tax code', brandOf: 'Nam Kinh Digital is the technology brand of Nam Kinh Group.' },
 }[lang];
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
@@ -30,6 +30,8 @@ const year = new Date().getFullYear();
       <h2 class="f-title">{t.services}</h2>
       <ul class="f-list">
         {services.map((s) => <li><a href={L(`/giai-phap/${s.slug}`)}>{s.name}</a></li>)}
+        <li><a href={L('/giai-phap#goi-doanh-nghiep')}>{t.packages}</a></li>
+        <li><a href={L('/giai-phap#lo-trinh')}>{t.roadmap}</a></li>
       </ul>
     </div>
     <div>

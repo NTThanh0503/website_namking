@@ -24,12 +24,8 @@ const { services, valueChain, caseStudies, stats, comingSoon } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!;
 const pad = (n: number) => String(n).padStart(2, '0');
 const techPhoto = pic('homeTech', lang); // ảnh phần Công nghệ và con người
-// Ảnh di tích hiện khi rê chuột lên thẻ giải pháp (thay hai ảnh chụp giao diện bằng ảnh di tích)
-const cardPhoto: Record<string, string> = {
-  'co-so-du-lieu': '/images/du-an/dai-xuyen-dinh-co-che-quet.webp',
-  'trai-nghiem-360-3d': '/images/du-an/binh-minh-dinh-noi.webp',
-};
-const ecoHref = ['/giai-phap/co-so-du-lieu', '/giai-phap/so-hoa-di-san', '/giai-phap/noi-dung-van-hoa', '/giai-phap/du-lich-di-san', '/giai-phap/trai-nghiem-360-3d'];
+// Năm nhóm sử dụng trong Hệ sinh thái → nhóm giải pháp tương ứng (Quản lý, Gìn giữ, Sáng tạo, Kinh doanh, Trải nghiệm)
+const ecoHref = ['/giai-phap/du-lieu-di-san', '/giai-phap/du-lieu-di-san', '/giai-phap/kinh-te-di-san', '/giai-phap/kinh-te-di-san', '/giai-phap/trai-nghiem-so'];
 const t = {
   vi: {
     eco: {
@@ -44,7 +40,7 @@ const t = {
       ],
     },
     num: { label: 'Công nghệ và con người', a: 'Di sản và thương hiệu Việt', b: 'lên môi trường số.', link: 'Về chúng tôi' },
-    svc: { label: 'Giải pháp', a: 'Bảy nhóm', b: 'giải pháp', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
+    svc: { label: 'Giải pháp', a: 'Ba nhóm', b: 'giải pháp', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
     model: { label: 'Chuỗi giá trị', a: 'Số hóa một lần,', b: 'phát huy nhiều lần.', more: 'Cách chúng tôi làm', layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước' },
     proj: { label: 'Dự án', a: 'Dự án tiêu biểu', b: 'đã triển khai.', more: 'Tất cả dự án', detail: 'Xem dự án', visit: 'Website dự án', prev: 'Dự án trước', next: 'Dự án sau' },
   },
@@ -61,7 +57,7 @@ const t = {
       ],
     },
     num: { label: 'Technology and people', a: 'Vietnam’s heritage and brands,', b: 'on digital platforms.', link: 'About us' },
-    svc: { label: 'Solutions', a: 'Seven', b: 'solution groups', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
+    svc: { label: 'Solutions', a: 'Three', b: 'solution groups', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
     model: { label: 'Value chain', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before' },
     proj: { label: 'Projects', a: 'Featured projects', b: 'already in use.', more: 'All projects', detail: 'View project', visit: 'Project website', prev: 'Previous project', next: 'Next project' },
   },
@@ -127,11 +123,11 @@ const t = {
     <div class="svc-car" data-carousel>
       <ol class="car-track svc-track" data-car-track>
         {services.map((s) => {
-          const ph = cardPhoto[s.slug] ? { src: cardPhoto[s.slug], pos: undefined } : pic(s.slug, lang);
+          const ph = pic(s.slug, lang);
           return (
             <li>
               <a class="sp" href={L(`/giai-phap/${s.slug}`)}>
-                <Photo src={ph.src} alt="" pos={ph.pos} sizes="(min-width: 1080px) 20vw, 80vw" />
+                <Photo src={ph.src} alt="" pos={ph.pos} sizes="(min-width: 720px) 33vw, 80vw" />
                 <span class="sp-ic" aria-hidden="true"><Icon name={s.icon} size={26} /></span>
                 <span class="sp-txt">
                   <strong class="sp-title">{s.name}</strong>
@@ -198,7 +194,7 @@ const t = {
             <span class="step-num">{pad(i + 1)}</span>
             <h3>{step.title}</h3>
             <ul class="step-links">
-              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug).name}</a></li>)}
+              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug).chip}</a></li>)}
             </ul>
           </li>
         ))}
@@ -319,11 +315,11 @@ const t = {
   .svc-sec { display: flex; flex-direction: column; background: var(--paper); border-top: 1px solid var(--line); }
   .svc-in { padding-block: clamp(2.5rem, 6svh, 4.5rem) 0; }
   .svc-car { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  /* Năm ô một hàng trên máy tính (bảy giải pháp: kéo hoặc bấm mũi tên xem hai ô còn lại), ba ô trên máy tính bảng, hơn một ô trên điện thoại */
+  /* Ba nhóm giải pháp: ba ô một hàng từ máy tính bảng trở lên (không cần trượt, ẩn thanh điều khiển nhưng giữ khoảng cách đáy);
+     điện thoại hơn một ô một màn hình, kéo hoặc bấm mũi tên */
   /* Dải thẻ lùi vào hai bên bằng --gutter như phần chữ (không sát mép màn hình) */
   .svc-track { --cols: 1.25; flex: 1; min-height: 0; gap: 0; margin: 0 var(--gutter); padding: 0; list-style: none; }
-  @media (min-width: 720px) { .svc-track { --cols: 3; } }
-  @media (min-width: 1080px) { .svc-track { --cols: 5; } }
+  @media (min-width: 720px) { .svc-track { --cols: 3; } .svc-sec .car-ctl { visibility: hidden; } }
   .svc-track > li { flex: 0 0 calc((100vw - var(--sbw, 0px) - 2 * var(--gutter)) / var(--cols)); scroll-snap-align: start; }
   .sp { position: relative; display: block; height: clamp(380px, 56svh, 520px); overflow: hidden; color: #fff; text-decoration: none; background: var(--lacquer); }
   @media (min-width: 1080px) and (min-height: 600px) { .sp { height: 100%; min-height: 320px; } }
@@ -379,6 +375,8 @@ const t = {
     .chain-steps { align-self: center; }
     .step { grid-template-columns: auto minmax(0, 1fr) auto; }
     .step-links { grid-column: 3; justify-content: flex-end; }
+    /* Màn thấp (1280 × 800): chữ bước nhỏ lại theo chiều cao để tên dài vẫn một dòng, cả phần vừa một khung hình */
+    .step h3 { font-size: min(var(--fs-2xl), 3.4svh); }
     .chain-steps:hover .step:not(:hover) { opacity: .45; }
   }
 

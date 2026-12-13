@@ -1,8 +1,9 @@
 ---
-// Trang chi tiết một giải pháp (thiết kế lại; dùng chung cho cả bảy nhóm). Trên máy tính mỗi phần
-// gọn trong một khung hình. Thứ tự trả lời bảy câu hỏi:
-//   phần đầu (chữ | ảnh công nghệ, cao như phần đầu các trang con) → vấn đề | cách vận hành → chức năng (đầu cột + lưới ô)
-//   → đầu ra | ai sử dụng (đỏ đô) → hình ảnh, demo (đầu cột + tối đa hai ô video/dự án) → [demo AI]
+// Trang chi tiết một nhóm giải pháp (dùng chung cho ba nhóm: Dữ liệu di sản, Trải nghiệm số, Kinh tế di sản và
+// kinh tế đêm – yêu cầu 12/2026 gộp bảy trang cũ thành ba). Trên máy tính mỗi phần gọn trong một khung hình. Thứ tự:
+//   phần đầu (chữ | ảnh, cao như phần đầu các trang con) → vấn đề | cách vận hành → các mục con (đầu cột + lưới ô,
+//   mỗi ô một mục con kèm danh sách chức năng, có neo #id) → đầu ra | ai sử dụng (đỏ đô)
+//   → hình ảnh, demo (đầu cột + tối đa hai ô video/dự án) → [demo trợ lý thuyết minh] → [sáu tiêu chí dữ liệu]
 //   → phạm vi, giới hạn → các nhóm khác → dải liên hệ.
 // Yêu cầu 12/2026: bỏ ký hiệu "02/07" và mọi nhãn tình trạng; chức năng chưa có (đang phát triển, thử nghiệm)
 // không ghi như đã có mà gom vào dòng "Định hướng phát triển"; nút "Hình ảnh và dự án" chỉ hiện khi có mục đó.
@@ -28,14 +29,19 @@ const idx = services.findIndex((x) => x.slug === Astro.props.slug);
 const s = services[idx];
 const others = services.map((x, i) => ({ ...x, i })).filter((x) => x.slug !== s.slug);
 const pad = (n: number) => String(n).padStart(2, '0');
-// Chức năng đã làm được (đã triển khai hoặc làm theo yêu cầu) | chức năng mới là định hướng (đang phát triển, thử nghiệm)
-const ready = s.features.filter((f) => f.status === 'live' || f.status === 'custom');
-const planned = s.features.filter((f) => f.status === 'dev' || f.status === 'pilot');
-const onlyPlanned = ready.length === 0;
-const shown = onlyPlanned ? planned : ready;
-// Ô demo: video của nhóm + hai cổng di sản (nếu nhóm có dự án thật)
-const videos = productVideos.filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] }));
-const hasDemo = videos.length > 0 || !!s.proof;
+// Chức năng đã làm được (đã triển khai hoặc làm theo yêu cầu) | chức năng mới là định hướng (đang phát triển, thử nghiệm).
+// Mục con chưa có chức năng nào làm được (tên đã ghi "định hướng") thì liệt kê các chức năng định hướng của nó;
+// mục con đã có chức năng làm được thì chỉ liệt kê phần đó, phần định hướng gom vào một dòng dưới lưới.
+const isReady = (f: { status: string }) => f.status === 'live' || f.status === 'custom';
+const parts = s.parts.map((p) => {
+  const ready = p.features.filter(isReady);
+  return { ...p, onlyPlanned: ready.length === 0, list: ready.length ? ready : p.features };
+});
+const planned = parts.filter((p) => !p.onlyPlanned).flatMap((p) => p.features.filter((f) => !isReady(f)));
+// Ô demo (tối đa hai ô, cùng một hàng với đầu cột): video của nhóm trước, rồi các cổng di sản (nếu nhóm có dự án thật)
+const videos = productVideos.filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] })).slice(0, 2);
+const cases = s.proof ? caseStudies.slice(0, 2 - videos.length) : [];
+const hasDemo = videos.length + cases.length > 0;
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const t = {
   vi: {
@@ -44,9 +50,8 @@ const t = {
     group: 'Nhóm giải pháp',
     problem: 'Vấn đề cần giải quyết',
     how: 'Cách vận hành',
-    features: 'Chức năng',
-    featuresLead: 'Những việc chúng tôi đang làm được cho đơn vị.',
-    plannedLead: 'Nhóm giải pháp này đang ở giai đoạn định hướng, chưa phải sản phẩm đã hoàn thiện.',
+    features: 'Hạng mục',
+    featuresLead: 'Có thể làm riêng từng hạng mục hoặc kết hợp theo lộ trình.',
     planned: 'Định hướng phát triển',
     outputs: 'Sản phẩm đầu ra',
     forWho: 'Ai sử dụng',
@@ -58,6 +63,7 @@ const t = {
     others: 'Các nhóm giải pháp khác',
     play: 'Phát video',
     all: 'Tất cả giải pháp',
+    packages: 'Gói doanh nghiệp và cộng đồng',
   },
   en: {
     services: 'Solutions',
@@ -65,9 +71,8 @@ const t = {
     group: 'Solution group',
     problem: 'The problem',
     how: 'How it works',
-    features: 'Capabilities',
-    featuresLead: 'What we can deliver for your organization today.',
-    plannedLead: 'This solution group is a direction we are developing, not yet a finished product.',
+    features: 'What it covers',
+    featuresLead: 'Each part can be delivered on its own or combined along the roadmap.',
     planned: 'In development',
     outputs: 'Outputs',
     forWho: 'Who uses it',
@@ -79,6 +84,7 @@ const t = {
     others: 'Other solution groups',
     play: 'Play video',
     all: 'All solutions',
+    packages: 'Business and community packages',
   },
 }[lang];
 ---
@@ -122,26 +128,27 @@ const t = {
     </div>
   </section>
 
-  <!-- 3. Chức năng: đầu cột (tên nhóm + hình đẳng cự) | lưới ô chức năng -->
+  <!-- 3. Các mục con: đầu cột (tên nhóm + hình đẳng cự) | lưới ô, mỗi ô một mục con và các chức năng của nó -->
   <section class="band band--stone" aria-labelledby="h-feat">
-    <div class="container feat-wrap">
+    <div class:list={['container feat-wrap', { 'feat-wrap--wide': parts.length >= 4 }]}>
       <div class="feat-head">
         <p class="eyebrow">{t.features}</p>
         <h2 id="h-feat">{s.name}</h2>
-        <p class="feat-lead">{onlyPlanned ? t.plannedLead : t.featuresLead}</p>
-        <div class="feat-art"><IsoArt name={s.slug} /></div>
+        <p class="feat-lead">{t.featuresLead}</p>
+        <div class="feat-art"><IsoArt name={s.art} /></div>
       </div>
       <div class="feats-col">
-        <div class:list={['feats', { 'feats--3': shown.length > 4 }]}>
-          {shown.map((f, i) => (
-            <article class="feat" data-reveal style={`--d:${(i % 3) * 70}ms`}>
+        <div class:list={['feats', { 'feats--3': parts.length === 3 }]}>
+          {parts.map((p, i) => (
+            <article class:list={['feat', { 'is-planned': p.onlyPlanned }]} id={p.id} data-reveal style={`--d:${(i % 3) * 70}ms`}>
               <div class="feat-top"><span class="feat-num">{pad(i + 1)}</span></div>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+              <ul class="feat-list">{p.list.map((f) => <li>{f.title}</li>)}</ul>
             </article>
           ))}
         </div>
-        {!onlyPlanned && planned.length > 0 && (
+        {planned.length > 0 && (
           <p class="planned"><strong>{t.planned}:</strong> {planned.map((f) => f.title).join(' · ')}</p>
         )}
       </div>
@@ -165,7 +172,7 @@ const t = {
   <!-- 5. Hình ảnh và demo: đầu cột | tối đa hai ô (video của nhóm, hoặc hai cổng di sản đã làm) -->
   {hasDemo && (
     <section class="band band--stone" id="demo" aria-labelledby="h-demo">
-      <div class="container demo">
+      <div class:list={['container demo', { 'demo--one': videos.length + cases.length === 1 }]}>
         <div class="demo-head" data-reveal>
           <p class="eyebrow">{t.demo}</p>
           <h2 id="h-demo">{s.demo}</h2>
@@ -186,8 +193,8 @@ const t = {
             </figcaption>
           </figure>
         ))}
-        {s.proof && caseStudies.map((c, i) => (
-          <article class="tile" data-reveal style={`--d:${i * 90}ms`}>
+        {cases.map((c, i) => (
+          <article class="tile" data-reveal style={`--d:${(videos.length + i) * 90}ms`}>
             <BrowserFrame src={c.screens[0].src} alt={c.screens[0].alt} url={c.url ? host(c.url) : ''} />
             <div class="tile-body">
               <p class="loc"><Icon name="pin" size={15} /> {c.location} · {c.status}</p>
@@ -202,14 +209,14 @@ const t = {
       </div>
     </section>
   )}
-  {s.slug === 'tri-tue-nhan-tao' && (
-    <section class="band" aria-label="AI demo">
+  {s.slug === 'trai-nghiem-so' && (
+    <section class="band band--ai" aria-label="AI demo">
       <div class="container"><AiDemo /></div>
     </section>
   )}
 
   <!-- 5b. Cam kết về dữ liệu: sáu tiêu chí (chỉ trang Dữ liệu di sản) – components/DataStandards.astro -->
-  {s.slug === 'co-so-du-lieu' && <DataStandards />}
+  {s.slug === 'du-lieu-di-san' && <DataStandards />}
 
   <!-- 6. Phạm vi và giới hạn -->
   <section class="band" aria-labelledby="h-limits">
@@ -219,7 +226,7 @@ const t = {
     </div>
   </section>
 
-  <!-- Các nhóm giải pháp khác: một hàng sáu ô, hình đẳng cự nhỏ -->
+  <!-- Các nhóm giải pháp khác: hai ô nhóm còn lại + ô gói doanh nghiệp và cộng đồng, hình đẳng cự nhỏ -->
   <section class="band band--line" aria-labelledby="h-others">
     <div class="container">
       <div class="others-head">
@@ -232,10 +239,17 @@ const t = {
             <a href={L(`/giai-phap/${o.slug}`)}>
               <span class="o-num">{pad(o.i + 1)}</span>
               <strong>{o.name}</strong>
-              <span class="o-art"><IsoArt name={o.slug} /></span>
+              <span class="o-art"><IsoArt name={o.art} /></span>
             </a>
           </li>
         ))}
+        <li>
+          <a href={L('/giai-phap#goi-doanh-nghiep')}>
+            <span class="o-num">+</span>
+            <strong>{t.packages}</strong>
+            <span class="o-art"><IsoArt name="noi-dung-van-hoa" /></span>
+          </a>
+        </li>
       </ul>
     </div>
   </section>
@@ -276,6 +290,8 @@ const t = {
   .band { padding-block: clamp(3rem, 8svh, 5.5rem); background: var(--paper); }
   .band--stone { background: var(--stone); }
   .band--line { border-top: 1px solid var(--hair); }
+  /* Demo trợ lý: khoảng đệm nhỏ hơn để câu trả lời dài nhất vẫn vừa một khung hình ở 1280 × 800 */
+  .band--ai { padding-block: clamp(2rem, 5svh, 4rem); }
   .two { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
   .problem { max-width: 34ch; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.4; letter-spacing: -0.01em; }
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
@@ -301,12 +317,30 @@ const t = {
   .feat-num { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; color: var(--maroon); }
   .feat h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; }
   .feat p { font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  .feat { scroll-margin-top: 88px; }
+  /* Ô mục con: số và tên sát nhau, gọn để bốn ô (2 × 2) vừa một khung hình */
+  .feats .feat { gap: .55rem; padding: clamp(1.1rem, 1.6vw, 1.5rem); }
+  .feats .feat-top { margin-bottom: 0; }
+  .feats .feat-num { font-size: var(--fs-lg); }
+  .feat-list { display: grid; gap: .1rem; list-style: none; margin: .35rem 0 0; padding: .6rem 0 0; border-top: 1px solid var(--hair); }
+  .feat-list li { position: relative; padding: .28rem 0 .28rem 1.05rem; font-size: var(--fs-sm); font-weight: 500; line-height: 1.4; }
+  .feat-list li::before { content: ''; position: absolute; left: 0; top: .78em; width: 6px; height: 6px; background: var(--maroon); }
+  .feat.is-planned .feat-list li { font-weight: 400; color: var(--ink-soft); }
+  .feat.is-planned .feat-list li::before { background: transparent; box-shadow: inset 0 0 0 1px var(--maroon); }
   @media (min-width: 720px) { .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1080px) {
     .feat-wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(3rem, 5vw, 6rem); }
     .feats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .feat-art { display: grid; place-items: center start; flex: 1; width: 100%; min-height: 0; padding-top: 2rem; }
     .feat-art :global(.iso) { width: 100%; max-width: 260px; max-height: min(240px, 26svh); }
+    /* Bốn mục con (Trải nghiệm số): đầu phần thành một dòng phía trên, bốn ô một hàng để vừa một khung hình */
+    .feat-wrap--wide { grid-template-columns: 1fr; gap: clamp(1.5rem, 3svh, 2.5rem); }
+    .feat-wrap--wide .feat-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(2rem, 5vw, 5rem); }
+    .feat-wrap--wide .feat-head .eyebrow { grid-column: 1 / -1; }
+    .feat-wrap--wide .feat-head h2 { max-width: none; }
+    .feat-wrap--wide .feat-lead { margin: 0 0 .4rem; }
+    .feat-wrap--wide .feat-art { display: none; }
+    .feat-wrap--wide .feats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
   /* Đầu ra | ai sử dụng */
@@ -347,15 +381,15 @@ const t = {
   @media (min-width: 1080px) {
     .demo { grid-template-columns: minmax(0, 3fr) repeat(2, minmax(0, 4fr)); gap: clamp(1.25rem, 2vw, 2rem); align-items: start; }
     .demo-head { grid-column: auto; }
-    .demo:has(> .tile:only-of-type) { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); }
+    .demo--one { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); }
   }
 
   /* Các nhóm khác */
   .others-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
   .others { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; background: var(--hair); border: 1px solid var(--hair); }
   @media (min-width: 640px) { .others { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .others { grid-template-columns: repeat(6, 1fr); } }
-  .others a { display: grid; grid-template-rows: auto auto 1fr; gap: .6rem; height: 100%; min-height: 220px; padding: 1.1rem 1.2rem 1.4rem; background: var(--white); color: var(--ink); text-decoration: none; transition: background-color .3s; }
+  @media (min-width: 1080px) { .others { grid-template-columns: repeat(3, 1fr); } }
+  .others a { display: grid; grid-template-rows: auto auto 1fr; gap: .6rem; height: 100%; min-height: 200px; padding: 1.1rem 1.2rem 1.4rem; background: var(--white); color: var(--ink); text-decoration: none; transition: background-color .3s; }
   .others a:hover { background: #fdf6f5; }
   .o-num { font-size: var(--fs-xs); color: var(--ink-mute); }
   .others strong { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 300; line-height: 1.25; }

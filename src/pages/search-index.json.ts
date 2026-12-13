@@ -3,6 +3,7 @@
 // Muốn nội dung mới tìm được: chỉ cần thêm vào src/data hoặc src/content, không phải sửa file này.
 import type { APIRoute } from 'astro';
 import { getData } from '../data';
+import { allFeatures } from '../data/site';
 import { langs, localizePath, type Lang } from '../i18n';
 import { getPosts } from '../i18n/posts';
 
@@ -10,19 +11,19 @@ export type SearchEntry = { type: 'page' | 'service' | 'project' | 'news' | 'faq
 
 const pages: Record<Lang, { title: string; text: string; url: string }[]> = {
   vi: [
-    { title: 'Trang chủ', text: 'Nam Kinh Digital – đánh thức giá trị di sản bằng công nghệ; bảy nhóm giải pháp, chuỗi giá trị, dự án nổi bật', url: '/' },
+    { title: 'Trang chủ', text: 'Nam Kinh Digital – đánh thức giá trị di sản bằng công nghệ; ba nhóm giải pháp, chuỗi giá trị, dự án nổi bật', url: '/' },
     { title: 'Giới thiệu', text: 'Chúng tôi là ai, tầm nhìn, sứ mệnh, giá trị cốt lõi, lộ trình 2026–2029', url: '/gioi-thieu' },
     { title: 'Kể Miền Di Sản', text: 'Kênh nội dung cộng đồng: đánh thức di sản bằng công nghệ; di tích, làng nghề, câu chuyện địa phương', url: '/gioi-thieu#hai-thuong-hieu' },
-    { title: 'Giải pháp', text: 'Bảy nhóm giải pháp: số hóa di sản, dữ liệu di sản, trải nghiệm 360° và 3D, bản sao số, trí tuệ nhân tạo, nội dung và sản phẩm văn hóa, du lịch và kinh tế di sản; chuỗi giá trị', url: '/giai-phap' },
+    { title: 'Giải pháp', text: 'Ba nhóm giải pháp: dữ liệu di sản (kiểm kê, hồ sơ số, kho dữ liệu); trải nghiệm số (cổng di sản, bản đồ số, mã QR, tour 360°, mô hình 3D, bản sao số, trợ lý thuyết minh); kinh tế di sản và kinh tế đêm (nội dung, sản phẩm văn hóa, tuyến tham quan); gói doanh nghiệp và cộng đồng; lộ trình 5 giai đoạn', url: '/giai-phap' },
     { title: 'Dự án', text: 'Cổng di sản số xã Bình Minh và xã Đại Xuyên; mô hình triển khai mẫu cho di tích, bảo tàng, làng nghề, khu du lịch', url: '/du-an' },
     { title: 'Tin tức', text: 'Công nghệ di sản, dữ liệu và AI, công nghiệp văn hóa, cộng đồng Kể Miền Di Sản', url: '/tin-tuc' },
     { title: 'Liên hệ', text: 'Gửi thông tin, số điện thoại, email, địa chỉ văn phòng, bản đồ', url: '/lien-he' },
   ],
   en: [
-    { title: 'Home', text: 'Nam Kinh Digital – awakening the value of heritage through technology; seven solution groups, value chain, featured projects', url: '/' },
+    { title: 'Home', text: 'Nam Kinh Digital – awakening the value of heritage through technology; three solution groups, value chain, featured projects', url: '/' },
     { title: 'About us', text: 'Who we are, vision, mission, core values, 2026–2029 roadmap', url: '/gioi-thieu' },
     { title: 'Ke Mien Di San', text: 'Ke Mien Di San (Heritage Stories), our community content channel: awakening heritage with technology; heritage sites, craft villages, local stories', url: '/gioi-thieu#hai-thuong-hieu' },
-    { title: 'Solutions', text: 'Seven solution groups: heritage digitization, heritage data, 360° and 3D, digital twins, AI, cultural content and products, heritage tourism and economy; value chain', url: '/giai-phap' },
+    { title: 'Solutions', text: 'Three solution groups: heritage data (inventory, digital records, database); digital experiences (heritage portals, digital maps, QR codes, 360° tours, 3D models, digital twins, guide assistant); heritage and night-time economy (cultural content and products, visitor routes); business and community packages; five-stage roadmap', url: '/giai-phap' },
     { title: 'Projects', text: 'Binh Minh and Dai Xuyen commune heritage portals; pilot models for heritage sites, museums, craft villages, tourist areas', url: '/du-an' },
     { title: 'News', text: 'Heritage technology, data and AI, cultural industries, the Ke Mien Di San community', url: '/tin-tuc' },
     { title: 'Contact', text: 'Send us your details, phone, email, office address, map', url: '/lien-he' },
@@ -38,7 +39,7 @@ async function build(lang: Lang): Promise<SearchEntry[]> {
     ...services.map((s) => ({
       type: 'service' as const,
       title: s.title,
-      text: [s.name, s.short, ...s.features.map((f) => `${f.title}. ${f.text}`), ...s.forWho].join(' '),
+      text: [s.name, s.short, ...s.parts.map((p) => `${p.name}. ${p.text}`), ...allFeatures(s).map((f) => `${f.title}. ${f.text}`), ...s.forWho].join(' '),
       url: L(`/giai-phap/${s.slug}`),
     })),
     ...caseStudies.map((c) => ({

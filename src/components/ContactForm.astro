@@ -4,7 +4,9 @@
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
-const { company, services } = getData(lang);
+const { company, services, interestExtras } = getData(lang);
+// Lựa chọn "Bạn quan tâm đến": ba nhóm giải pháp + gói doanh nghiệp, dòng họ + tự đánh giá (yêu cầu 12/2026, mục D.12)
+const interests = [...services.map((s) => ({ name: s.name, tone: s.tone })), ...interestExtras.map((name) => ({ name, tone: 'lagoon' }))];
 const t = {
   vi: {
     subject: `Yêu cầu tư vấn mới từ website ${company.brand}`,
@@ -52,7 +54,7 @@ import Icon from './Icon.astro';
   <fieldset class="field">
     <legend>{t.interest}</legend>
     <div class="choices">
-      {services.map((s, i) => (
+      {interests.map((s, i) => (
         <label class={`choice tone-${s.tone}`}>
           <input type="checkbox" name="dich_vu" value={s.name} checked={i === 0} />
           <span>{s.name}</span>

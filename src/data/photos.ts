@@ -26,24 +26,18 @@ export const photos = {
   // Ảnh đầu trang Giới thiệu: khung hình cắt từ video giới thiệu công ty (Nam Kinh Group 30s, giây 2.6), đã cắt bỏ logo đóng trong video
   meeting: { src: '/images/gioi-thieu/nam-kinh-hop-nhom.webp', vi: 'Đội ngũ Nam Kinh họp nhóm trước bảng thành tích và màn hình số liệu', en: 'The Nam Kinh team in a meeting in front of a results board and a live data screen', pos: '55% 50%' },
 
-  // Bảy nhóm giải pháp (khóa = slug của giải pháp). Ảnh trong /images là ảnh thật từ dự án.
-  'so-hoa-di-san': { src: '/images/du-an/binh-minh-dai-bai.webp', vi: 'Hương án gian giữa Đại bái Đình Nội, trích từ ảnh panorama số hóa', en: 'The central altar of Dinh Noi’s worship hall, taken from the digitized panorama' },
-  'co-so-du-lieu': { src: '/images/san-pham/dai-xuyen-danh-muc.webp', vi: 'Màn hình danh mục 74 di tích trên cổng di sản số Đại Xuyên', en: 'The 74-site register screen on the Dai Xuyen heritage portal', pos: '0% 0%' },
-  'trai-nghiem-360-3d': { src: '/images/san-pham/dai-xuyen-tour-360.webp', vi: 'Màn hình bắt đầu tour 360° Đình Cổ Chế, chọn tham quan theo lộ trình hoặc tự do', en: 'The start screen of the Co Che 360° tour: guided route or free exploration' },
-  'ban-sao-so': { src: '/images/du-an/binh-minh-den-vi.webp', vi: 'Tòa Tiền tế Đền Vĩ nhìn từ sân đền', en: 'The front hall of Vi Temple seen from the courtyard' },
-  'tri-tue-nhan-tao': { src: '/images/du-an/binh-minh-phu-dieu.webp', vi: 'Bức giá tượng gỗ sơn son thếp vàng khắc Lạc Long Quân trong Hậu cung Đình Nội', en: 'The gilded wooden relief of Lac Long Quan in Dinh Noi’s inner sanctum', pos: '50% 30%' },
-  'noi-dung-van-hoa': { src: '/images/du-an/dai-xuyen-trong-quan.webp', vi: 'Tranh minh họa một canh hát trống quân giữa sân đình đêm trăng, nội dung trên cổng di sản Đại Xuyên', en: 'An illustration of a trong quan singing night in a communal-house yard, from the Dai Xuyen portal' },
-  'du-lich-di-san': { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset' },
+  // Ba nhóm giải pháp (khóa = slug của giải pháp): ảnh thẻ giải pháp trên trang chủ. Ảnh thật từ dự án.
+  'du-lieu-di-san': { src: '/images/du-an/dai-xuyen-dinh-co-che-quet.webp', vi: 'Bản quét dạng nét Đình Cổ Chế trên lưới số', en: 'A line scan of Co Che communal house on a digital grid' },
+  'trai-nghiem-so': { src: '/images/du-an/binh-minh-dinh-noi.webp', vi: 'Đình Nội và ao sen nhìn từ trên cao, ảnh flycam xã Bình Minh', en: 'Dinh Noi communal house and its lotus pond from above, a drone shot in Binh Minh' },
+  'kinh-te-di-san': { src: '/images/du-an/binh-minh-le-hoi.webp', vi: 'Lễ hội làng Bình Đà, xã Bình Minh', en: 'The Binh Da village festival, Binh Minh commune' },
+  // Ảnh bên cạnh bản minh họa trợ lý thuyết minh (components/AiDemo.astro)
+  aiDemo: { src: '/images/du-an/binh-minh-phu-dieu.webp', vi: 'Bức giá tượng gỗ sơn son thếp vàng khắc Lạc Long Quân trong Hậu cung Đình Nội', en: 'The gilded wooden relief of Lac Long Quan in Dinh Noi’s inner sanctum', pos: '50% 30%' },
 
-  // Phần đầu trang chi tiết bảy nhóm giải pháp: ảnh thật từ dự án (yêu cầu 12/2026: không dùng ảnh stock).
-  // Tách khỏi khóa theo slug ở trên để thẻ giải pháp trên trang chủ và đầu trang chi tiết không trùng ảnh.
-  'hero-so-hoa-di-san': { src: '/images/du-an/binh-minh-dinh-noi.webp', vi: 'Đình Nội và ao sen nhìn từ trên cao, ảnh flycam chụp khi số hóa di tích xã Bình Minh', en: 'Dinh Noi communal house and its lotus pond from above, a drone shot taken while digitizing Binh Minh’s heritage' },
-  'hero-co-so-du-lieu': { src: '/images/san-pham/binh-minh-ban-do.webp', vi: 'Bản đồ số 72 di tích xã Bình Minh với ranh giới xã và bộ lọc', en: 'The digital map of 72 sites in Binh Minh commune with boundary and filters', pos: '0% 0%' },
-  'hero-trai-nghiem-360-3d': { src: '/images/du-an/dai-xuyen-dinh-co-che.webp', vi: 'Toàn cảnh Đình Cổ Chế nhìn từ trên cao, ảnh flycam của tour tham quan ảo', en: 'Co Che communal house from above, drone imagery from the virtual tour' },
-  'hero-ban-sao-so': { src: '/images/du-an/dai-xuyen-dinh-co-che-quet.webp', vi: 'Bản quét dạng nét Đình Cổ Chế trên lưới số', en: 'A line scan of Co Che communal house on a digital grid' },
-  'hero-tri-tue-nhan-tao': { src: '/images/video/phim-ai-le-mat.webp', vi: 'Khung hình phim minh họa dựng bằng AI về truyền thuyết giao long Lệ Mật', en: 'A frame from the AI-made illustrative film about the Le Mat water-dragon legend' },
-  'hero-noi-dung-van-hoa': { src: '/images/video/cam-nang-di-san-binh-minh.webp', vi: 'Khung hình video Cẩm nang di sản xã Bình Minh', en: 'A frame from the Binh Minh heritage handbook video' },
-  'hero-du-lich-di-san': { src: '/images/du-an/binh-minh-le-hoi.webp', vi: 'Lễ hội làng Bình Đà, xã Bình Minh', en: 'The Binh Da village festival, Binh Minh commune' },
+  // Phần đầu trang chi tiết ba nhóm giải pháp: ảnh thật từ dự án (yêu cầu 12/2026: không dùng ảnh stock).
+  // Khác ảnh thẻ ở trên để thẻ giải pháp trên trang chủ và đầu trang chi tiết không trùng ảnh.
+  'hero-du-lieu-di-san': { src: '/images/san-pham/binh-minh-ban-do.webp', vi: 'Bản đồ số 72 di tích xã Bình Minh với ranh giới xã và bộ lọc', en: 'The digital map of 72 sites in Binh Minh commune with boundary and filters', pos: '0% 0%' },
+  'hero-trai-nghiem-so': { src: '/images/du-an/dai-xuyen-dinh-co-che.webp', vi: 'Toàn cảnh Đình Cổ Chế nhìn từ trên cao, ảnh flycam của tour tham quan ảo', en: 'Co Che communal house from above, drone imagery from the virtual tour' },
+  'hero-kinh-te-di-san': { src: '/images/du-an/dai-xuyen-trong-quan.webp', vi: 'Tranh minh họa một canh hát trống quân giữa sân đình đêm trăng, nội dung trên cổng di sản Đại Xuyên', en: 'An illustration of a trong quan singing night in a communal-house yard, from the Dai Xuyen portal' },
 
   // Bốn nhóm khách hàng (trang Giải pháp): ảnh thật từ dự án
   audHeritage: { src: '/images/du-an/binh-minh-le-hoi.webp', vi: 'Lễ hội làng Bình Đà, xã Bình Minh', en: 'The Binh Da village festival, Binh Minh commune' },

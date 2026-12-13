@@ -5,77 +5,122 @@
   "redirects": [
     {
       "source": "/giai-phap/diem-den-so",
-      "destination": "/giai-phap/so-hoa-di-san",
+      "destination": "/giai-phap/du-lieu-di-san",
       "statusCode": 301
     },
     {
       "source": "/dich-vu/diem-den-so",
-      "destination": "/giai-phap/so-hoa-di-san",
+      "destination": "/giai-phap/du-lieu-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/solutions/diem-den-so",
-      "destination": "/en/solutions/so-hoa-di-san",
+      "destination": "/en/solutions/du-lieu-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/giai-phap/diem-den-so",
-      "destination": "/en/solutions/so-hoa-di-san",
+      "destination": "/en/solutions/du-lieu-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/dich-vu/diem-den-so",
-      "destination": "/en/solutions/so-hoa-di-san",
+      "destination": "/en/solutions/du-lieu-di-san",
       "statusCode": 301
     },
     {
       "source": "/giai-phap/ket-noi-du-lich",
-      "destination": "/giai-phap/du-lich-di-san",
+      "destination": "/giai-phap/kinh-te-di-san",
       "statusCode": 301
     },
     {
       "source": "/dich-vu/ket-noi-du-lich",
-      "destination": "/giai-phap/du-lich-di-san",
+      "destination": "/giai-phap/kinh-te-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/solutions/ket-noi-du-lich",
-      "destination": "/en/solutions/du-lich-di-san",
+      "destination": "/en/solutions/kinh-te-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/giai-phap/ket-noi-du-lich",
-      "destination": "/en/solutions/du-lich-di-san",
+      "destination": "/en/solutions/kinh-te-di-san",
       "statusCode": 301
     },
     {
       "source": "/en/dich-vu/ket-noi-du-lich",
-      "destination": "/en/solutions/du-lich-di-san",
+      "destination": "/en/solutions/kinh-te-di-san",
       "statusCode": 301
     },
     {
-      "source": "/giai-phap/trai-nghiem-so",
-      "destination": "/giai-phap/trai-nghiem-360-3d",
+      "source": "/giai-phap/so-hoa-di-san",
+      "destination": "/giai-phap/du-lieu-di-san",
       "statusCode": 301
     },
     {
-      "source": "/dich-vu/trai-nghiem-so",
-      "destination": "/giai-phap/trai-nghiem-360-3d",
+      "source": "/en/solutions/so-hoa-di-san",
+      "destination": "/en/solutions/du-lieu-di-san",
       "statusCode": 301
     },
     {
-      "source": "/en/solutions/trai-nghiem-so",
-      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "source": "/giai-phap/co-so-du-lieu",
+      "destination": "/giai-phap/du-lieu-di-san",
       "statusCode": 301
     },
     {
-      "source": "/en/giai-phap/trai-nghiem-so",
-      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "source": "/en/solutions/co-so-du-lieu",
+      "destination": "/en/solutions/du-lieu-di-san",
       "statusCode": 301
     },
     {
-      "source": "/en/dich-vu/trai-nghiem-so",
-      "destination": "/en/solutions/trai-nghiem-360-3d",
+      "source": "/giai-phap/trai-nghiem-360-3d",
+      "destination": "/giai-phap/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/trai-nghiem-360-3d",
+      "destination": "/en/solutions/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/ban-sao-so",
+      "destination": "/giai-phap/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/ban-sao-so",
+      "destination": "/en/solutions/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/tri-tue-nhan-tao",
+      "destination": "/giai-phap/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/tri-tue-nhan-tao",
+      "destination": "/en/solutions/trai-nghiem-so",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/noi-dung-van-hoa",
+      "destination": "/giai-phap/kinh-te-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/noi-dung-van-hoa",
+      "destination": "/en/solutions/kinh-te-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/giai-phap/du-lich-di-san",
+      "destination": "/giai-phap/kinh-te-di-san",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/solutions/du-lich-di-san",
+      "destination": "/en/solutions/kinh-te-di-san",
       "statusCode": 301
     },
     {

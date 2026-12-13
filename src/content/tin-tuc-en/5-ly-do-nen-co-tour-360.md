@@ -2,7 +2,7 @@
 title: 5 reasons every destination needs a 360° virtual tour
 description: For heritage sites, craft villages and tourist areas, a virtual 360° visit helps travellers understand and trust a place before they set off.
 date: 2026-10-28
-category: trai-nghiem-360-3d
+category: trai-nghiem-so
 author: Nam Kinh Digital editorial team
 image: /images/san-pham/dai-xuyen-tour-360.webp
 ---

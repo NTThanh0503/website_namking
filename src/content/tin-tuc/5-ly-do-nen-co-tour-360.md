@@ -2,7 +2,7 @@
 title: 5 lý do điểm đến nên có tham quan ảo 360°
 description: Với di tích, làng nghề hay khu du lịch, tham quan ảo 360° giúp du khách hiểu và tin tưởng điểm đến trước khi lên đường.
 date: 2026-10-28
-category: trai-nghiem-360-3d
+category: trai-nghiem-so
 author: Ban biên tập Nam Kinh Digital
 image: /images/san-pham/dai-xuyen-tour-360.webp
 ---

@@ -1,5 +1,5 @@
 ---
-// Bản minh họa giao diện trợ lý hỏi đáp di sản (nhóm giải pháp 05, đang phát triển).
+// Bản minh họa giao diện trợ lý hỏi đáp di sản (mục Trợ lý thuyết minh trong nhóm Trải nghiệm số, đang phát triển).
 // Câu trả lời soạn sẵn, lấy đúng từ hồ sơ Đình Nội trên cổng di sản Bình Minh; không gọi AI thật.
 // Câu thứ ba minh họa nguyên tắc: hồ sơ không có thì không đoán.
 import Photo from './Photo.astro';
@@ -38,24 +38,24 @@ const t = {
     src: 'Sources', none: 'Not in the approved records',
     qa: [
       {
-        q: 'Who is worshipped at Dinh Noi in Binh Da?',
+        q: 'Who is worshipped at Dinh Noi?',
         a: 'Dinh Noi, also called Den Noi, is where Binh Da villagers worship the national ancestor Lac Long Quan. Dinh Ngoai in the same village honours Linh Lang Dai Vuong; both play a part in the Binh Da festival.',
         sources: ['Dinh Noi record · Binh Minh heritage portal'],
       },
       {
-        q: 'What is special about the relief in the inner sanctum?',
+        q: 'What is special about the relief?',
         a: 'It is a gilded red-lacquered wooden relief of Lac Long Quan on his throne, above rows of figures, elephants, horses and dragon boats. It dates from 1919 and was recognised as a National Treasure by Decision 2382/QD-TTg of 25 December 2015.',
         sources: ['Dinh Noi record · Binh Minh heritage portal', 'The book “Di tich va le hoi”'],
       },
       {
-        q: 'In what year was Dinh Noi built?',
+        q: 'When was Dinh Noi built?',
         a: 'The approved records do not state when the communal house was first built, so the assistant gives no date rather than risk an error. The records do note two items both dated 1919: the stele in the stele house and the relief in the inner sanctum.',
         sources: [],
       },
     ],
   },
 }[lang];
-const photo = pic('tri-tue-nhan-tao', lang);
+const photo = pic('aiDemo', lang);
 ---
 <div class="ai">
   <figure class="ai-art">
@@ -92,7 +92,7 @@ const photo = pic('tri-tue-nhan-tao', lang);
 </div>
 
 <style>
-  .ai { display: grid; gap: 1.5rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .ai { display: grid; gap: 1.5rem; }
   @media (min-width: 960px) { .ai { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
   .ai-art { position: relative; margin: 0; min-height: 280px; overflow: hidden; background: var(--lacquer); }
   .ai-art :global(.photo) { position: absolute; inset: 0; }

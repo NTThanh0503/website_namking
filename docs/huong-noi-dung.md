@@ -14,23 +14,19 @@ Viết theo tài liệu *Kế hoạch định hướng thương hiệu – sản
   3. Làng nghề, hợp tác xã, đơn vị văn hóa
   4. Du khách, học sinh, cộng đồng
 
-## 2. Bảy nhóm giải pháp (dữ liệu: `services` trong `src/data/site.ts`)
+## 2. Ba nhóm giải pháp (dữ liệu: `services` trong `src/data/site.ts`)
 
-| # | Nhóm | Đường dẫn |
-|---|---|---|
-| 1 | Số hóa di sản | `/giai-phap/so-hoa-di-san` |
-| 2 | Cơ sở dữ liệu và quản trị dữ liệu di sản | `/giai-phap/co-so-du-lieu` |
-| 3 | Trải nghiệm thực tế ảo 360° và mô hình 3D | `/giai-phap/trai-nghiem-360-3d` |
-| 4 | Bản sao số công trình và hiện vật | `/giai-phap/ban-sao-so` |
-| 5 | Tích hợp trí tuệ nhân tạo | `/giai-phap/tri-tue-nhan-tao` |
-| 6 | Sáng tạo nội dung và sản phẩm văn hóa | `/giai-phap/noi-dung-van-hoa` |
-| 7 | Phát triển du lịch và kinh tế di sản | `/giai-phap/du-lich-di-san` |
+Yêu cầu 12/2026 (mục B.4) gộp bảy nhóm cũ thành ba. Mỗi nhóm chia thành các mục con (`parts`), mỗi mục con có neo riêng trên trang chi tiết.
 
-Mỗi trang giải pháp trả lời đủ bảy câu: vấn đề (`problem`), cách vận hành (`how`), chức năng (`features`), ai sử dụng (`forWho`) và đầu ra (`outputs`), hình ảnh/demo (`demo`), phạm vi và giới hạn (`limits`), tình trạng triển khai (`status`).
+| # | Nhóm | Đường dẫn | Mục con (gộp từ nhóm cũ) |
+|---|---|---|---|
+| 1 | Dữ liệu di sản | `/giai-phap/du-lieu-di-san` | Kiểm kê và hồ sơ số (`so-hoa-di-san`) · Kho dữ liệu và kết nối (`co-so-du-lieu`) |
+| 2 | Trải nghiệm số | `/giai-phap/trai-nghiem-so` | Cổng di sản số, bản đồ, mã QR · Tham quan ảo 360° và 3D (`trai-nghiem-360-3d`) · Bản sao số (`ban-sao-so`) · Trợ lý thuyết minh, định hướng (`tri-tue-nhan-tao`) |
+| 3 | Kinh tế di sản và kinh tế đêm | `/giai-phap/kinh-te-di-san` | Nội dung và sản phẩm văn hóa (`noi-dung-van-hoa`) · Tuyến tham quan và trải nghiệm (`du-lich-di-san`) · Kinh tế đêm, định hướng |
 
-**Tình trạng** chỉ dùng bốn mức: `live` Đã triển khai · `pilot` Bản thử nghiệm · `dev` Đang phát triển · `custom` Theo yêu cầu. Ghi cho cả nhóm và từng chức năng; bộ phận Công nghệ/Sản phẩm xác nhận trước khi đổi.
+Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 sang nhóm mới: danh sách giống nhau ở `astro.config.mjs`, `vercel.json`, `public/_redirects`.
 
-Đường dẫn ba giải pháp cũ (`diem-den-so`, `ket-noi-du-lich`, `trai-nghiem-so`) được chuyển hướng sang nhóm gần nhất trong `astro.config.mjs`.
+**Tình trạng** (`status` của từng chức năng, chỉ dùng nội bộ, không hiện nhãn): `live`, `custom` = đã làm được, liệt kê trong ô mục con; `pilot`, `dev` = định hướng, gom vào dòng "Định hướng phát triển". Mục con chưa có chức năng nào làm được thì tên ghi "(định hướng)".
 
 ## 3. Cấu trúc trang
 
