@@ -4,6 +4,7 @@
 //  và ảnh chụp màn hình sản phẩm (public/images/san-pham). Không dùng ảnh stock (yêu cầu 12/2026),
 //  trừ ảnh đầu trang chủ (yêu cầu 11/12/2026: ảnh du lịch trên mạng). Khi có ảnh thật của công ty: chép ảnh vào
 //  public/images/... rồi thay giá trị src bằng '/images/ten-anh.jpg'.
+//  Ngoại lệ thứ hai (14/12/2026): ảnh công nghệ từ Unsplash cho ba thẻ giải pháp trang chủ, trang Giải pháp, trang Giới thiệu.
 // =============================================================
 import type { Lang } from '../i18n';
 
@@ -15,7 +16,7 @@ export const photos = {
   // Đã cắt bớt phần trời và mép phải (giữ 74% bề ngang bên trái, bỏ 25% phía trên) để đoàn tàu và tượng Phật
   // nằm ở vùng ảnh rõ, không lọt vào vùng mờ dần bên trái.
   homeHero: { src: '/images/trang-chu/tau-fansipan.webp', vi: 'Tàu leo núi lên đỉnh Fansipan, Sa Pa, giữa biển mây lúc bình minh', en: 'The mountain railway to the Fansipan summit in Sa Pa, above a sea of clouds at dawn', pos: '55% 50%' },
-  // Ảnh phần Công nghệ và con người trên trang chủ
+  // Ảnh phần Năng lực triển khai (trước đây: Công nghệ và con người) trên trang chủ
   homeTech: { src: '/images/du-an/dai-xuyen-san-dinh-co-che.webp', vi: 'Sân Đình Cổ Chế lát gạch đỏ lúc hoàng hôn', en: 'The red-brick yard of Co Che communal house at sunset', pos: '70% 55%' },
 
   // Dải chữ lớn "digital" ở trang chủ: ảnh tối để chữ trắng nổi rõ
@@ -26,10 +27,24 @@ export const photos = {
   // Ảnh đầu trang Giới thiệu: khung hình cắt từ video giới thiệu công ty (Nam Kinh Group 30s, giây 2.6), đã cắt bỏ logo đóng trong video
   meeting: { src: '/images/gioi-thieu/nam-kinh-hop-nhom.webp', vi: 'Đội ngũ Nam Kinh họp nhóm trước bảng thành tích và màn hình số liệu', en: 'The Nam Kinh team in a meeting in front of a results board and a live data screen', pos: '55% 50%' },
 
-  // Ba nhóm giải pháp (khóa = slug của giải pháp): ảnh thẻ giải pháp trên trang chủ. Ảnh thật từ dự án.
-  'du-lieu-di-san': { src: '/images/du-an/dai-xuyen-dinh-co-che-quet.webp', vi: 'Bản quét dạng nét Đình Cổ Chế trên lưới số', en: 'A line scan of Co Che communal house on a digital grid' },
-  'trai-nghiem-so': { src: '/images/du-an/binh-minh-dinh-noi.webp', vi: 'Đình Nội và ao sen nhìn từ trên cao, ảnh flycam xã Bình Minh', en: 'Dinh Noi communal house and its lotus pond from above, a drone shot in Binh Minh' },
-  'kinh-te-di-san': { src: '/images/du-an/binh-minh-le-hoi.webp', vi: 'Lễ hội làng Bình Đà, xã Bình Minh', en: 'The Binh Da village festival, Binh Minh commune' },
+  // Ba nhóm giải pháp (khóa = slug của giải pháp): ảnh thẻ giải pháp trên trang chủ.
+  // Yêu cầu 14/12/2026: ảnh thiên hướng công nghệ lấy trên mạng (Unsplash, giấy phép Unsplash: dùng thương mại miễn phí);
+  // thẻ hạ tầng dữ liệu là ảnh thuần công nghệ (3D), hai thẻ còn lại có người trong môi trường công nghệ.
+  // Tác giả: Zack Walker (unsplash.com/photos/GM-FgNYBuo0), Sara Kurig (A2BIY-TUjuA), Sandisk (udRj4qXyAPs).
+  'du-lieu-di-san': { src: '/images/trang-chu/giai-phap-ha-tang-3d.webp', vi: 'Hình dựng 3D các khối dữ liệu đỏ và đen xếp tầng', en: 'A 3D render of stacked red and black data blocks', pos: '50% 50%' },
+  'trai-nghiem-so': { src: '/images/trang-chu/giai-phap-trai-nghiem-vr.webp', vi: 'Người xem đeo kính thực tế ảo trước màn hình dữ liệu', en: 'A visitor wearing a VR headset in front of a data display', pos: '50% 35%' },
+  'kinh-te-di-san': { src: '/images/trang-chu/giai-phap-dung-phim.webp', vi: 'Biên tập viên dựng phim trên nhiều màn hình', en: 'An editor cutting video across several monitors', pos: '60% 50%' },
+  // Trang Giải pháp (yêu cầu 14/12/2026: thêm ảnh công nghệ từ Unsplash): phần đầu trang và khối 05 giai đoạn.
+  // svChain: Christina @ wocintechchat.com (unsplash.com/photos/glRqyWJgUeY). svHero: note thanun
+  // (unsplash.com/photos/zNzzulArQdc). Đã loại: hai bức tượng đeo kính thực tế ảo; nhóm kỹ sư trước màn hình (chưa đủ chất công nghệ).
+  svHero: { src: '/images/giai-phap/phong-trinh-chieu-so.webp', vi: 'Khách tham quan trong không gian trình chiếu số nhập vai', en: 'Visitors inside an immersive digital projection space', pos: '50% 50%' },
+  svChain: { src: '/images/giai-phap/van-hanh-phong-may-chu.webp', vi: 'Kỹ sư làm việc với máy tính trong phòng máy chủ', en: 'An engineer working on a laptop in a server room', pos: '50% 40%' },
+  // Trang Giới thiệu, phần Khác biệt (yêu cầu 14/12/2026): hạ tầng dữ liệu chung.
+  // Ảnh Unsplash của Taylor Vick (unsplash.com/photos/M5tzZtFCOfs).
+  aboutDiff: { src: '/images/gioi-thieu/ha-tang-du-lieu-cap-mang.webp', vi: 'Tủ mạng với dây cáp dữ liệu đấu nối gọn', en: 'A network cabinet with neatly patched data cables', pos: '50% 50%' },
+  // Trang Giới thiệu, phần 3 giá trị mang lại (yêu cầu 14/12/2026): ảnh Unsplash của
+  // Karen Grigorean (unsplash.com/photos/9D6UlCW38Ss)
+  aboutValues: { src: '/images/gioi-thieu/gia-tri-man-hinh-cham.webp', vi: 'Người xem chạm vào màn hình lớn tra cứu kho ảnh số', en: 'A visitor browsing a digital image archive on a large touch screen', pos: '50% 50%' },
   // Ảnh bên cạnh bản minh họa trợ lý thuyết minh (components/AiDemo.astro)
   aiDemo: { src: '/images/du-an/binh-minh-phu-dieu.webp', vi: 'Bức giá tượng gỗ sơn son thếp vàng khắc Lạc Long Quân trong Hậu cung Đình Nội', en: 'The gilded wooden relief of Lac Long Quan in Dinh Noi’s inner sanctum', pos: '50% 30%' },
 

@@ -3,7 +3,7 @@
 // và ghi đè lên file; middleware nạp sẵn dữ liệu database trước khi dựng trang (setDbOverrides), nên getData vẫn dùng đồng bộ như cũ.
 import * as vi from './site';
 import * as en from './site.en';
-import { productVideos, type ProductVideo, type VideoPlace } from './videos';
+import { productVideos, SHOW_VIDEOS, type ProductVideo, type VideoPlace } from './videos';
 import type { Lang } from '../i18n';
 
 export type SiteData = typeof vi;
@@ -44,6 +44,7 @@ export function getData(lang: Lang): SiteData {
 /** Video sản phẩm (Thư viện video trong admin): từ database nếu đã sửa, nếu không thì từ data/videos.ts.
  *  place: chỉ lấy video được chọn hiện ở nơi đó (trang Dự án, trang Giải pháp, trang chi tiết nhóm giải pháp). */
 export function getVideos(place?: VideoPlace): ProductVideo[] {
+  if (!SHOW_VIDEOS) return [];
   const v = db?.pages.vi?.videos;
   const e = db?.pages.en?.videos;
   const all: ProductVideo[] = !v || !e ? productVideos : v.map((x, i) => {

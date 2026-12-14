@@ -1,7 +1,8 @@
 ---
 // Trang Dự án (thiết kế lại):
 //   phần đầu: tiêu đề lớn + mục lục trang + bốn con số (lấy từ dữ liệu hai dự án, không tự đặt)
-//   → hai dự án đã triển khai: đầu dự án một hàng (số · tên · tình trạng · nút), ảnh lớn | thông tin, dải giao diện cổng
+//   → hai dự án đã triển khai: đầu dự án một hàng (số · tên · tình trạng · nút), ảnh lớn | thông tin,
+//     hồ sơ dự án theo chuẩn case study của Bộ nội dung chuẩn (bối cảnh, giải pháp, công nghệ, đầu ra; tiến độ và hiệu quả khi có), dải giao diện cổng
 //   → video sản phẩm (chỉ tải khi bấm phát)
 //   → khối đỏ đô bốn thông điệp → dải liên hệ cuối trang (giữ kiểu cũ).
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -20,6 +21,7 @@ const { testimonials, caseStudies, services, stats, comingSoon } = getData(lang)
 const pad = (n: number) => String(n).padStart(2, '0');
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
+const svcChip = (slug: string) => services.find((s) => s.slug === slug)?.chip ?? slug;
 const videos = getVideos('du-an').map((v) => ({ ...v, text: v[lang] }));
 // Con số tổng: cộng từ số liệu của từng dự án (ô 2 = di tích quốc gia).
 // Số di tích trong danh mục ghi thống nhất như mọi trang ("140+", lấy từ stats ở site.ts).
@@ -27,30 +29,34 @@ const sum = (k: number) => caseStudies.reduce((n, c) => n + Number(c.stats[k].va
 const t = {
   vi: {
     title: 'Dự án', home: 'Trang chủ', crumbs: 'Đường dẫn',
-    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội, cùng các video sản phẩm đã sản xuất.',
-    lead: 'Hai cổng di sản số cấp xã tại Hà Nội và các video sản phẩm chúng tôi đã sản xuất.',
+    desc: 'Dự án đã triển khai của Nam Kinh Digital: cổng di sản số xã Bình Minh và xã Đại Xuyên, Hà Nội.',
+    lead: 'Hai cổng di sản số cấp xã tại Hà Nội: hồ sơ di tích, bản đồ số và tour 360°.',
     toc: 'Trên trang này', tocVideo: 'Video sản phẩm',
-    stats: ['Tour 360° đã thực hiện', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'],
+    stats: ['Tour 360° đã thực hiện', 'Di tích trong danh mục', 'Di tích quốc gia', 'Video sản phẩm'], portals: 'Cổng di sản số cấp xã',
     casesLabel: 'Dự án', casesA: 'Cổng di sản số cấp xã.', casesB: 'Mỗi xã một website riêng.',
     visit: 'Xem website', newTab: '(mở tab mới)', scope: 'Hạng mục', screens: 'Giao diện cổng di sản',
+    dossier: 'Hồ sơ dự án', dContext: 'Bối cảnh, bài toán', dSolutions: 'Nhóm giải pháp', dTech: 'Công nghệ ứng dụng', dOutputs: 'Đầu ra', dTimeline: 'Tiến độ', dResults: 'Hiệu quả',
     videoLabel: 'Video sản phẩm', videoA: 'Hình ảnh, tư liệu', videoB: 'thành câu chuyện.', play: 'Phát video',
     quotes: 'Thông điệp của chúng tôi',
     cta: 'Di sản của địa phương bạn có thể là dự án tiếp theo',
   },
   en: {
     title: 'Projects', home: 'Home', crumbs: 'Breadcrumb',
-    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi, plus the product videos we have produced.',
-    lead: 'Two commune digital heritage portals in Hanoi and the product videos we have produced.',
+    desc: 'Nam Kinh Digital projects: digital heritage portals for Binh Minh and Dai Xuyen communes in Hanoi.',
+    lead: 'Two commune digital heritage portals in Hanoi: site records, digital maps and 360° tours.',
     toc: 'On this page', tocVideo: 'Product videos',
-    stats: ['360° tours delivered', 'Sites catalogued', 'National-level sites', 'Product videos'],
+    stats: ['360° tours delivered', 'Sites catalogued', 'National-level sites', 'Product videos'], portals: 'Commune heritage portals',
     casesLabel: 'Projects', casesA: 'Commune digital heritage portals.', casesB: 'A dedicated website for each commune.',
     visit: 'Visit the site', newTab: '(opens in a new tab)', scope: 'Scope', screens: 'Portal screens',
+    dossier: 'Project brief', dContext: 'Context and problem', dSolutions: 'Solution groups', dTech: 'Technology applied', dOutputs: 'Outputs', dTimeline: 'Timeline', dResults: 'Results',
     videoLabel: 'Product videos', videoA: 'Images and records', videoB: 'turned into stories.', play: 'Play video',
     quotes: 'Our message',
     cta: 'Your local heritage could be our next project',
   },
 }[lang];
-const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: stats[2].suffix }, { value: stats[0].value, prefix: stats[0].prefix, suffix: stats[0].suffix }, { value: sum(1) }, { value: videos.length }];
+// Ô thứ tư: số video; khi video đang tạm gỡ (data/videos.ts, SHOW_VIDEOS) thì thay bằng số cổng di sản số cấp xã
+if (!videos.length) t.stats[3] = t.portals;
+const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: stats[2].suffix }, { value: stats[0].value, prefix: stats[0].prefix, suffix: stats[0].suffix }, { value: sum(1) }, { value: videos.length || caseStudies.length }];
 ---
 <BaseLayout title={t.title} description={t.desc}>
   <!-- Phần đầu: tiêu đề lớn | đoạn dẫn + mục lục; hàng con số bên dưới -->
@@ -108,6 +114,19 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
               <div class="pj-photo2"><Photo src={c.image2} alt={c.image2Alt} sizes="(min-width: 1080px) 40vw, 100vw" /></div>
             </div>
           </div>
+          {/* Hồ sơ dự án: chỉ hiện các mục có nội dung (dữ liệu cũ trong admin có thể chưa có trường mới) */}
+          {(c.context || c.outputs || c.solutions?.length || c.tech?.length) && (
+            <dl class="pj-dossier" aria-label={t.dossier} data-reveal>
+              {c.context && <div><dt>{t.dContext}</dt><dd>{c.context}</dd></div>}
+              {c.solutions?.length > 0 && (
+                <div><dt>{t.dSolutions}</dt><dd><ul class="pj-links">{c.solutions.map((sl) => <li><a href={L(`/giai-phap/${sl}`)}>{svcChip(sl)}</a></li>)}</ul></dd></div>
+              )}
+              {c.tech?.length > 0 && <div><dt>{t.dTech}</dt><dd><ul class="pj-tech">{c.tech.map((x) => <li>{x}</li>)}</ul></dd></div>}
+              {c.outputs && <div><dt>{t.dOutputs}</dt><dd>{c.outputs}</dd></div>}
+              {c.timeline && <div><dt>{t.dTimeline}</dt><dd>{c.timeline}</dd></div>}
+              {c.results && <div><dt>{t.dResults}</dt><dd>{c.results}</dd></div>}
+            </dl>
+          )}
           <div class="pj-screens">
             <p class="sr-only">{t.screens}</p>
             <ul class:list={['screens', `n${c.screens.length}`]}>
@@ -260,6 +279,15 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
     .screens.n2 { max-width: 62rem; margin-inline: auto; }
   }
 
+  /* Hồ sơ dự án: các cột ngang hàng, nhãn nhỏ viết hoa, nội dung ngắn */
+  .pj-dossier { display: grid; gap: 1.25rem clamp(1.25rem, 2.5vw, 2.5rem); margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; padding-top: 1.1rem; border-top: 1px solid var(--hair); }
+  @media (min-width: 720px) { .pj-dossier { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .pj-dossier { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+  .pj-dossier dt { margin-bottom: .45rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); }
+  .pj-dossier dd { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  .pj-links, .pj-tech { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+  .pj-links a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .2em; transition: color .2s, text-decoration-color .2s; }
+  .pj-links a:hover { color: var(--maroon); text-decoration-color: currentColor; }
   .pj-screens { margin-top: clamp(1.5rem, 3vw, 2.5rem); padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--stone); }
   .screens { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
   .screens > li { min-width: 0; }
@@ -293,7 +321,7 @@ const heroStats = [{ value: stats[2].value, prefix: stats[2].prefix, suffix: sta
   .msg .eyebrow { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); font-family: var(--font-sans); font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); font-weight: 500; letter-spacing: 0; color: #fff; }
   .msg-list { display: grid; list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, .2); }
   @media (min-width: 720px) { .msg-list { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .msg-list { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1080px) { .msg-list { grid-template-columns: repeat(5, 1fr); } }
   .msg-list li { display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem 1.5rem 1.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, .2); }
   @media (min-width: 1080px) { .msg-list li { border-bottom: 0; } .msg-list li + li { padding-left: 1.5rem; border-left: 1px solid rgba(255, 255, 255, .2); } }
   .msg-num { font-size: var(--fs-sm); color: rgba(255, 255, 255, .6); }

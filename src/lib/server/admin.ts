@@ -3,9 +3,9 @@ import type pg from 'pg';
 import type { AdminUser } from './auth';
 
 export const CATEGORIES = [
-  { value: 'du-lieu-di-san', label: 'Dữ liệu di sản' },
-  { value: 'trai-nghiem-so', label: 'Trải nghiệm số' },
-  { value: 'kinh-te-di-san', label: 'Kinh tế di sản và kinh tế đêm' },
+  { value: 'du-lieu-di-san', label: 'Hạ tầng dữ liệu và quản trị số' },
+  { value: 'trai-nghiem-so', label: 'Công nghệ không gian và trải nghiệm thông minh' },
+  { value: 'kinh-te-di-san', label: 'Công nghệ công nghiệp văn hóa và kinh tế di sản' },
   { value: 'ke-mien-di-san', label: 'Kể Miền Di Sản' },
 ] as const;
 

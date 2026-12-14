@@ -1,5 +1,5 @@
 ---
-import { getData } from '../data';
+import { getData, getVideos } from '../data';
 import { cleanPath, getLang, localizePath, formatDate } from '../i18n';
 import { getPosts } from '../i18n/posts';
 import Logo from './Logo.astro';
@@ -51,7 +51,7 @@ const subs: Record<string, SubItem[]> = {
   '/gioi-thieu': t.about.map((a) => ({ label: a.label, desc: a.desc, href: L(`/gioi-thieu#${a.hash}`) })),
   '/du-an': [
     ...caseStudies.map((c) => ({ label: c.name, href: L(`/du-an#${c.slug}`) })),
-    { label: t.videos, href: L('/du-an#video-san-pham') },
+    ...(getVideos('du-an').length ? [{ label: t.videos, href: L('/du-an#video-san-pham') }] : []),
     { label: t.allProjects, href: L('/du-an'), all: true },
   ],
   '/tin-tuc': [

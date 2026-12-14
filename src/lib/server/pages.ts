@@ -29,14 +29,16 @@ export type ListDef = { key: string; label: string; hint?: string; title: string
 export type PageDef = { slug: string; key: 'about' | 'projects' | 'solutions' | 'videos'; title: string; href: string; lists: ListDef[] };
 
 const services = viFile.services.map((s) => ({ value: s.slug, label: s.name }));
+const TECHS = viFile.technologies.map((x) => ({ value: x.name, label: x.label ? `${x.name} (${x.label})` : x.name }));
 const STATUS = [
   { value: 'live', label: 'Đã có, đang chạy' },
   { value: 'custom', label: 'Làm theo từng dự án' },
   { value: 'pilot', label: 'Thử nghiệm (ghi ở Định hướng phát triển)' },
   { value: 'dev', label: 'Đang phát triển (ghi ở Định hướng phát triển)' },
+  { value: 'partner', label: 'Hợp tác triển khai (liệt kê, kèm chữ "hợp tác triển khai")' },
 ];
 // Biểu tượng có sẵn trong components/Icon.astro (dùng cho nhóm khách hàng, gói dịch vụ)
-const ICONS = ['temple', 'compass', 'leaf', 'users', 'pin', 'database', 'film', 'cube', 'map', 'scan', 'spark', 'chart', 'eye', 'heart', 'ticket', 'doc', 'bed', 'clock']
+const ICONS = ['temple', 'compass', 'leaf', 'users', 'pin', 'database', 'film', 'cube', 'map', 'scan', 'spark', 'chart', 'eye', 'heart', 'ticket', 'doc', 'bed', 'clock', 'set']
   .map((v) => ({ value: v, label: v }));
 
 const FEATURES: ListDef = {
@@ -73,9 +75,24 @@ export const PAGES: PageDef[] = [
         ],
       },
       {
-        key: 'values', label: 'Giá trị cốt lõi', title: 'title', min: 1,
+        key: 'capabilities', label: 'Chỉ số năng lực và dự án', title: 'label', min: 1,
+        hint: 'Bộ nội dung chuẩn, mục 07. Hiện chưa hiện trên website (trang chủ giữ bốn con số ở mục "Các con số nổi bật"); lưu sẵn để dùng sau. Chỉ điền số đã xác nhận, có căn cứ.',
+        fields: [
+          { key: 'group', label: 'Nhóm chỉ số', required: true, hint: 'vd. Nhân sự; Dự án; Di sản, hồ sơ và tài nguyên số' },
+          { key: 'label', label: 'Nhãn hiện trên trang', required: true },
+          { key: 'value', label: 'Số', kind: 'number', shared: true, optional: true, hint: 'Để trống nếu chưa có số xác nhận.' },
+          { key: 'prefix', label: 'Chữ trước số', shared: true, optional: true },
+          { key: 'suffix', label: 'Chữ sau số', shared: true, optional: true, hint: 'vd. dấu +' },
+          { key: 'text', label: 'Chữ thay cho số', optional: true },
+          { key: 'icon', label: 'Biểu tượng', kind: 'select', shared: true, options: ICONS },
+          { key: 'source', label: 'Căn cứ (ghi chú nội bộ, không hiện)', optional: true },
+        ],
+      },
+      {
+        key: 'values', label: '3 giá trị mang lại', title: 'title', min: 1,
         fields: [
           { key: 'title', label: 'Tên giá trị', required: true },
+          { key: 'tag', label: 'Tên tiếng Anh gốc (vd. Digital Preservation)', optional: true },
           { key: 'text', label: 'Giải thích', kind: 'long', required: true },
         ],
       },
@@ -124,6 +141,13 @@ export const PAGES: PageDef[] = [
           { key: 'summary', label: 'Tóm tắt', kind: 'long', required: true },
           { key: 'highlights', label: 'Điểm nhấn' },
           { key: 'features', label: 'Hạng mục (mỗi dòng một mục)', kind: 'lines' },
+          // Hồ sơ dự án theo chuẩn case study (Bộ nội dung chuẩn, mục 07)
+          { key: 'context', label: 'Hồ sơ: Bối cảnh, bài toán', kind: 'long', hint: 'Địa phương/khách hàng gặp vấn đề gì trước khi làm.' },
+          { key: 'solutions', label: 'Hồ sơ: Nhóm giải pháp', kind: 'multi', shared: true, options: services },
+          { key: 'tech', label: 'Hồ sơ: Công nghệ ứng dụng', kind: 'multi', shared: true, options: TECHS },
+          { key: 'outputs', label: 'Hồ sơ: Đầu ra', kind: 'long', hint: 'Sản phẩm bàn giao cụ thể (số hồ sơ, tour, bản đồ…).' },
+          { key: 'timeline', label: 'Hồ sơ: Tiến độ', optional: true, hint: 'Để trống thì không hiện.' },
+          { key: 'results', label: 'Hồ sơ: Hiệu quả', kind: 'long', optional: true, hint: 'Chỉ ghi kết quả thực tế đã đo được; mục tiêu thì ghi rõ là mục tiêu. Để trống thì không hiện.' },
           { key: 'imageAlt', label: 'Mô tả ảnh chính', required: true },
           { key: 'image2Alt', label: 'Mô tả ảnh phụ', required: true },
           {
@@ -168,7 +192,7 @@ export const PAGES: PageDef[] = [
           { key: 'problem', label: 'Vấn đề cần giải quyết', kind: 'long', required: true },
           { key: 'how', label: 'Các bước triển khai (mỗi dòng một bước)', kind: 'lines' },
           { key: 'outputs', label: 'Sản phẩm đầu ra (mỗi dòng một mục)', kind: 'lines' },
-          { key: 'forWho', label: 'Dành cho ai (mỗi dòng một mục)', kind: 'lines' },
+          { key: 'value', label: 'Giá trị mang lại (một câu)', kind: 'long', required: true },
           { key: 'demo', label: 'Hình ảnh và demo hiện có', kind: 'long', required: true },
           { key: 'limits', label: 'Phạm vi và giới hạn (mỗi dòng một mục)', kind: 'lines' },
           { key: 'proof', label: 'Dự án thật đã dùng', optional: true, hint: 'Để trống thì trang chi tiết không hiện khối dự án.' },
@@ -176,20 +200,35 @@ export const PAGES: PageDef[] = [
         ],
       },
       {
-        key: 'roadmap', label: 'Lộ trình số hóa 5 giai đoạn', title: 'title', min: 1,
+        key: 'roadmap', label: '5 giai đoạn triển khai (dùng chung cho Trang chủ, Giới thiệu, Giải pháp)', title: 'title', min: 1,
         fields: [
           { key: 'title', label: 'Tên giai đoạn', required: true },
           { key: 'solutions', label: 'Nhóm giải pháp liên quan', kind: 'multi', shared: true, options: services },
           { key: 'text', label: 'Nội dung', kind: 'long', required: true },
+          { key: 'output', label: 'Kết quả bàn giao', kind: 'long', optional: true },
         ],
       },
       {
-        key: 'audiences', label: 'Nhóm khách hàng và nhu cầu', title: 'title', min: 1,
+        key: 'audiences', label: '5 nhóm đối tượng phục vụ (dùng chung cho Trang chủ, Giới thiệu, Giải pháp)', title: 'title', min: 1,
+        hint: 'Mục "Ai sử dụng" ở trang chi tiết mỗi nhóm giải pháp lấy từ danh sách này (theo ô Nhóm giải pháp liên quan).',
         fields: [
-          { key: 'title', label: 'Nhóm khách hàng', required: true },
+          { key: 'title', label: 'Nhóm đối tượng', required: true },
+          { key: 'role', label: 'Chữ rất ngắn (Trang chủ, sơ đồ)', required: true },
           { key: 'icon', label: 'Biểu tượng', kind: 'select', shared: true, options: ICONS },
-          { key: 'text', label: 'Nhu cầu', kind: 'long', required: true },
-          { key: 'product', label: 'Giải pháp phù hợp', required: true },
+          { key: 'pain', label: 'Nỗi đau, nhu cầu', kind: 'long', required: true },
+          { key: 'fit', label: 'Giải pháp phù hợp', kind: 'long', required: true },
+          { key: 'solutions', label: 'Nhóm giải pháp liên quan', kind: 'multi', shared: true, options: services },
+        ],
+      },
+      {
+        key: 'technologies', label: '8 nhóm công nghệ nền tảng', title: 'name', min: 1,
+        hint: 'Mục "Công nghệ ứng dụng" ở trang chi tiết mỗi nhóm giải pháp lấy từ danh sách này.',
+        fields: [
+          { key: 'name', label: 'Tên công nghệ (giữ tên tiếng Anh gốc)', required: true },
+          { key: 'label', label: 'Tên tiếng Việt (bản tiếng Anh để trống)', optional: true },
+          { key: 'icon', label: 'Biểu tượng', kind: 'select', shared: true, options: ICONS },
+          { key: 'use', label: 'Ứng dụng', kind: 'long', required: true },
+          { key: 'solutions', label: 'Nhóm giải pháp áp dụng', kind: 'multi', shared: true, options: services },
         ],
       },
       {
@@ -201,7 +240,7 @@ export const PAGES: PageDef[] = [
         ],
       },
       {
-        key: 'dataStandards', label: 'Tiêu chí dữ liệu đạt chuẩn (trang Dữ liệu di sản)', title: 'title', min: 1,
+        key: 'dataStandards', label: 'Tiêu chí dữ liệu đạt chuẩn (trang Hạ tầng dữ liệu và quản trị số)', title: 'title', min: 1,
         fields: [
           { key: 'title', label: 'Tiêu chí', required: true },
           { key: 'text', label: 'Giải thích', kind: 'long', required: true },

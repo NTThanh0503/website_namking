@@ -5,7 +5,6 @@
 // Không dùng dải sọc trang trí; chữ ngắn gọn.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
-import SplitButton from '../components/SplitButton.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Icon from '../components/Icon.astro';
@@ -17,9 +16,11 @@ import { getLang, localizePath } from '../i18n';
 import { getData, getVideos } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, audiences, roadmap } = getData(lang);
-const svcName = (slug: string) => services.find((s) => s.slug === slug)!.name;
-const audPhotos: PhotoKey[] = ['audAuthority', 'audHeritage', 'audCraft', 'travellers'];
+const { services, audiences, roadmap, technologies } = getData(lang);
+const svcChip = (slug: string) => services.find((s) => s.slug === slug)!.chip;
+// Ảnh nền cho 05 nhóm đối tượng, cùng thứ tự với audiences
+const audPhotos: PhotoKey[] = ['homeTech', 'audHeritage', 'audCraft', 'homeHero', 'travellers'];
+const svcNum = (slug: string) => pad(services.findIndex((x) => x.slug === slug) + 1);
 const pad = (n: number) => String(n).padStart(2, '0');
 // Liên kết tới một hạng mục (#ma-hang-muc): nếu hạng mục đã bị xóa hoặc đổi mã trong admin thì dẫn về đầu trang nhóm giải pháp
 const anchor = (href: string) => {
@@ -31,12 +32,11 @@ const reel = getVideos('giai-phap').map((v) => ({ ...v, text: v[lang] }));
 const t = {
   vi: {
     title: 'Giải pháp',
-    desc: 'Ba nhóm giải pháp của Nam Kinh Digital: dữ liệu di sản, trải nghiệm số, kinh tế di sản và kinh tế đêm; cùng các gói dành cho doanh nghiệp và cộng đồng.',
+    desc: 'Ba nhóm giải pháp của Nam Kinh Digital: hạ tầng dữ liệu và quản trị số; công nghệ không gian và trải nghiệm thông minh; công nghệ công nghiệp văn hóa và kinh tế di sản. Cùng 8 nhóm công nghệ nền tảng, 5 giai đoạn triển khai và 5 nhóm đối tượng phục vụ.',
     hero: 'Giải pháp số cho di sản, văn hóa và du lịch',
     lead: 'Ba nhóm giải pháp, có thể triển khai riêng từng nhóm, cùng dựa trên một nền dữ liệu di sản đã duyệt.',
-    list: 'Ba nhóm giải pháp',
+    list: 'Ba nhóm giải pháp và công nghệ đi kèm',
     home: 'Trang chủ', crumbs: 'Đường dẫn',
-    jump: 'Xem ba nhóm giải pháp',
     reel: 'Video dự án', play: 'Phát video', playlist: 'Chọn video',
     listA: 'Ba nhóm,', listB: 'một nền dữ liệu đã duyệt.',
     more: 'Xem chi tiết',
@@ -48,19 +48,22 @@ const t = {
       { name: 'Mô hình 3D', art: 'so-hoa-di-san', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
       { name: 'Bản sao số', art: 'ban-sao-so', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu', 'Theo mục đích sử dụng, cùng đơn vị đo đạc chuyên môn'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
     ],
-    chainLabel: 'Lộ trình số hóa 5 giai đoạn', chainA: 'Lộ trình rõ ràng,', chainB: 'làm đến đâu chắc đến đó.',
-    chainLead: 'Mỗi đơn vị ở một điểm xuất phát khác nhau. Lộ trình 5 giai đoạn giúp xác định đã có gì, còn thiếu gì và nên đầu tư theo thứ tự nào.', stage: 'Giai đoạn',
+    chainLabel: '5 giai đoạn triển khai', chainA: 'Lộ trình rõ ràng,', chainB: 'làm đến đâu chắc đến đó.',
+    chainLead: 'Chuẩn hóa, bảo mật, phân quyền và quản trị dữ liệu xuyên suốt cả 5 giai đoạn. Mỗi dự án chọn giai đoạn và công nghệ theo bài toán, không bắt buộc đi đủ cả 5.', stage: 'Giai đoạn', output: 'Bàn giao:',
     layers: 'Năm tầng xếp chồng, giai đoạn sau dựa trên giai đoạn trước',
-    audLabel: 'Khách hàng', audA: 'Chúng tôi làm cho ai', audFit: 'Giải pháp phù hợp',
+    hubArt: 'Ba nhóm giải pháp trên một nền tảng công nghệ và dữ liệu',
+    audLabel: '5 nhóm đối tượng phục vụ', audA: 'Bắt đầu từ bài toán của khách hàng.', audFit: 'Giải pháp phù hợp', audPain: 'Nỗi đau, nhu cầu',
+    audLead: 'Nỗi đau khách hàng → Giải pháp → Công nghệ ứng dụng → Quy trình triển khai → Giá trị mang lại → Minh chứng thực tế.',
+    techLabel: '8 nhóm công nghệ nền tảng', techA: 'Tám nhóm công nghệ,', techB: 'hỗ trợ chéo ba nhóm giải pháp.',
+    techLead: 'Không phải tám ngành kinh doanh riêng. Mỗi công nghệ được giới thiệu đúng mức độ: đã triển khai, hợp tác triển khai hoặc định hướng nghiên cứu, ghi rõ ở từng nhóm giải pháp.', techFor: 'Nhóm giải pháp',
   },
   en: {
     title: 'Solutions',
-    desc: 'Nam Kinh Digital’s three solution groups: heritage data, digital experiences, and the heritage and night-time economy; plus packages for businesses and communities.',
+    desc: 'Nam Kinh Digital’s three solution groups: Digital Data Infrastructure & Management; Spatial Technology & Intelligent Experience; Cultural Technology & Heritage Economy. Plus five deployment stages and packages for businesses and communities.',
     hero: 'Digital solutions for heritage, culture and tourism',
     lead: 'Three solution groups that can be deployed one at a time, all built on one base of approved heritage data.',
-    list: 'Three solution groups',
+    list: 'Three solution groups and their technology',
     home: 'Home', crumbs: 'Breadcrumb',
-    jump: 'See the three groups',
     reel: 'Project videos', play: 'Play video', playlist: 'Choose a video',
     listA: 'Three groups,', listB: 'one base of approved data.',
     more: 'Learn more',
@@ -72,10 +75,14 @@ const t = {
       { name: '3D model', art: 'so-hoa-di-san', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
       { name: 'Digital twin', art: 'ban-sao-so', cells: ['Research, management, restoration', 'A model with data layers', 'Matched to purpose, with specialist surveyors'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
     ],
-    chainLabel: 'Five-stage digitization roadmap', chainA: 'A clear roadmap,', chainB: 'each step on solid ground.',
-    chainLead: 'Every organization starts from a different point. The five-stage roadmap shows what you have, what is missing and in which order to invest.', stage: 'Stage',
+    chainLabel: 'Five deployment stages', chainA: 'A clear roadmap,', chainB: 'each step on solid ground.',
+    chainLead: 'Standards, security, permissions and data governance run through all five stages. Each project picks the stages and technology its problem needs; none has to go through all five.', stage: 'Stage', output: 'Delivered:',
     layers: 'Five stacked layers, each stage built on the one before',
-    audLabel: 'Clients', audA: 'Who we work for', audFit: 'Matching solutions',
+    hubArt: 'Three solution groups on one technology and data platform',
+    audLabel: 'Five client groups', audA: 'We start from the client’s problem.', audFit: 'Matching solutions', audPain: 'Pain points and needs',
+    audLead: 'Client pain point → Solution → Technology → Delivery process → Value → Real-world proof.',
+    techLabel: 'Eight core technology groups', techA: 'Eight technology groups', techB: 'supporting all three solution groups.',
+    techLead: 'Not eight separate businesses. Each technology is presented at its true level: delivered, delivered with partners, or in research and development, as stated in each solution group.', techFor: 'Solution groups',
   },
 }[lang];
 ---
@@ -89,7 +96,6 @@ const t = {
       <div class="sv-foot">
         <h1>{t.hero}</h1>
         <p class="lead">{t.lead}</p>
-        <SplitButton href="#nhom-giai-phap" label={t.jump} tone="maroon" />
       </div>
     </div>
     {reel.length > 0 && (
@@ -115,6 +121,8 @@ const t = {
       </ul>
     </div>
     )}
+    <!-- Video đang tạm gỡ (data/videos.ts): thay bằng hình hệ sinh thái – ba nhóm giải pháp trên một nền dữ liệu -->
+    {reel.length === 0 && <div class="sv-art"><Photo {...pic('svHero', lang)} sizes="(min-width: 960px) 58vw, 100vw" eager /></div>}
   </section>
 
   <!-- Ba nhóm giải pháp: hàng danh mục -->
@@ -132,6 +140,31 @@ const t = {
               <span class="row-text"><strong>{s.name}</strong><span>{s.short}</span></span>
               <span class="row-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
             </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 08 nhóm công nghệ nền tảng (Bộ nội dung chuẩn 12/2026, mục 04): lưới 4 × 2, mỗi ô ghi nhóm giải pháp áp dụng -->
+  <section class="section tech-sec" id="cong-nghe" aria-labelledby="h-tech">
+    <div class="container">
+      <div class="tech-head" data-reveal>
+        <SectionHead eyebrow={t.techLabel} id="h-tech" a={t.techA} b={t.techB} />
+        <p class="tech-lead">{t.techLead}</p>
+      </div>
+      <ol class="techs">
+        {technologies.map((x, i) => (
+          <li class="tech" data-reveal style={`--d:${(i % 4) * 60}ms`}>
+            <div class="tech-top">
+              <Icon name={x.icon} size={22} /><span class="tech-num">{pad(i + 1)}</span>
+              <ul class="tech-for" aria-label={t.techFor}>
+                {x.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)} title={svcChip(slug)}>{svcNum(slug)}</a></li>)}
+              </ul>
+            </div>
+            <h3>{x.name}</h3>
+            {x.label && <p class="tech-label">{x.label}</p>}
+            <p class="tech-use">{x.use}</p>
           </li>
         ))}
       </ol>
@@ -169,7 +202,7 @@ const t = {
     </div>
   </section>
 
-  <!-- Lộ trình số hóa 5 giai đoạn (thay chuỗi giá trị, yêu cầu 12/2026): khối đỏ đô, năm tầng | năm giai đoạn.
+  <!-- 05 giai đoạn triển khai (Bộ nội dung chuẩn 12/2026, mục 05): khối đỏ đô, năm tầng | năm giai đoạn.
        id van-hanh giữ để các liên kết cũ vẫn tới đây; id lo-trinh là địa chỉ mới -->
   <span id="lo-trinh" class="anchor" aria-hidden="true"></span>
   <section class="chain-sec section--maroon" id="van-hanh" aria-labelledby="h-chain" data-steps>
@@ -177,7 +210,7 @@ const t = {
       <p class="eyebrow">{t.chainLabel}</p>
       <TwoToneTitle id="h-chain" a={t.chainA} b={t.chainB} />
       <p class="chain-lead">{t.chainLead}</p>
-      <div class="chain-art"><IsoArt name="chain" label={t.layers} /></div>
+      <div class="chain-art"><Photo {...pic('svChain', lang)} sizes="(min-width: 1080px) 34vw, 100vw" /></div>
     </div>
     <ol class="chain-steps">
       {roadmap.map((step, i) => (
@@ -186,30 +219,38 @@ const t = {
           <div>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
-            {step.solutions.length > 0 && <ul class="step-links">
-              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug)}</a></li>)}
-            </ul>}
+            <div class="step-meta">
+              {step.output && <p class="step-out"><strong>{t.output}</strong> {step.output}</p>}
+              {step.solutions.length > 0 && <ul class="step-links">
+                {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcChip(slug)}</a></li>)}
+              </ul>}
+            </div>
           </div>
         </li>
       ))}
     </ol>
   </section>
 
-  <!-- Khách hàng: bốn ô ảnh di tích -->
+  <!-- 05 nhóm đối tượng (Bộ nội dung chuẩn 12/2026, mục 02): năm ô ảnh, mỗi ô nỗi đau → giải pháp phù hợp -->
   <section class="section" id="khach-hang" aria-labelledby="h-aud">
     <div class="container">
       <div class="head" data-reveal>
         <p class="eyebrow">{t.audLabel}</p>
         <h2 id="h-aud">{t.audA}</h2>
+        <p class="aud-lead">{t.audLead}</p>
       </div>
       <ul class="aud">
         {audiences.map((a, i) => (
           <li class="aud-card" data-reveal style={`--d:${i * 80}ms`}>
-            <Photo {...pic(audPhotos[i], lang)} sizes="(min-width: 1080px) 25vw, (min-width: 640px) 50vw, 100vw" />
+            <Photo {...pic(audPhotos[i % audPhotos.length], lang)} sizes="(min-width: 1080px) 20vw, (min-width: 640px) 50vw, 100vw" />
             <div class="aud-copy">
               <span class="aud-num">{pad(i + 1)}</span>
               <h3>{a.title}</h3>
-              <p><span>{t.audFit}</span>{a.product}</p>
+              <p><span>{t.audPain}</span>{a.pain}</p>
+              <div class="aud-fit" title={a.fit}>
+                <span>{t.audFit}</span>
+                <ul class="aud-svc">{a.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcChip(slug)}</a></li>)}</ul>
+              </div>
             </div>
           </li>
         ))}
@@ -279,6 +320,8 @@ const t = {
   }
 
   .reel { display: grid; gap: 1rem; align-content: start; }
+  .sv-art { display: none; }
+  @media (min-width: 960px) { .sv-art { position: relative; display: block; min-height: 300px; overflow: hidden; } .sv-art :global(.photo) { position: absolute; inset: 0; } }
   .reel-label { margin: 0; }
   .reel-media { position: relative; overflow: hidden; background: var(--night); }
   .reel-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -363,6 +406,10 @@ const t = {
   .step-num { display: grid; place-items: center; min-width: 30px; height: 24px; padding-inline: .35rem; background: rgba(255, 255, 255, .14); font-size: var(--fs-xs); font-weight: 600; }
   .step h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
   .step p { margin-top: .35rem; max-width: 40rem; font-size: var(--fs-sm); color: rgba(255, 255, 255, .75); }
+  .step p.step-out { color: rgba(255, 255, 255, .92); }
+  .step-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
+  .step-meta .step-links { margin-top: .5rem; }
+  .step-out strong { font-weight: 600; color: #fff; }
   .step-links { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: .7rem 0 0; padding: 0; }
   .step-links a { display: inline-flex; padding: .3rem .6rem; background: rgba(255, 255, 255, .12); font-size: var(--fs-xs); color: #fff; text-decoration: none; transition: background-color .25s, color .25s; }
   .step-links a:hover { background: var(--white); color: var(--maroon); }
@@ -375,31 +422,74 @@ const t = {
   .chain-art :global(.slab.is-now .f-r) { fill: #e39a92; }
   @media (min-width: 1080px) {
     .chain-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 6vw, 6rem); }
-    .chain-art { position: relative; display: block; flex: 1; align-self: stretch; min-height: 240px; margin-top: 2rem; }
-    .chain-art :global(.iso) { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .chain-art { position: relative; display: block; flex: 1; align-self: stretch; min-height: clamp(140px, 26svh, 240px); margin-top: clamp(1rem, 2.5svh, 2rem); }
+    .chain-art { overflow: hidden; }
+    .chain-art :global(.photo) { position: absolute; inset: 0; }
     .chain-steps:hover .step:not(:hover) { opacity: .5; }
     /* co theo chiều cao màn hình để cả khối vừa một khung (cả laptop 1366×768, 1280×720) */
-    .chain-sec { padding-block: clamp(1.75rem, 5svh, 3.5rem); }
+    .chain-sec { padding-block: clamp(1.25rem, 3.5svh, 3.5rem); }
     .chain-left :global(.tt) { font-size: clamp(1.9rem, 4.6svh, var(--fs-h2)); }
     .chain-lead { margin-top: .75rem; font-size: var(--fs-sm); }
-    .step { gap: .9rem; padding: clamp(.4rem, 1.2svh, .75rem) 0; }
+    .step { gap: .9rem; padding: clamp(.35rem, 1svh, .75rem) 0; }
     .step h3 { font-size: clamp(1.05rem, 2.3svh, 1.3rem); }
     .step p { margin-top: .2rem; max-width: 46rem; line-height: 1.5; }
-    .step-links { margin-top: .4rem; gap: .3rem; }
+    /* Laptop thấp (1280×720): chữ dày hơn một chút để năm giai đoạn vẫn vừa một khung */
+    @media (max-height: 760px) { .step p { line-height: 1.38; } .step h3 { font-size: 1.05rem; } .step-meta .step-links { margin-top: .1rem; } }
+    .step-links, .step-meta .step-links { margin-top: .2rem; gap: .3rem; }
     .step-links a { padding: .2rem .5rem; }
   }
 
   /* ===== Khách hàng: bốn ô ảnh ===== */
   .aud { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; }
   @media (min-width: 640px) { .aud { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .aud { grid-template-columns: repeat(4, 1fr); } }
-  .aud-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; max-height: 70svh; overflow: hidden; background: var(--night); color: #fff; }
+  @media (min-width: 1080px) { .aud { grid-template-columns: repeat(5, 1fr); } }
+  .aud-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(340px, 50svh, 480px); overflow: hidden; background: var(--night); color: #fff; }
   .aud-card :global(.photo) { position: absolute; inset: 0; z-index: -2; transition: transform 1.2s var(--ease-out); }
   .aud-card:hover :global(.photo) { transform: scale(1.04); }
-  .aud-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(14, 15, 18, .9) 0%, rgba(14, 15, 18, .25) 55%, rgba(14, 15, 18, .1) 100%); }
+  .aud-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(14, 15, 18, .94) 0%, rgba(14, 15, 18, .82) 62%, rgba(14, 15, 18, .3) 100%); }
   .aud-copy { display: grid; gap: .6rem; padding: 1.3rem; }
   .aud-num { font-size: var(--fs-sm); color: rgba(255, 255, 255, .7); }
   .aud-card h3 { font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
   .aud-card p { display: grid; gap: .25rem; font-size: var(--fs-sm); color: #fff; }
   .aud-card p span { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+  .aud-fit { display: grid; gap: .35rem; }
+  .aud-fit > span { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+  /* Ba phần dài trên trang này (nhóm giải pháp, 08 công nghệ, 05 nhóm đối tượng) vừa một màn hình máy tính */
+  @media (min-width: 1080px) {
+    #nhom-giai-phap, .tech-sec, #phan-biet { padding-block: clamp(1.5rem, 4.5svh, 4rem); }
+    #khach-hang { padding-block: clamp(1.25rem, 3.5svh, 4rem); }
+    .aud-card h3 { font-size: var(--fs-lg); }
+    .aud-copy { gap: .5rem; padding: 1.1rem; }
+    /* Năm ô dùng chung hàng (subgrid): số, tên nhóm, nỗi đau, giải pháp phù hợp thẳng hàng ngang giữa các ô,
+       dù tên nhóm hay nỗi đau dài ngắn khác nhau (yêu cầu 14/12/2026) */
+    .aud { grid-template-rows: clamp(24px, 6svh, 120px) repeat(4, auto); }
+    .aud-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: .5rem; min-height: 0; padding: 0 1.1rem 1.1rem; }
+    .aud-copy { display: contents; }
+    .aud-num { grid-row: 2; align-self: end; }
+    .aud-card h3 { grid-row: 3; align-self: start; }
+    .aud-card .aud-copy > p { grid-row: 4; align-self: start; }
+    .aud-fit { grid-row: 5; align-self: start; align-content: start; }
+  }
+  .aud-lead { max-width: 52rem; margin-top: .75rem; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .aud-svc { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+  .aud-svc a { display: inline-flex; padding: .2rem .5rem; background: rgba(255, 255, 255, .16); font-size: var(--fs-xs); color: #fff; text-decoration: none; transition: background-color .25s, color .25s; }
+  .aud-svc a:hover { background: #fff; color: var(--maroon); }
+
+  /* ===== 08 nhóm công nghệ: lưới 4 × 2 ===== */
+  .tech-sec { background: var(--white); }
+  .tech-head { display: grid; gap: 1rem; margin-bottom: clamp(1.25rem, 3svh, 2rem); }
+  @media (min-width: 1080px) { .tech-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 3rem; } }
+  .tech-lead { max-width: 34rem; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  .techs { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; background: var(--hair); border: 1px solid var(--hair); }
+  @media (min-width: 640px) { .techs { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .techs { grid-template-columns: repeat(4, 1fr); } }
+  .tech { display: flex; flex-direction: column; gap: .4rem; padding: clamp(1rem, 2.2svh, 1.4rem) clamp(1rem, 1.6vw, 1.4rem); background: var(--white); }
+  .tech-top { display: flex; align-items: center; gap: .6rem; color: var(--maroon); }
+  .tech-num { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); }
+  .tech h3 { margin-top: .2rem; font-size: var(--fs-lg); font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; }
+  .tech-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+  .tech-use { font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
+  .tech-for { display: flex; gap: .3rem; list-style: none; margin: 0 0 0 auto; padding: 0; }
+  .tech-for a { display: grid; place-items: center; min-width: 30px; height: 22px; background: var(--stone); font-size: var(--fs-xs); font-weight: 600; color: var(--maroon); text-decoration: none; transition: background-color .25s, color .25s; }
+  .tech-for a:hover { background: var(--maroon); color: #fff; }
 </style>

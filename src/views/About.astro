@@ -8,15 +8,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
-import IsoArt from '../components/IsoArt.astro';
 import SectionHead from '../components/SectionHead.astro';
-import CustomerGroups from '../components/CustomerGroups.astro';
+import AudienceTable from '../components/AudienceTable.astro';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { company, values, milestones, team, differences, stats } = getData(lang);
+const { company, values, milestones, team, differences, stats, roadmap, services } = getData(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 const showTeam = false;
 const t = {
@@ -36,26 +35,29 @@ const t = {
     ],
     vm: 'Tầm nhìn và sứ mệnh',
     vision: 'Tầm nhìn',
+    // Tầm nhìn, sứ mệnh, triết lý phát triển: theo Bộ nội dung chuẩn 12/2026 (mục 01, 08)
     visionP: [
-      'Trở thành đối tác số hóa di sản theo lộ trình chuẩn, để tài nguyên văn hóa Việt được số hóa, quản lý bằng dữ liệu và kết nối với nội dung sáng tạo, sản phẩm văn hóa và trải nghiệm địa phương.',
-      'Ở đó, mỗi di tích, làng nghề hay bảo tàng có hồ sơ số đáng tin cậy, được giới thiệu bằng hình ảnh chân thực, để di sản được giữ gìn và đến gần hơn với cộng đồng, học sinh và du khách.',
+      'Trở thành doanh nghiệp công nghệ tiên phong trong lĩnh vực di sản số và công nghiệp văn hóa tại Việt Nam, phát triển các nền tảng công nghệ có khả năng tích hợp, liên thông, nhân rộng và kết nối quốc tế.',
+      'Triết lý phát triển: Di sản là nền tảng. Dữ liệu là tài nguyên. Công nghệ là động lực. Trải nghiệm là cầu nối. Phát triển kinh tế là mục tiêu.',
     ],
     mission: 'Sứ mệnh',
     missionP: [
-      'Đánh thức giá trị di sản bằng công nghệ: số hóa, quản lý dữ liệu, bảo tồn và phát huy di sản văn hóa, làng nghề, bảo tàng và điểm đến.',
-      'Mỗi hồ sơ được đối chiếu nguồn tư liệu, ghi người nhập và người thẩm định, rồi được đơn vị quản lý hoặc chủ sở hữu duyệt trước khi công bố. Sau bàn giao, chúng tôi tiếp tục cập nhật và tập huấn để dữ liệu dùng được lâu dài.',
+      'Chuyển đổi tài nguyên văn hóa thành tài sản số.',
+      'Ứng dụng công nghệ nâng cao năng lực bảo tồn và quản trị di sản.',
+      'Phát triển sản phẩm và trải nghiệm văn hóa trên nền tảng số.',
+      'Thúc đẩy chuyển đổi số và phát triển kinh tế văn hóa, du lịch.',
     ],
     diffLabel: 'Khác biệt', diff: 'Nam Kinh Digital khác gì?', diffB: 'Số hóa một lần, dùng lại nhiều lần.',
     diffLead: 'Mọi giải pháp dựa trên cùng một nền dữ liệu di sản đã được duyệt: số hóa một lần, dùng lại cho bản đồ, tour 360°, AI và sản phẩm văn hóa.',
     diffMore: 'Cách chúng tôi làm', chainArt: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước',
     brandsLabel: 'Hai thương hiệu', brands: 'Hai thương hiệu,', brandsB: 'hai vai trò.',
-    brandsLead: `${company.community} do ${company.brand} phát triển và vận hành, dùng chung công nghệ lõi. ${company.brand} cung cấp giải pháp cho các đơn vị quản lý và phát huy di sản; ${company.community} đưa câu chuyện di sản đến người dân và du khách.`,
+    brandsLead: `${company.community} do ${company.brand} phát triển và vận hành, dùng chung công nghệ lõi. ${company.brand} cung cấp giải pháp cho cơ quan, tổ chức và doanh nghiệp; ${company.community} đưa câu chuyện di sản đến người dân và du khách.`,
     brandList: [
-      { name: company.brand, slogan: company.slogan, desc: 'Giải pháp số hóa, dữ liệu, trải nghiệm, nội dung và du lịch cho di sản; làm cổng di sản số cấp xã như Bình Minh, Đại Xuyên.', for: 'Cơ quan quản lý, ban quản lý di tích, bảo tàng, làng nghề, điểm đến', role: 'Cung cấp công nghệ và giải pháp', topics: ['Dữ liệu di sản', 'Trải nghiệm số', 'Kinh tế di sản và kinh tế đêm', 'Gói doanh nghiệp và cộng đồng'] },
+      { name: company.brand, slogan: company.slogan, desc: 'Giải pháp số hóa, dữ liệu, trải nghiệm, nội dung và du lịch cho di sản; làm cổng di sản số cấp xã như Bình Minh, Đại Xuyên.', for: 'Cơ quan quản lý, di tích, bảo tàng, làng nghề, doanh nghiệp và điểm đến du lịch', role: 'Cung cấp công nghệ và giải pháp', topics: [...services.map((x) => x.chip), 'Gói doanh nghiệp và cộng đồng'] },
       { name: company.community, slogan: 'Đánh thức di sản bằng công nghệ', desc: 'Kênh nội dung cộng đồng: kể lại di tích, làng nghề và lễ hội bằng ảnh 360°, bài viết và hành trình khám phá.', for: 'Người dân, du khách, cộng đồng yêu văn hóa', role: 'Nội dung, cộng đồng, khám phá điểm đến, thu hút người dùng', topics: ['Di tích', 'Làng nghề', 'Ảnh 360°', 'Câu chuyện địa phương'] },
     ],
     forLabel: 'Đối tượng', roleLabel: 'Vai trò',
-    values: 'Giá trị cốt lõi', valuesA: 'Ba điều chúng tôi giữ', valuesB: 'trong mọi dự án.',
+    values: '3 giá trị mang lại', valuesA: 'Bảo tồn – Phát huy –', valuesB: 'Phát triển.',
     roadLabel: 'Lộ trình phát triển', roadA: 'Chặng đường', roadB: '2026–2029.',
     timelineLead: 'Từ những cổng di sản số đầu tiên đến nền dữ liệu di sản dùng chung. Các mốc từ 2028 là định hướng, sẽ cập nhật khi có kết quả thực tế.',
     phase: 'Giai đoạn', plan: 'Định hướng', next: 'Kế hoạch', done: 'Đã thực hiện',
@@ -80,25 +82,27 @@ const t = {
     vm: 'Vision and mission',
     vision: 'Vision',
     visionP: [
-      'To be a heritage digitization partner working to a standard roadmap, so that Vietnam’s cultural resources are digitized, managed with data and linked to creative content, cultural products and local experiences.',
-      'A place where every heritage site, craft village and museum has a reliable digital record and is presented through authentic imagery, so heritage is preserved and brought closer to communities, students and visitors.',
+      'To become a pioneering technology company in digital heritage and cultural industries in Vietnam, building platforms that integrate, interconnect, scale and connect internationally.',
+      'Our philosophy: Heritage is the foundation. Data is the resource. Technology is the driver. Experience is the bridge. Economic development is the goal.',
     ],
     mission: 'Mission',
     missionP: [
-      'To awaken the value of heritage through technology: digitizing, managing data, preserving and promoting cultural heritage, craft villages, museums and destinations.',
-      'Every record is checked against its sources, logs who entered and who verified it, and is approved by the managing body or owner before publication. After handover we keep updating and training so the data stays useful for the long term.',
+      'Turn cultural resources into digital assets.',
+      'Apply technology to strengthen heritage preservation and management.',
+      'Develop cultural products and experiences on digital platforms.',
+      'Drive digital transformation and the growth of the cultural and tourism economy.',
     ],
     diffLabel: 'What sets us apart', diff: 'What makes us different?', diffB: 'Digitize once, reuse many times.',
     diffLead: 'Every solution rests on the same base of approved heritage data: digitize once, then reuse it for maps, 360° tours, AI and cultural products.',
     diffMore: 'How we work', chainArt: 'Five stacked layers, each built on the one before',
     brandsLabel: 'Two brands', brands: 'Two brands,', brandsB: 'two roles.',
-    brandsLead: `${company.community} is developed and run by ${company.brand} on the same core technology. ${company.brand} provides solutions to organizations that manage and promote heritage; ${company.community} brings heritage stories to local people and travellers.`,
+    brandsLead: `Both brands share one core technology. ${company.brand} provides solutions to authorities, organizations and businesses; ${company.community} brings heritage stories to local people and travellers.`,
     brandList: [
-      { name: company.brand, slogan: company.slogan, desc: 'Digitization, data, experiences, content and tourism solutions for heritage; commune heritage portals such as Binh Minh and Dai Xuyen.', for: 'Authorities, site boards, museums, craft villages, destinations', role: 'Provides technology and solutions', topics: ['Heritage data', 'Digital experiences', 'Heritage and night-time economy', 'Business and community packages'] },
+      { name: company.brand, slogan: company.slogan, desc: 'Digitization, data, experiences, content and tourism solutions for heritage; commune heritage portals such as Binh Minh and Dai Xuyen.', for: 'Authorities, heritage sites, museums, craft villages, businesses and destinations', role: 'Provides technology and solutions', topics: [...services.map((x) => x.chip), 'Business and community packages'] },
       { name: company.community, slogan: 'Awakening heritage with technology', desc: 'Ke Mien Di San (Heritage Stories), our community content channel: heritage sites, craft villages and festivals told through 360° imagery, stories and discovery journeys.', for: 'Local people, travellers, culture lovers', role: 'Content, community, destination discovery, audience growth', topics: ['Historic sites', 'Craft villages', '360° imagery', 'Local stories'] },
     ],
     forLabel: 'Audience', roleLabel: 'Role',
-    values: 'Core values', valuesA: 'Three things we hold to', valuesB: 'in every project.',
+    values: 'Three values we deliver', valuesA: 'Preserve, engage,', valuesB: 'develop.',
     roadLabel: 'Roadmap', roadA: 'The road', roadB: '2026–2029.',
     timelineLead: 'From our first digital heritage portals to a shared heritage data base. Milestones from 2028 are direction and will be updated as real results come in.',
     phase: 'Phase', plan: 'Direction', next: 'Planned', done: 'Completed',
@@ -148,19 +152,21 @@ const t = {
     <div class="container">
       <h2 id="h-vm" class="eyebrow">{t.vm}</h2>
       <div class="vm-grid">
-        {[[t.vision, t.visionP], [t.mission, t.missionP]].map(([label, p], i) => (
-          <article class="vm-cell" data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
-            <p class="vm-label"><span>{pad(i + 1)}</span> {label}</p>
-            <p class="vm-big">{p[0]}</p>
-            <p class="vm-small">{p[1]}</p>
-          </article>
-        ))}
+        <article class="vm-cell" data-reveal>
+          <p class="vm-label"><span>01</span> {t.vision}</p>
+          <p class="vm-big">{t.visionP[0]}</p>
+          <p class="vm-small">{t.visionP[1]}</p>
+        </article>
+        <article class="vm-cell" data-reveal style="--d:var(--rv-step)">
+          <p class="vm-label"><span>02</span> {t.mission}</p>
+          <ol class="vm-list">{t.missionP.map((m) => <li>{m}</li>)}</ol>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- 3a. KHÁCH HÀNG: hai nhóm (tài liệu yêu cầu 12/2026) – components/CustomerGroups.astro -->
-  <CustomerGroups />
+  <!-- 3a. KHÁCH HÀNG: 05 nhóm đối tượng, nỗi đau → giải pháp (Bộ nội dung chuẩn 12/2026) – components/AudienceTable.astro -->
+  <AudienceTable />
 
   <!-- 4. KHÁC BIỆT: tiêu đề + hình năm tầng | chuỗi năm bước và ba ý so sánh -->
   <section class="diff-sec" id="khac-biet" aria-labelledby="h-diff">
@@ -168,11 +174,11 @@ const t = {
       <div class="diff-side" data-reveal>
         <SectionHead eyebrow={t.diffLabel} id="h-diff" a={t.diff} b={t.diffB} href={L('/giai-phap#lo-trinh')} label={t.diffMore} stack />
         <p class="diff-lead">{t.diffLead}</p>
-        <div class="diff-art"><IsoArt name="chain" label={t.chainArt} /></div>
+        <div class="diff-art"><Photo {...pic('aboutDiff', lang)} sizes="(min-width: 1080px) 30vw, 100vw" /></div>
       </div>
       <div class="diff-main">
         <ol class="chips">
-          {differences.chain.map((c, i) => <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}><span>{pad(i + 1)}</span> {c}</li>)}
+          {roadmap.map(({ title: c }, i) => <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}><span>{pad(i + 1)}</span> {c}</li>)}
         </ol>
         <div class="diffs">
           {differences.items.map((d, i) => (
@@ -216,12 +222,16 @@ const t = {
   <!-- 6. GIÁ TRỊ CỐT LÕI: ba cột, số lớn nét mảnh, kẻ đen phía trên -->
   <section class="values-sec" id="gia-tri" aria-labelledby="h-values">
     <div class="container">
-      <SectionHead class="sec-head" eyebrow={t.values} id="h-values" a={t.valuesA} b={t.valuesB} />
+      <div class="values-top">
+        <SectionHead class="sec-head" eyebrow={t.values} id="h-values" a={t.valuesA} b={t.valuesB} />
+        <div class="values-photo"><Photo {...pic('aboutValues', lang)} sizes="(min-width: 1080px) 55vw, 100vw" /></div>
+      </div>
       <ol class="values">
         {values.map((v, i) => (
           <li data-reveal style={`--d:calc(var(--rv-step) * ${Math.min(i, 4)})`}>
             <span class="v-num">{pad(i + 1)}</span>
             <h3>{v.title}</h3>
+            {v.tag && <p class="v-tag">{v.tag}</p>}
             <p>{v.text}</p>
           </li>
         ))}
@@ -294,7 +304,7 @@ const t = {
   @media (min-width: 960px) {
     .story { grid-template-columns: 1fr 1fr; min-height: clamp(560px, calc(100svh - 72px), 820px); }
     .story-photo { order: -1; }
-    .story-copy { padding-left: clamp(3rem, 5.5vw, 6rem); }
+    .story-copy { padding-block: clamp(1.5rem, 5svh, 5rem); padding-left: clamp(3rem, 5.5vw, 6rem); }
   }
   .story-p { max-width: 34rem; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-soft); }
   .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; margin: clamp(.5rem, 2vw, 1.5rem) 0 0; }
@@ -323,7 +333,7 @@ const t = {
   .rail p { margin-top: .5rem; max-width: 22rem; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.3; letter-spacing: -0.01em; }
 
   /* 3. Tầm nhìn – sứ mệnh */
-  .vm { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4rem, 8vw, 7rem); background: var(--night); color: #fff; }
+  .vm { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3rem, 8svh, 6rem); background: var(--night); color: #fff; }
   /* Đồ họa công nghệ lật ngang: lõi sáng nằm ngoài mép phải, chỉ còn tia và lục giác chạy vào; mờ dần sang trái để chữ dễ đọc */
   .vm-bg { position: absolute; inset: 0 0 0 40%; z-index: -1; opacity: .22; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
   .vm-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 0% 50%; transform: scaleX(-1); }
@@ -333,8 +343,13 @@ const t = {
   .vm-cell { padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .22); }
   .vm-label { display: flex; align-items: baseline; gap: .9rem; font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, .7); }
   .vm-label span { color: var(--gold-light); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); }
-  .vm-big { margin-top: 1.5rem; max-width: 30ch; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 300; line-height: 1.22; letter-spacing: -0.02em; }
-  .vm-small { margin-top: 1.5rem; max-width: 36rem; font-size: var(--fs-sm); line-height: 1.7; color: rgba(255, 255, 255, .68); }
+  /* Tầm nhìn và Sứ mệnh là hai cột ngang hàng: cùng cỡ, cùng độ đậm, cùng giãn dòng (14/12/2026: trước đây 34px | 18px trông như hai font khác nhau) */
+  .vm-big, .vm-list li { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.5; letter-spacing: 0; }
+  .vm-big { margin-top: 1.5rem; }
+  .vm-list { display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; list-style: none; counter-reset: vm; }
+  .vm-list li { position: relative; padding-left: 1.6rem; counter-increment: vm; }
+  .vm-list li::before { content: counter(vm); position: absolute; left: 0; top: .45em; font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; color: rgba(255, 255, 255, .6); }
+  .vm-small { margin-top: 1.25rem; font-size: var(--fs-base); line-height: 1.6; color: rgba(255, 255, 255, .68); }
 
   /* 4. Khác biệt */
   /* Khác biệt và Hai thương hiệu: khoảng đệm theo chiều cao màn hình để mỗi phần gọn trong một khung hình */
@@ -374,14 +389,14 @@ const t = {
     .d-num { padding-top: 0; }
   }
   /* Laptop thấp: thu khoảng đệm trên dưới để vẫn giữ hình năm tầng mà phần không vượt khung hình */
-  @media (min-width: 1080px) and (max-height: 720px) { .diff-sec { padding-block: 2rem; } }
+  @media (min-width: 1080px) { .diff-sec { padding-block: clamp(1.5rem, 4svh, 3.5rem); } }
   /* Hình năm tầng: vẽ theo chiều cao khung chứa (không theo chiều rộng) để không tràn xuống phần sau */
   .diff-art :global(svg) { width: auto; height: 100%; max-width: 100%; margin-inline: 0 auto; }
   .diff-art { overflow: hidden; }
 
   /* 5. Hai thương hiệu */
-  .brands-sec { padding-block: clamp(2.5rem, 7svh, 4.5rem); background: var(--stone); }
-  .brands-sec .head-split { margin-bottom: clamp(1.25rem, 3svh, 2.25rem); }
+  .brands-sec { padding-block: clamp(1.5rem, 4svh, 4.5rem); background: var(--stone); }
+  .brands-sec .head-split { margin-bottom: clamp(1rem, 2.5svh, 2.25rem); }
   .brands { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
   @media (min-width: 860px) { .brands { grid-template-columns: 1fr 1fr; } }
   .brand { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 3.2svh, 2.5rem) clamp(1.5rem, 3vw, 2.75rem); background: var(--white); }
@@ -389,11 +404,11 @@ const t = {
   .brand-slogan { font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
   .brand--maroon .brand-slogan { color: #f4c2bc; }
   .brand h3 { margin-top: .6rem; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: inherit; } /* không dùng Montserrat: dấu tiếng Việt chồng (ể, ề) bị lệch */
-  .brand-desc { margin-top: .7rem; max-width: 34rem; line-height: 1.6; color: var(--ink-soft); }
+  .brand-desc { margin-top: .6rem; max-width: 34rem; font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-soft); }
   .brand--maroon .brand-desc { color: rgba(255, 255, 255, .8); }
-  .brand dl { width: 100%; margin: clamp(.9rem, 2svh, 1.4rem) 0; border-top: 1px solid var(--hair); }
+  .brand dl { width: 100%; margin: clamp(.6rem, 1.6svh, 1.4rem) 0; border-top: 1px solid var(--hair); }
   .brand--maroon dl, .brand--maroon dl div { border-color: rgba(255, 255, 255, .22); }
-  .brand dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--hair); }
+  .brand dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: clamp(.4rem, 1.1svh, .6rem) 0; border-bottom: 1px solid var(--hair); }
   .brand dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-mute); }
   .brand--maroon dt { color: rgba(255, 255, 255, .6); }
   .brand dd { margin: 0; font-size: var(--fs-sm); }
@@ -408,10 +423,21 @@ const t = {
   .values li { padding-top: 1.25rem; border-top: 1px solid var(--ink); }
   .v-num { display: block; font-family: var(--font-display); font-size: clamp(3rem, 2rem + 2.4vw, 4.6rem); font-weight: 300; line-height: 1; letter-spacing: -0.05em; color: var(--maroon); }
   .values h3 { margin-top: 1.5rem; font-size: var(--fs-2xl); font-weight: 300; letter-spacing: -0.02em; }
+  .values .v-tag { margin-top: .35rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); }
   .values p { margin-top: .8rem; max-width: 30rem; font-size: var(--fs-sm); line-height: 1.65; color: var(--ink-soft); }
+  /* Ảnh công nghệ cạnh tiêu đề (14/12/2026); máy tính: tiêu đề | ảnh trên một hàng, cả phần vẫn gọn một khung hình */
+  .values-photo { aspect-ratio: 16 / 9; margin-bottom: 2.5rem; overflow: hidden; }
+  @media (min-width: 1080px) {
+    .values-sec { padding-block: clamp(2rem, 6svh, 5rem); }
+    .values-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 4vw, 4rem); align-items: end; margin-bottom: clamp(1.5rem, 4svh, 3rem); }
+    .values-top :global(.sec-head) { margin-bottom: 0; }
+    .values-photo { aspect-ratio: auto; height: clamp(170px, 30svh, 300px); margin-bottom: 0; }
+    .v-num { font-size: clamp(2.6rem, 6svh, 4.6rem); }
+    .values h3 { margin-top: clamp(.75rem, 2svh, 1.5rem); }
+  }
 
   /* 7. Lộ trình */
-  .road-sec { padding-block: clamp(4rem, 8vw, 6.5rem); background: var(--stone); }
+  .road-sec { padding-block: clamp(2.5rem, 7svh, 6.5rem); background: var(--stone); }
   @media (min-width: 1080px) {
     /* Đoạn định hướng (từ 2028) của đường ray là nét đứt */
     .road::after { content: ''; position: absolute; left: 50%; right: 0; top: var(--rail); height: 1px; background: repeating-linear-gradient(90deg, var(--stone) 0 6px, transparent 6px 12px); }

@@ -1,12 +1,13 @@
 ---
-// Trang chủ. Thứ tự các phần theo yêu cầu (12/2026); bố cục từng phần giữ như trước, chỉ đổi chỗ và nhãn.
-// Trên máy tính mỗi phần cao đúng một khung hình (trừ thanh menu), chữ ngắn gọn. Không dùng dải sọc trang trí.
-//   1. Màn hình đầu (Hero.astro): đồ họa kỹ thuật số nền sáng + hàng ô kính mờ
-//   3. Con số (nền trắng): tiêu đề + liên kết, hàng bốn con số | bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ)
-//   3. Con số (nền trắng, chỉ số liệu): bốn con số 2×2 | hình vẽ cổng tam quan nửa nét vẽ nửa số hóa
-//   4. Giải pháp (xám đá): dải 7 thẻ, hình đẳng cự; rê chuột đổi sang ảnh di tích
-//   5. Dự án tiêu biểu / khách hàng đối tác (khối đen): dự án tràn khung, chuyển dự án bằng thanh chọn
-//   6. Chuỗi giá trị: dải ảnh chạm gỗ (đã bỏ chữ "digital" theo yêu cầu 12/2026), năm tầng | năm bước (rê chuột tô tầng tương ứng)
+// Trang chủ. Thứ tự (14/12/2026, sau khi so sánh với protontech.vn): ai → phục vụ ai → làm gì → làm thế nào → bằng chứng → liên hệ.
+// Bố cục từng phần giữ như trước, chỉ đổi chỗ. Trên máy tính mỗi phần cao đúng một khung hình (trừ thanh menu), chữ ngắn gọn.
+//   1. Màn hình đầu (Hero.astro)
+//   2. 5 nhóm đối tượng: tiêu đề | mô hình lõi dữ liệu, hàng 5 ô tên nhóm
+//   3. Giải pháp: ba thẻ ảnh, rê chuột hiện mô tả ngắn
+//   4. 5 giai đoạn triển khai: dải ảnh chạm gỗ (đã bỏ chữ "digital", 14/12/2026), năm tầng | năm bước
+//   5. Năng lực triển khai: nhãn + tiêu đề, bốn con số | ảnh đình (không nút liên kết)
+//   6. Dự án: băng chuyền ảnh dự án
+//   + Dải liên hệ cuối trang (CtaBand)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
@@ -15,50 +16,37 @@ import IsoArt from '../components/IsoArt.astro';
 import EcoHub from '../components/EcoHub.astro';
 import BrowserFrame from '../components/BrowserFrame.astro';
 import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, valueChain, caseStudies, stats, comingSoon } = getData(lang);
+const { services, roadmap, caseStudies, stats, comingSoon, audiences } = getData(lang);
 const svcName = (slug: string) => services.find((s) => s.slug === slug)!;
 const pad = (n: number) => String(n).padStart(2, '0');
-const techPhoto = pic('homeTech', lang); // ảnh phần Công nghệ và con người
-// Năm nhóm sử dụng trong Hệ sinh thái → nhóm giải pháp tương ứng (Quản lý, Gìn giữ, Sáng tạo, Kinh doanh, Trải nghiệm)
-const ecoHref = ['/giai-phap/du-lieu-di-san', '/giai-phap/du-lieu-di-san', '/giai-phap/kinh-te-di-san', '/giai-phap/kinh-te-di-san', '/giai-phap/trai-nghiem-so'];
+const techPhoto = pic('homeTech', lang); // ảnh phần Năng lực triển khai (trước đây: Công nghệ và con người)
+// 05 nhóm đối tượng (audiences trong data, dùng chung với trang Giải pháp); mỗi nhóm dẫn tới phần nỗi đau → giải pháp ở trang Giải pháp
+const ecoItems = audiences.map((a) => ({ role: a.role }));
 const t = {
   vi: {
     eco: {
-      label: 'Hệ sinh thái giải pháp', a: 'Một nền tảng dữ liệu,', b: 'cho cả di sản và doanh nghiệp.', art: 'Nền tảng dữ liệu nằm giữa năm nhóm sử dụng',
+      label: '5 nhóm đối tượng phục vụ', a: 'Một nền tảng dữ liệu,', b: 'giải bài toán của năm nhóm khách hàng.', art: 'Nền tảng dữ liệu nằm giữa năm nhóm đối tượng',
       core: 'Nền tảng dữ liệu',
-      items: [
-        { role: 'Quản lý', name: 'Cơ quan nhà nước, xã phường', does: 'Duyệt và cập nhật hồ sơ' },
-        { role: 'Gìn giữ', name: 'Ban quản lý di tích, bảo tàng', does: 'Lưu tư liệu, hiện vật' },
-        { role: 'Sáng tạo', name: 'Làng nghề, hợp tác xã, thương hiệu địa phương', does: 'Kể chuyện, làm sản phẩm' },
-        { role: 'Kinh doanh', name: 'Doanh nghiệp, khu du lịch', does: 'Giới thiệu sản phẩm, tour 360°' },
-        { role: 'Trải nghiệm', name: 'Khách hàng, du khách, cộng đồng', does: 'Khám phá, tra cứu' },
-      ],
     },
-    num: { label: 'Công nghệ và con người', a: 'Di sản và thương hiệu Việt', b: 'lên môi trường số.', link: 'Về chúng tôi' },
-    svc: { label: 'Giải pháp', a: 'Ba nhóm', b: 'giải pháp', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
-    model: { label: 'Chuỗi giá trị', a: 'Số hóa một lần,', b: 'phát huy nhiều lần.', more: 'Cách chúng tôi làm', layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước' },
+    num: { label: 'Năng lực triển khai', a: 'Di sản và thương hiệu Việt', b: 'lên môi trường số.' },
+    svc: { label: 'Giải pháp', a: 'Ba nhóm giải pháp', b: 'và công nghệ đi kèm', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
+    model: { label: '5 giai đoạn triển khai', a: 'Số hóa một lần,', b: 'phát huy nhiều lần.', more: 'Cách chúng tôi làm', layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước' },
     proj: { label: 'Dự án', a: 'Dự án tiêu biểu', b: 'đã triển khai.', more: 'Tất cả dự án', detail: 'Xem dự án', visit: 'Website dự án', prev: 'Dự án trước', next: 'Dự án sau' },
   },
   en: {
     eco: {
-      label: 'Solution ecosystem', a: 'One data platform', b: 'for heritage and businesses alike.', art: 'A data platform used by five groups',
+      label: 'Five client groups', a: 'One data platform', b: 'solving the problems of five client groups.', art: 'A data platform at the centre of five client groups',
       core: 'Data platform',
-      items: [
-        { role: 'Manage', name: 'Public authorities, communes and wards', does: 'Approve and update records' },
-        { role: 'Preserve', name: 'Site boards and museums', does: 'Keep archives and artefacts' },
-        { role: 'Create', name: 'Craft villages, cooperatives, local brands', does: 'Tell stories, make products' },
-        { role: 'Business', name: 'Businesses and tourist sites', does: 'Product showcases, 360° tours' },
-        { role: 'Experience', name: 'Customers, visitors, communities', does: 'Explore and look up' },
-      ],
     },
-    num: { label: 'Technology and people', a: 'Vietnam’s heritage and brands,', b: 'on digital platforms.', link: 'About us' },
-    svc: { label: 'Solutions', a: 'Three', b: 'solution groups', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
-    model: { label: 'Value chain', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before' },
+    num: { label: 'Deployment capability', a: 'Vietnam’s heritage and brands,', b: 'on digital platforms.' },
+    svc: { label: 'Solutions', a: 'Three solution groups', b: 'and the technology behind them', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
+    model: { label: 'Five deployment stages', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before' },
     proj: { label: 'Projects', a: 'Featured projects', b: 'already in use.', more: 'All projects', detail: 'View project', visit: 'Project website', prev: 'Previous project', next: 'Next project' },
   },
 }[lang];
@@ -67,54 +55,28 @@ const t = {
   <Hero />
 
 
-  <!-- 2. HỆ SINH THÁI GIẢI PHÁP: tiêu đề | mô hình lõi dữ liệu có chú thích, hàng 5 ô -->
+  <!-- 2. 05 NHÓM ĐỐI TƯỢNG (hệ sinh thái): tiêu đề | mô hình lõi dữ liệu có chú thích, hàng 5 ô tên nhóm (nỗi đau ở trang Giải pháp) -->
   <section class="eco-sec fit" id="he-sinh-thai" aria-labelledby="h-eco" data-inview>
     <div class="eco-photo" aria-hidden="true"><img src="/images/eco-tech-light.svg" alt="" /></div>
     <div class="eco-head">
       <SectionHead eyebrow={t.eco.label} id="h-eco" a={t.eco.a} b={t.eco.b} stack />
     </div>
-    <div class="eco-art"><EcoHub label={t.eco.art} items={t.eco.items} core={t.eco.core} /></div>
+    <div class="eco-art"><EcoHub label={t.eco.art} items={ecoItems} core={t.eco.core} /></div>
     <!-- Năm nhóm nối thành một chuỗi: đường ray chung, mỗi nhóm một nút vuông, mũi tên giữa các nhóm -->
     <ol class="eco-flow">
-      {t.eco.items.map((e, i) => (
+      {audiences.map((e, i) => (
         <li>
-          <a href={L(ecoHref[i])}>
+          <a href={L('/giai-phap#khach-hang')}>
             <span class="ef-node" aria-hidden="true"></span>
             <span class="ef-meta"><span class="ef-num">{pad(i + 1)}</span><span class="ef-role">{e.role}</span></span>
-            <strong>{e.name}</strong>
+            <strong>{e.title}</strong>
             <span class="ef-go" aria-hidden="true"><Icon name="arrow" size={16} /></span>
           </a>
         </li>
       ))}
     </ol>
   </section>
-
-  <!-- 3. CON SỐ (nền trắng): cột trái tiêu đề + liên kết ở trên, hàng bốn con số ở dưới | cột phải bản vẽ 2D mặt đứng ngôi đình (khối xám phẳng, lưới đo, điểm đỏ) -->
-  <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
-    <!-- Máy tính dùng bản đã gộp sẵn hiệu ứng mờ → rõ từ trái sang phải (tools/lam-anh-dau-trang.mjs); màn hẹp dùng ảnh gốc -->
-    <div class="num-photo" aria-hidden="true" data-inview>
-      <picture>
-        <source media="(min-width: 1080px)" srcset="/images/trang-chu/cong-nghe.webp" />
-        <img class="photo" src={techPhoto.src} alt="" loading="lazy" decoding="async" style={`object-position:${techPhoto.pos}`} />
-      </picture>
-    </div>
-    <div class="num-copy">
-      <div class="num-head">
-        <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} href={L('/gioi-thieu')} label={t.num.link} stack />
-      </div>
-      <dl class="num-grid">
-        {stats.map((x) => (
-          <div class="num-cell">
-            <dt>{x.label}</dt>
-            <dd class="num-big">{x.text ? <span class="stat-text">{x.text}</span> : <>{x.prefix && <span class="stat-pre">{x.prefix.trim()} </span>}<span data-count={x.value}>{x.value}</span>{x.suffix}</>}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-    <div class="num-art" aria-hidden="true"></div>
-  </section>
-
-  <!-- 4. GIẢI PHÁP: dải ảnh tràn khung, mỗi giải pháp một ô ảnh; một đường kẻ ngang chạy qua giữa cả dải,
+  <!-- 3. GIẢI PHÁP: dải ảnh tràn khung, mỗi giải pháp một ô ảnh; một đường kẻ ngang chạy qua giữa cả dải,
        trên đường là nút tròn kính mờ chứa biểu tượng; dưới cùng nhãn tình trạng + tên (rê chuột hiện mô tả ngắn) -->
   <section class="svc-sec fit" id="giai-phap" aria-labelledby="h-svc" data-inview>
     <div class="container svc-in">
@@ -148,8 +110,56 @@ const t = {
     </div>
   </section>
 
+  <!-- 4. 05 GIAI ĐOẠN TRIỂN KHAI (roadmap trong data, thay chuỗi giá trị cũ): dải ảnh chạm gỗ (không chữ), năm tầng | năm bước -->
+  <section class="model-sec fit" id="chuoi-gia-tri" aria-labelledby="h-model" data-inview>
+    <div class="word-band" aria-hidden="true">
+      <Photo {...pic('wordBand', lang)} sizes="100vw" />
+    </div>
+    <div class="container chain" data-steps>
+      <div class="chain-side">
+        <SectionHead class="chain-head" eyebrow={t.model.label} id="h-model" a={t.model.a} b={t.model.b} href={L('/giai-phap#lo-trinh')} label={t.model.more} stack />
+        <div class="chain-art"><IsoArt name="chain" label={t.model.layers} /></div>
+      </div>
+      <ol class="chain-steps">
+        {roadmap.map((step, i) => (
+          <li class:list={['step', { 'is-now': i === 0 }]} data-step={i}>
+            <span class="step-num">{pad(i + 1)}</span>
+            <h3>{step.title}</h3>
+            <ul class="step-links">
+              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug).chip}</a></li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-  <!-- 5. DỰ ÁN: nền trắng, tiêu đề lớn | băng chuyền ảnh dự án: ảnh giữa lớn, hai bên hé ảnh dự án kề, nút tròn trái phải, lướt vòng -->
+  <!-- 5. NĂNG LỰC TRIỂN KHAI (nền trắng): cột trái nhãn + tiêu đề ở trên, hàng bốn con số ở dưới | ảnh đình mờ dần bên phải -->
+  <section class="num-sec fit" id="con-so" aria-labelledby="h-num" data-inview>
+    <!-- Máy tính dùng bản đã gộp sẵn hiệu ứng mờ → rõ từ trái sang phải (tools/lam-anh-dau-trang.mjs); màn hẹp dùng ảnh gốc -->
+    <div class="num-photo" aria-hidden="true" data-inview>
+      <picture>
+        <source media="(min-width: 1080px)" srcset="/images/trang-chu/cong-nghe.webp" />
+        <img class="photo" src={techPhoto.src} alt="" loading="lazy" decoding="async" style={`object-position:${techPhoto.pos}`} />
+      </picture>
+    </div>
+    <div class="num-copy">
+      <div class="num-head">
+        <SectionHead eyebrow={t.num.label} id="h-num" a={t.num.a} b={t.num.b} stack />
+      </div>
+      <dl class="num-grid">
+        {stats.map((x) => (
+          <div class="num-cell">
+            <dt>{x.label}</dt>
+            <dd class="num-big">{x.text ? <span class="stat-text">{x.text}</span> : <>{x.prefix && <span class="stat-pre">{x.prefix.trim()} </span>}<span data-count={x.value}>{x.value}</span>{x.suffix}</>}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="num-art" aria-hidden="true"></div>
+  </section>
+
+  <!-- 6. DỰ ÁN: nền trắng, tiêu đề lớn | băng chuyền ảnh dự án: ảnh giữa lớn, hai bên hé ảnh dự án kề, nút tròn trái phải, lướt vòng -->
   <section class="proj-sec fit" id="du-an-noi-bat" aria-labelledby="h-proj" data-inview>
     <SectionHead class="proj-head" eyebrow={t.proj.label} id="h-proj" href={L('/du-an')} label={t.proj.more} />
     <div class="pc" data-pcar aria-roledescription="carousel" aria-label={t.proj.label}>
@@ -178,29 +188,8 @@ const t = {
     </div>
   </section>
 
-  <!-- 6. CHUỖI GIÁ TRỊ (DIGITAL): dải chữ "digital" trên ảnh chạm gỗ, năm tầng | năm bước – phần cuối trang -->
-  <section class="model-sec fit" id="chuoi-gia-tri" aria-labelledby="h-model" data-inview>
-    <div class="word-band" aria-hidden="true">
-      <Photo {...pic('wordBand', lang)} sizes="100vw" />
-    </div>
-    <div class="container chain" data-steps>
-      <div class="chain-side">
-        <SectionHead class="chain-head" eyebrow={t.model.label} id="h-model" a={t.model.a} b={t.model.b} href={L('/giai-phap#lo-trinh')} label={t.model.more} stack />
-        <div class="chain-art"><IsoArt name="chain" label={t.model.layers} /></div>
-      </div>
-      <ol class="chain-steps">
-        {valueChain.map((step, i) => (
-          <li class:list={['step', { 'is-now': i === 0 }]} data-step={i}>
-            <span class="step-num">{pad(i + 1)}</span>
-            <h3>{step.title}</h3>
-            <ul class="step-links">
-              {step.solutions.map((slug) => <li><a href={L(`/giai-phap/${slug}`)}>{svcName(slug).chip}</a></li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  <!-- Dải liên hệ cuối trang (CtaBand, dùng chung với các trang con) -->
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -218,7 +207,7 @@ const t = {
     .proj-sec.fit .pc { min-height: 0; }
     /* Phần cuối trang: cao tối thiểu một khung hình nhưng được cao thêm, để nền xám còn 28px dưới hàng 05 thay vì sát mép */
     .model-sec.fit { height: auto; min-height: max(640px, calc(100svh - var(--header-h) - 1px)); }
-    .model-sec.fit .chain { padding-block: calc(var(--sec-pad) * .75) calc(var(--sec-pad) * .75 + 1.75rem); }
+    .model-sec.fit .chain { padding-block: calc(var(--sec-pad) * .75) calc(var(--sec-pad) * .75 + .5rem); }
   }
 
   /* Đầu các phần: components/SectionHead.astro (nhãn + tiêu đề hai tông + nút), ở đây chỉ chỉnh khoảng cách */
@@ -345,10 +334,8 @@ const t = {
   /* ===== 4. Chuỗi giá trị ===== */
   /* Nền xám đá: xen kẽ với Dự án (trắng) phía trên → nhịp trắng · xám · trắng · xám từ Giải pháp trở xuống */
   .model-sec { display: flex; flex-direction: column; background: var(--stone); }
-  .word-band { position: relative; isolation: isolate; flex: none; display: flex; align-items: flex-end; height: clamp(150px, 26svh, 280px); overflow: hidden; background: var(--lacquer); }
+  .word-band { position: relative; isolation: isolate; flex: none; height: clamp(150px, 26svh, 280px); overflow: hidden; background: var(--lacquer); }
   .word-band :global(.photo) { position: absolute; inset: 0; z-index: -2; }
-  .word-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 9, 12, .25), rgba(8, 9, 12, .6)); }
-  .word { display: block; width: 100%; padding-left: calc(var(--gutter) - .04em); font-family: var(--font-display); font-size: var(--fs-display); font-weight: 300; line-height: .82; letter-spacing: -0.06em; color: rgba(255, 255, 255, .92); white-space: nowrap; }
 
   .chain { flex: 1; display: grid; gap: 2rem; min-height: 0; padding-block: clamp(2rem, 5svh, 3.5rem); }
   .chain-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
@@ -373,10 +360,12 @@ const t = {
     .chain-art { position: relative; flex: 1; display: block; align-self: stretch; min-height: 160px; max-height: 440px; margin-top: 1.5rem; }
     .chain-art :global(.iso) { position: absolute; inset: 0; width: 100%; height: 100%; }
     .chain-steps { align-self: center; }
-    .step { grid-template-columns: auto minmax(0, 1fr) auto; }
+    /* Tên giai đoạn dài (05 giai đoạn, Bộ nội dung chuẩn) có thể xuống hai dòng: thu khoảng đệm để cả phần vừa một khung hình */
+    .step { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: clamp(.55rem, 1.5svh, 1.4rem); }
+    .word-band { height: clamp(120px, 20svh, 280px); }
     .step-links { grid-column: 3; justify-content: flex-end; }
     /* Màn thấp (1280 × 800): chữ bước nhỏ lại theo chiều cao để tên dài vẫn một dòng, cả phần vừa một khung hình */
-    .step h3 { font-size: min(var(--fs-2xl), 3.4svh); }
+    .step h3 { font-size: min(var(--fs-2xl), 3.1svh); }
     .chain-steps:hover .step:not(:hover) { opacity: .45; }
   }
 
@@ -513,12 +502,10 @@ const t = {
     .proj-sec.is-in .pc-slide.is-current :global(.pc-frame) { animation: rv-rise var(--rv-dur) var(--ease-out) calc(var(--rv-step) * 6) backwards; }
     .proj-sec.is-in .pc-btn { animation: pc-pop var(--rv-dur) cubic-bezier(.3, 1.5, .5, 1) calc(var(--rv-step) * 7) backwards; }
 
-    /* Chuỗi giá trị: ảnh chạm gỗ thu nhẹ, chữ "digital" trồi lên từ mép dưới dải ảnh;
+    /* Chuỗi giá trị: ảnh chạm gỗ thu nhẹ;
        tiêu đề trượt lên, năm tầng xếp chồng từ dưới lên, năm bước lướt vào từ phải */
     .model-sec.is-pending :is(.chain-side > *, .chain-steps > li), .model-sec.is-pending :global(.slab) { opacity: 0; }
-    .model-sec.is-pending .word { transform: translateY(100%); }
     .model-sec.is-in .word-band :global(.photo) { animation: pc-zoom var(--rv-dur) var(--ease-out) backwards; }
-    .model-sec.is-in .word { animation: word-up var(--rv-dur) cubic-bezier(.2, .8, .2, 1) calc(var(--rv-step) * 1) backwards; }
     .model-sec.is-in .chain-side > * { animation: eco-up var(--rv-dur) var(--ease-out) backwards; }
     .model-sec.is-in .chain-side > :nth-child(1) { animation-delay: calc(var(--rv-step) * 1); }
     .model-sec.is-in .chain-side > :nth-child(2) { animation-delay: calc(var(--rv-step) * 2); }
@@ -543,5 +530,5 @@ const t = {
   @keyframes pc-open { from { clip-path: inset(0 18%); } to { clip-path: inset(0 0); } }
   @keyframes pc-zoom { from { transform: scale(1.14); } }
   @keyframes pc-pop { from { opacity: 0; transform: scale(.4); } }
-  @keyframes word-up { from { transform: translateY(100%); } }
 </style>
+

@@ -23,7 +23,7 @@ import { getData, getVideos, type ServiceSlug } from '../data';
 interface Props { slug: ServiceSlug }
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
-const { services, caseStudies, comingSoon } = getData(lang);
+const { services, caseStudies, comingSoon, audiences, technologies } = getData(lang);
 const idx = services.findIndex((x) => x.slug === Astro.props.slug);
 const s = services[idx];
 const others = services.map((x, i) => ({ ...x, i })).filter((x) => x.slug !== s.slug);
@@ -31,7 +31,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // Chức năng đã làm được (đã triển khai hoặc làm theo yêu cầu) | chức năng mới là định hướng (đang phát triển, thử nghiệm).
 // Mục con chưa có chức năng nào làm được (tên đã ghi "định hướng") thì liệt kê các chức năng định hướng của nó;
 // mục con đã có chức năng làm được thì chỉ liệt kê phần đó, phần định hướng gom vào một dòng dưới lưới.
-const isReady = (f: { status: string }) => f.status === 'live' || f.status === 'custom';
+// partner (hợp tác triển khai) cũng được liệt kê, kèm chữ "hợp tác triển khai"
+const isReady = (f: { status: string }) => f.status === 'live' || f.status === 'custom' || f.status === 'partner';
 const parts = s.parts.map((p) => {
   const ready = p.features.filter(isReady);
   return { ...p, onlyPlanned: ready.length === 0, list: ready.length ? ready : p.features };
@@ -41,6 +42,9 @@ const planned = parts.filter((p) => !p.onlyPlanned).flatMap((p) => p.features.fi
 const videos = getVideos('chi-tiet').filter((v) => v.service === s.slug).map((v) => ({ ...v, text: v[lang] })).slice(0, 2);
 const cases = s.proof ? caseStudies.slice(0, 2 - videos.length) : [];
 const hasDemo = videos.length + cases.length > 0;
+// Ai sử dụng: lấy từ 05 nhóm đối tượng (audiences); công nghệ tương ứng: từ 08 nhóm công nghệ (technologies)
+const forWho = audiences.filter((a) => a.solutions.includes(s.slug)).map((a) => a.title);
+const techs = technologies.filter((x) => x.solutions.includes(s.slug));
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const t = {
   vi: {
@@ -50,7 +54,8 @@ const t = {
     problem: 'Vấn đề cần giải quyết',
     how: 'Cách vận hành',
     features: 'Hạng mục',
-    featuresLead: 'Có thể làm riêng từng hạng mục hoặc kết hợp theo lộ trình.',
+    featuresLead: 'Phạm vi chọn theo bài toán, hiện trạng dữ liệu, ngân sách và mức sẵn sàng công nghệ; phần chưa hoàn thiện ghi là định hướng hoặc hợp tác triển khai.',
+    partner: 'hợp tác triển khai', tech: 'Công nghệ ứng dụng', techAll: 'Xem 8 nhóm công nghệ', value: 'Giá trị:',
     planned: 'Định hướng phát triển',
     outputs: 'Sản phẩm đầu ra',
     forWho: 'Ai sử dụng',
@@ -71,7 +76,8 @@ const t = {
     problem: 'The problem',
     how: 'How it works',
     features: 'What it covers',
-    featuresLead: 'Each part can be delivered on its own or combined along the roadmap.',
+    featuresLead: 'Scope follows the problem, the data, the budget and technology readiness; anything not yet complete is marked as in development or with partners.',
+    partner: 'with partners', tech: 'Technologies applied', techAll: 'See all eight technology groups', value: 'Value:',
     planned: 'In development',
     outputs: 'Outputs',
     forWho: 'Who uses it',
@@ -102,6 +108,7 @@ const t = {
         <p class="eyebrow sd-meta">{t.group}</p>
         <h1>{s.title}</h1>
         <p class="sd-lead">{s.short}</p>
+        <p class="sd-value"><strong>{t.value}</strong> {s.value}</p>
         <div class="sd-cta">
           <SplitButton href={L('/lien-he')} label={t.contact} tone="maroon" />
           {hasDemo && <a class="sd-jump" href="#demo">{t.demo}<Icon name="arrow" size={15} /></a>}
@@ -127,23 +134,25 @@ const t = {
     </div>
   </section>
 
-  <!-- 3. Các mục con: đầu cột (tên nhóm + hình đẳng cự) | lưới ô, mỗi ô một mục con và các chức năng của nó -->
-  <section class="band band--stone" aria-labelledby="h-feat">
-    <div class:list={['container feat-wrap', { 'feat-wrap--wide': parts.length >= 4 }]}>
+  <!-- 3. Các mục con. Máy tính: đầu phần một dòng (tên nhóm + công nghệ ứng dụng | phạm vi), các mục con một hàng ngang
+       (2, 3 hoặc 4 ô) để cả phần vừa một khung hình -->
+  <section class="band band--stone feat-sec" aria-labelledby="h-feat">
+    <div class="container feat-wrap" style={`--cols:${parts.length}`}>
       <div class="feat-head">
         <p class="eyebrow">{t.features}</p>
-        <h2 id="h-feat">{s.name}</h2>
+        <div class="feat-title">
+          <h2 id="h-feat">{s.chip}</h2>
+          <p class="sd-tech"><span class="sd-tech-label">{t.tech}:</span> {techs.map((x) => x.name).join(' · ')}. <a href={L('/giai-phap#cong-nghe')}>{t.techAll}</a></p>
+        </div>
         <p class="feat-lead">{t.featuresLead}</p>
-        <div class="feat-art"><IsoArt name={s.art} /></div>
       </div>
       <div class="feats-col">
         <div class:list={['feats', { 'feats--3': parts.length === 3 }]}>
           {parts.map((p, i) => (
             <article class:list={['feat', { 'is-planned': p.onlyPlanned }]} id={p.id} data-reveal style={`--d:${(i % 3) * 70}ms`}>
-              <div class="feat-top"><span class="feat-num">{pad(i + 1)}</span></div>
-              <h3>{p.name}</h3>
+              <h3><span class="feat-num">{pad(i + 1)}</span>{p.name}</h3>
               <p>{p.text}</p>
-              <ul class="feat-list">{p.list.map((f) => <li>{f.title}</li>)}</ul>
+              <ul class="feat-list">{p.list.map((f) => <li>{f.title}{f.status === 'partner' && <span class="partner"> ({t.partner})</span>}</li>)}</ul>
             </article>
           ))}
         </div>
@@ -164,7 +173,7 @@ const t = {
     )}
     <div class="out-cell section--maroon">
       <p class="eyebrow">{t.forWho}</p>
-      <ul class="rows rows--big rows--light">{s.forWho.map((o, i) => <li><span class="num">{pad(i + 1)}</span><span>{o}</span></li>)}</ul>
+      <ul class="rows rows--big rows--light">{forWho.map((o, i) => <li><span class="num">{pad(i + 1)}</span><span>{o}</span></li>)}</ul>
     </div>
   </section>
 
@@ -273,6 +282,12 @@ const t = {
   .sd-meta { margin: 0; }
   .sd-hero h1 { max-width: 16ch; font-size: var(--fs-4xl); font-weight: 300; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
   .sd-lead { max-width: 34rem; font-size: var(--fs-lead); line-height: 1.5; }
+  .sd-value { max-width: 34rem; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
+  .sd-value strong { font-weight: 600; color: var(--maroon); }
+  .sd-tech { margin-top: .7rem; max-width: 46rem; font-size: var(--fs-sm); line-height: 1.55; }
+  .sd-tech-label { font-weight: 600; color: var(--maroon); }
+  .sd-tech a { color: var(--maroon); white-space: nowrap; }
+  .feat-list .partner { font-weight: 400; color: var(--ink-soft); }
   .sd-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: .5rem; }
   .sd-jump { display: inline-flex; align-items: center; gap: .45rem; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: .2rem; }
   .sd-jump:hover { color: var(--maroon); border-color: var(--maroon); }
@@ -283,6 +298,8 @@ const t = {
     .sd-hero { grid-template-columns: 1fr 1fr; min-height: clamp(340px, 48vh, 540px); }
     .sd-copy { justify-content: space-between; padding-right: clamp(2rem, 4vw, 4rem); }
     .sd-photo { aspect-ratio: auto; }
+    /* Tên nhóm dài (Bộ nội dung chuẩn): chữ co theo chiều cao màn hình, ba dòng là đủ */
+    .sd-hero h1 { max-width: 20ch; font-size: min(var(--fs-4xl), 7svh); }
   }
 
   /* ===== Phần nội dung: một khung hình mỗi phần ===== */
@@ -290,7 +307,7 @@ const t = {
   .band--stone { background: var(--stone); }
   .band--line { border-top: 1px solid var(--hair); }
   /* Demo trợ lý: khoảng đệm nhỏ hơn để câu trả lời dài nhất vẫn vừa một khung hình ở 1280 × 800 */
-  .band--ai { padding-block: clamp(2rem, 5svh, 4rem); }
+  .band--ai { padding-block: clamp(1.5rem, 4svh, 4rem); }
   .two { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
   .problem { max-width: 34ch; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.4; letter-spacing: -0.01em; }
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
@@ -320,7 +337,7 @@ const t = {
   /* Ô mục con: số và tên sát nhau, gọn để bốn ô (2 × 2) vừa một khung hình */
   .feats .feat { gap: .55rem; padding: clamp(1.1rem, 1.6vw, 1.5rem); }
   .feats .feat-top { margin-bottom: 0; }
-  .feats .feat-num { font-size: var(--fs-lg); }
+  .feats .feat-num { display: block; margin-bottom: .3rem; font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); }
   .feat-list { display: grid; gap: .1rem; list-style: none; margin: .35rem 0 0; padding: .6rem 0 0; border-top: 1px solid var(--hair); }
   .feat-list li { position: relative; padding: .28rem 0 .28rem 1.05rem; font-size: var(--fs-sm); font-weight: 500; line-height: 1.4; }
   .feat-list li::before { content: ''; position: absolute; left: 0; top: .78em; width: 6px; height: 6px; background: var(--maroon); }
@@ -328,18 +345,15 @@ const t = {
   .feat.is-planned .feat-list li::before { background: transparent; box-shadow: inset 0 0 0 1px var(--maroon); }
   @media (min-width: 720px) { .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1080px) {
-    .feat-wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(3rem, 5vw, 6rem); }
-    .feats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .feat-art { display: grid; place-items: center start; flex: 1; width: 100%; min-height: 0; padding-top: 2rem; }
-    .feat-art :global(.iso) { width: 100%; max-width: 260px; max-height: min(240px, 26svh); }
-    /* Bốn mục con (Trải nghiệm số): đầu phần thành một dòng phía trên, bốn ô một hàng để vừa một khung hình */
-    .feat-wrap--wide { grid-template-columns: 1fr; gap: clamp(1.5rem, 3svh, 2.5rem); }
-    .feat-wrap--wide .feat-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(2rem, 5vw, 5rem); }
-    .feat-wrap--wide .feat-head .eyebrow { grid-column: 1 / -1; }
-    .feat-wrap--wide .feat-head h2 { max-width: none; }
-    .feat-wrap--wide .feat-lead { margin: 0 0 .4rem; }
-    .feat-wrap--wide .feat-art { display: none; }
-    .feat-wrap--wide .feats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .feat-sec { padding-block: clamp(1.5rem, 3.5svh, 4rem); }
+    .feat-wrap { grid-template-columns: 1fr; gap: clamp(1rem, 2.6svh, 2rem); }
+    .feat-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; column-gap: clamp(2rem, 5vw, 5rem); }
+    .feat-head .eyebrow { grid-column: 1 / -1; }
+    .feat-head h2 { max-width: none; font-size: min(var(--fs-3xl), 5.4svh); }
+    .feat-lead { margin: 0; max-width: none; }
+    .feats { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+    .feats .feat { padding: clamp(.9rem, 2svh, 1.4rem) clamp(1rem, 1.4vw, 1.4rem); }
+    .feat-list li { padding-block: .18rem; }
   }
 
   /* Đầu ra | ai sử dụng */

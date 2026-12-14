@@ -1,6 +1,6 @@
 ---
 // Trang Tin tức (thiết kế lại, cùng kiểu trang Giải pháp và Dự án):
-//   phần đầu: tiêu đề, đoạn dẫn, số bài, ngày cập nhật | ảnh công ty
+//   phần đầu: tiêu đề, đoạn dẫn | ảnh công ty
 //   → bài mới nhất: ảnh lớn | chữ, gọn trong lề
 //   → các bài khác: hàng danh mục (số · ngày · tên + tóm tắt · nhóm giải pháp · ảnh nhỏ)
 //   → dải liên hệ cuối trang (giữ kiểu cũ). Không hiện tên tác giả (dữ liệu đang là tên giữ chỗ).
@@ -11,7 +11,7 @@ import SplitButton from '../components/SplitButton.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import { getLang, localizePath, formatDate } from '../i18n';
-import { getPosts, postCategory, readingMinutes } from '../i18n/posts';
+import { getPosts, postCategory } from '../i18n/posts';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
@@ -21,14 +21,13 @@ const [first, ...rest] = posts;
 const pad = (n: number) => String(n).padStart(2, '0');
 const cat = (slug: string) => postCategory(slug, lang, services);
 const fmt = (d: Date) => formatDate(d, lang);
-const mins = readingMinutes;
 const t = {
   vi: {
     title: 'Tin tức',
     desc: 'Góc nhìn về công nghệ di sản, dữ liệu và AI, công nghiệp văn hóa và cộng đồng Kể Miền Di Sản.',
     hero: 'Tin tức và góc nhìn',
     lead: 'Chia sẻ từ đội ngũ Nam Kinh Digital về công nghệ di sản, dữ liệu và cộng đồng Kể Miền Di Sản.',
-    count: 'bài viết', updated: 'Cập nhật', read: 'Đọc bài', min: 'phút đọc',
+    read: 'Đọc bài',
     latest: 'Bài mới nhất', more: 'Các bài khác',
   },
   en: {
@@ -36,19 +35,14 @@ const t = {
     desc: 'Perspectives on heritage technology, data and AI, cultural industries and the Ke Mien Di San community.',
     hero: 'News and perspectives',
     lead: 'From the Nam Kinh Digital team: heritage technology, data and the Ke Mien Di San community.',
-    count: 'articles', updated: 'Updated', read: 'Read article', min: 'min read',
+    read: 'Read article',
     latest: 'Latest article', more: 'More articles',
   },
 }[lang];
 ---
 <BaseLayout title={t.title} description={t.desc}>
-  <!-- Phần đầu: đường dẫn, tiêu đề, đoạn dẫn, số bài | ảnh công ty -->
-  <PageHero title={t.hero} lead={t.lead} crumbs={[{ label: t.title }]} photo="newsHero">
-    <dl class="hero-facts">
-      <div><dt>{t.count}</dt><dd>{pad(posts.length)}</dd></div>
-      {first && <div><dt>{t.updated}</dt><dd>{fmt(first.data.date)}</dd></div>}
-    </dl>
-  </PageHero>
+  <!-- Phần đầu: đường dẫn, tiêu đề, đoạn dẫn | ảnh công ty (đã bỏ ô số bài và ngày cập nhật, 14/12/2026) -->
+  <PageHero title={t.hero} lead={t.lead} crumbs={[{ label: t.title }]} photo="newsHero" />
 
   <!-- Bài mới nhất -->
   {first && (
@@ -63,7 +57,6 @@ const t = {
             <p class="meta">
               <a class="chip" href={L(cat(first.data.category).href)}>{cat(first.data.category).name}</a>
               <time datetime={first.data.date.toISOString()}>{fmt(first.data.date)}</time>
-              <span>{mins(first.body)} {t.min}</span>
             </p>
             <h3><a href={L(`/tin-tuc/${first.id}`)}>{first.data.title}</a></h3>
             <p class="feat-desc">{first.data.description}</p>
@@ -88,7 +81,6 @@ const t = {
                   <p class="meta">
                     <span class="chip">{cat(p.data.category).name}</span>
                     <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
-                    <span>{mins(p.body)} {t.min}</span>
                   </p>
                   <h3><a href={L(`/tin-tuc/${p.id}`)}>{p.data.title}</a></h3>
                   <p class="row-desc">{p.data.description}</p>
@@ -110,10 +102,6 @@ const t = {
   .eyebrow { margin-bottom: clamp(1.25rem, 2.5vw, 2rem); }
 
   /* ===== Phần đầu ===== */
-  .hero-facts { width: 100%; max-width: 34rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin: 0; }
-  .hero-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--ink); }
-  .hero-facts dt { font-size: var(--fs-sm); color: var(--ink-soft); }
-  .hero-facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 1.3rem + 1.4vw, 2.8rem); font-weight: 300; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
   /* Dòng thông tin dùng chung: nhóm giải pháp · ngày · thời gian đọc */
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; font-size: var(--fs-sm); color: var(--ink-mute); }

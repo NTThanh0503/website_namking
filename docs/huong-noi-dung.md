@@ -1,13 +1,13 @@
 # Hướng nội dung website NAM KINH GROUP
 
-Viết theo tài liệu *Kế hoạch định hướng thương hiệu – sản phẩm – truyền thông Nam Kinh Digital, giai đoạn 2027* (thay cho tài liệu chiến lược 2027–2029 trước đây).
+Viết theo tài liệu *Kế hoạch định hướng thương hiệu – sản phẩm – truyền thông Nam Kinh Digital, giai đoạn 2027*, cập nhật theo **Bộ nội dung chuẩn 12/2026** của quản lý (định vị 1 · 5 nhóm đối tượng · 3 nhóm giải pháp · 8 nhóm công nghệ · 5 giai đoạn · 3 giá trị). Khi hai tài liệu khác nhau, theo Bộ nội dung chuẩn; giữ đúng số lượng và tên gọi các nhóm trên mọi kênh.
 
 ## 1. Định vị
 
 - **Website thuộc**: NAM KINH GROUP. Thương hiệu công nghệ đứng tên giải pháp là **Nam Kinh Digital**.
-- **Định vị**: Nền tảng công nghệ phát triển giá trị di sản.
-- **Thông điệp**: Đánh thức giá trị di sản bằng công nghệ.
-- **Chuỗi giá trị**: Thu thập và số hóa → Chuẩn hóa, quản lý dữ liệu → Trải nghiệm và trí tuệ nhân tạo → Sáng tạo sản phẩm → Phát huy giá trị văn hóa và du lịch.
+- **Định vị**: Công nghệ cho di sản và công nghiệp văn hóa (Technology for Heritage & Cultural Industries).
+- **Khẩu hiệu**: Số hóa một lần – Phát huy nhiều lần.
+- **5 giai đoạn triển khai** (bộ duy nhất, `roadmap` trong `src/data/site.ts`, thay "chuỗi giá trị" và "lộ trình số hóa" cũ): Khảo sát và kiến tạo dữ liệu → Số hóa và mô hình hóa → Phát triển nền tảng và tích hợp công nghệ → Phát triển trải nghiệm và khai thác giá trị → Vận hành thông minh và mở rộng. Mỗi giai đoạn có dòng "Bàn giao" (`output`).
 - **Đối tượng** (ngôn ngữ hướng đến tổ chức; trải nghiệm của du khách dùng để minh họa hiệu quả):
   1. Cơ quan quản lý; xã, phường; ban quản lý di tích; bảo tàng
   2. Khu du lịch, làng cổ, điểm đến, doanh nghiệp du lịch
@@ -20,9 +20,9 @@ Yêu cầu 12/2026 (mục B.4) gộp bảy nhóm cũ thành ba. Mỗi nhóm chia
 
 | # | Nhóm | Đường dẫn | Mục con (gộp từ nhóm cũ) |
 |---|---|---|---|
-| 1 | Dữ liệu di sản | `/giai-phap/du-lieu-di-san` | Kiểm kê và hồ sơ số (`so-hoa-di-san`) · Kho dữ liệu và kết nối (`co-so-du-lieu`) |
-| 2 | Trải nghiệm số | `/giai-phap/trai-nghiem-so` | Cổng di sản số, bản đồ, mã QR · Tham quan ảo 360° và 3D (`trai-nghiem-360-3d`) · Bản sao số (`ban-sao-so`) · Trợ lý thuyết minh, định hướng (`tri-tue-nhan-tao`) |
-| 3 | Kinh tế di sản và kinh tế đêm | `/giai-phap/kinh-te-di-san` | Nội dung và sản phẩm văn hóa (`noi-dung-van-hoa`) · Tuyến tham quan và trải nghiệm (`du-lich-di-san`) · Kinh tế đêm, định hướng |
+| 1 | Hạ tầng dữ liệu và quản trị số | `/giai-phap/du-lieu-di-san` | Kiểm kê và hồ sơ số (`so-hoa-di-san`) · Kho dữ liệu và kết nối (`co-so-du-lieu`) |
+| 2 | Công nghệ không gian và trải nghiệm thông minh | `/giai-phap/trai-nghiem-so` | Cổng di sản số, bản đồ, mã QR · Tham quan ảo 360° và 3D (`trai-nghiem-360-3d`) · Bản sao số (`ban-sao-so`) · Trợ lý thuyết minh, định hướng (`tri-tue-nhan-tao`) |
+| 3 | Công nghệ công nghiệp văn hóa và kinh tế di sản | `/giai-phap/kinh-te-di-san` | Nội dung và sản phẩm văn hóa (`noi-dung-van-hoa`) · Tuyến tham quan và trải nghiệm (`du-lich-di-san`) · Kinh tế đêm, định hướng |
 
 Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 sang nhóm mới: danh sách giống nhau ở `astro.config.mjs`, `vercel.json`, `public/_redirects`.
 
@@ -32,10 +32,10 @@ Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 
 
 | Trang | Nội dung chính |
 |---|---|
-| Trang chủ | Ảnh di tích thật + thông điệp · giới thiệu ngắn và con số · hệ thẻ 7 giải pháp · chuỗi giá trị 5 bước · dự án nổi bật |
-| Giới thiệu | Chúng tôi là ai · tầm nhìn, sứ mệnh · khác biệt · hai thương hiệu · giá trị cốt lõi · lộ trình · đội ngũ |
-| Giải pháp | Cách đọc tình trạng · 7 thẻ giải pháp · phân biệt 360°/3D/bản sao số · chuỗi giá trị · khách hàng |
-| Dự án | Cổng di sản số Bình Minh, Đại Xuyên · mô hình mẫu (ghi rõ là minh họa) |
+| Trang chủ | Giữ bố cục 6 phần (thử thứ tự 8 khối của Bộ nội dung chuẩn ngày 14/12/2026 rồi trả lại): màn hình đầu · 5 nhóm đối tượng (sơ đồ lõi dữ liệu) · Công nghệ và con người (4 con số) · 3 nhóm giải pháp · dự án nổi bật · 5 giai đoạn triển khai |
+| Giới thiệu | Chúng tôi là ai · tầm nhìn, triết lý phát triển, 4 ý sứ mệnh · bảng 5 nhóm đối tượng (nỗi đau → giải pháp) · khác biệt · hai thương hiệu · 3 giá trị mang lại (Bảo tồn – Phát huy – Phát triển) · lộ trình |
+| Giải pháp | 3 nhóm giải pháp · 8 nhóm công nghệ nền tảng (lưới 4 × 2, mỗi ô ghi nhóm giải pháp áp dụng) · phân biệt 360°/3D/bản sao số · 5 giai đoạn · 5 nhóm đối tượng (nỗi đau, giải pháp phù hợp) |
+| Dự án | Cổng di sản số Bình Minh, Đại Xuyên, mỗi dự án có hồ sơ theo chuẩn case study (bối cảnh, nhóm giải pháp, công nghệ, đầu ra; tiến độ và hiệu quả chỉ hiện khi có) · mô hình mẫu (ghi rõ là minh họa) |
 | Tin tức | Bài viết (chuyên mục tạm dùng nhóm giải pháp) |
 
 ## 4. Nguyên tắc viết
@@ -46,6 +46,15 @@ Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 
 - **Dữ liệu**: nói rõ quyền sở hữu, quyền sử dụng, sao lưu, xuất dữ liệu; không dùng dữ liệu di sản của cơ quan khác khi chưa được phép. Lượt quét QR không phải lượt khách thực tế.
 - **Nội dung văn hóa**: phân biệt dữ kiện lịch sử, truyền tích và sáng tạo.
 - **Giọng văn**: xưng "chúng tôi", rõ ràng, tôn trọng di sản, ưu tiên hình ảnh thật.
+
+**Một bộ dữ liệu, dùng chung** (`src/data/site.ts` / `site.en.ts`):
+- `audiences`: 5 nhóm đối tượng (role, title, pain, fit, solutions). Mục "Ai sử dụng" ở trang chi tiết giải pháp lấy từ đây.
+- `technologies`: 8 nhóm công nghệ (tên tiếng Anh gốc giữ nguyên). Mục "Công nghệ ứng dụng" ở trang chi tiết lấy từ đây.
+- `capabilities`: chỉ số năng lực và dự án (7 nhóm của mục 07). Hiện chưa hiện trên website (đã thử khối trên trang chủ và dòng số liệu ở màn hình đầu, cả hai được gỡ ngày 14/12/2026); lưu sẵn để dùng sau. Nhân sự, kỹ sư, khách hàng, sản phẩm có demo, nghiên cứu: đang để trống, chờ số thật. Sửa trong admin: Trang Giới thiệu → Chỉ số năng lực.
+- `values`: 3 giá trị mang lại. `testimonials`: 5 thông điệp theo 5 nhóm đối tượng.
+- Trạng thái chức năng `partner` = hợp tác triển khai (quét 3D, LiDAR, bản sao số): vẫn liệt kê, kèm chữ "hợp tác triển khai".
+
+**Video**: tạm gỡ toàn bộ (`SHOW_VIDEOS = false` trong `src/data/videos.ts`) cho đến khi clip tổng quan khoảng 2 phút được duyệt; dữ liệu video vẫn giữ trong file và Thư viện video của admin.
 
 ## 5. Hình ảnh và hiệu ứng
 
