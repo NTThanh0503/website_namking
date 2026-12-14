@@ -71,3 +71,22 @@ Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 
 - Bản minh họa hỏi đáp AI (`src/components/AiDemo.astro`) dùng câu trả lời soạn sẵn từ hồ sơ Đình Nội; thay bằng demo thật khi trợ lý sẵn sàng.
 - Bổ sung demo: sơ đồ kho dữ liệu, màn hình quản trị, demo AI có kiểm duyệt, mô hình 3D, bản sao số mẫu.
 - Quyết định giữ, thu gọn hay bỏ phần Kể Miền Di Sản (tài liệu 2027 chỉ vận hành nội dung dưới thương hiệu Nam Kinh Digital).
+
+## 7. Minh chứng năng lực: chưa làm, chờ số liệu (ghi chú 14/12/2026)
+
+Đối chiếu Bộ nội dung chuẩn 12/2026 (mục 07) và nhận xét của quản lý: "cách trình bày số liệu, quy mô nhân sự, dự án và năng lực triển khai chưa đủ chuyên nghiệp, chưa tạo được ấn tượng về quy mô doanh nghiệp". Tạm thời **giữ nguyên khối con số trang chủ** (Năng lực triển khai: 140+ · 28 · 5+ · 2); phần dưới đây làm sau.
+
+**Cần công ty cung cấp và xác nhận trước khi đăng (không nâng khống):**
+- Nhân sự Nam Kinh Digital (tách nhân sự tập đoàn, chuyên gia, đối tác).
+- Kỹ sư, chuyên gia công nghệ theo vai trò, hình thức hợp tác.
+- Dự án: số đã hoàn thành / đang triển khai, căn cứ hợp đồng, hồ sơ bàn giao.
+- Khách hàng, đối tác, địa phương: đếm đơn vị riêng biệt; quyền công bố tên và logo.
+- Sản phẩm, nền tảng có demo hoặc bản vận hành; nghiên cứu và chuyển giao.
+- Case study Bình Minh, Đại Xuyên: tiến độ (`timeline`) và hiệu quả đo lường (`results`) trong `caseStudies`.
+- Clip tổng quan doanh nghiệp khoảng 2 phút đã duyệt.
+
+**Việc web khi có số liệu:**
+- Điền vào `capabilities` (`src/data/site.ts`, đã có đủ 7 nhóm chỉ số, ô trống không hiện).
+- Làm lại khối con số thành thẻ số lớn kiểu protontech.vn, chỉ hiện ô đã xác nhận.
+- Dải logo đối tác (trong khối Dự án hoặc khối con số, không thêm khối mới).
+- Nếu chạy CONTENT_SOURCE=db: số liệu `stats` lấy từ bảng `content` (key `about`), sửa cả trong admin.
