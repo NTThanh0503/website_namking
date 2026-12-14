@@ -1,5 +1,5 @@
 ---
-import { getData, getVideos } from '../data';
+import { getData } from '../data';
 import { cleanPath, getLang, localizePath, formatDate } from '../i18n';
 import { getPosts } from '../i18n/posts';
 import Logo from './Logo.astro';
@@ -10,7 +10,7 @@ import Photo from './Photo.astro';
 import { pic, type PhotoKey } from '../data/photos';
 
 const lang = getLang(Astro.url);
-const { nav, company, caseStudies } = getData(lang);
+const { nav, company } = getData(lang);
 const L = (href: string) => localizePath(href, lang);
 const path = cleanPath(Astro.url.pathname);
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
@@ -24,7 +24,6 @@ const t = {
       { label: 'Hai thương hiệu', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
       { label: 'Lộ trình phát triển', desc: 'Giai đoạn 2026–2029', hash: 'chang-duong' },
     ],
-    videos: 'Video sản phẩm', allProjects: 'Tất cả dự án', allProjectsDesc: 'Xem toàn bộ dự án đã thực hiện',
     allNews: 'Xem tất cả bài viết',
   },
   en: {
@@ -36,24 +35,18 @@ const t = {
       { label: 'Two brands', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
       { label: 'Roadmap', desc: '2026–2029 phases', hash: 'chang-duong' },
     ],
-    videos: 'Product videos', allProjects: 'All projects', allProjectsDesc: 'Browse every project we have delivered',
     allNews: 'Read all articles',
   },
 }[lang];
 
-// Menu con (dropdown) cho Giới thiệu, Dự án, Tin tức
+// Menu con (dropdown) cho Giới thiệu, Tin tức. Dịch vụ không có menu con: vào trang /dich-vu chọn dịch vụ theo ô ảnh (14/12/2026)
 type SubItem = { label: string; desc?: string; href: string; all?: boolean };
 const posts = (await getPosts(lang)).slice(0, 3);
 const fmt = (d: Date) => formatDate(d, lang);
 // Ảnh bên trái mỗi menu thả xuống
-const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/du-an': 'menuProjects', '/tin-tuc': 'menuNews' };
+const arts: Record<string, PhotoKey> = { '/gioi-thieu': 'team', '/tin-tuc': 'menuNews' };
 const subs: Record<string, SubItem[]> = {
   '/gioi-thieu': t.about.map((a) => ({ label: a.label, desc: a.desc, href: L(`/gioi-thieu#${a.hash}`) })),
-  '/du-an': [
-    ...caseStudies.map((c) => ({ label: c.name, href: L(`/du-an#${c.slug}`) })),
-    ...(getVideos('du-an').length ? [{ label: t.videos, href: L('/du-an#video-san-pham') }] : []),
-    { label: t.allProjects, href: L('/du-an'), all: true },
-  ],
   '/tin-tuc': [
     ...posts.map((p) => ({ label: p.data.title, desc: fmt(p.data.date), href: L(`/tin-tuc/${p.id}`) })),
     { label: t.allNews, href: L('/tin-tuc'), all: true },

@@ -5,12 +5,14 @@ const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company, nav, services } = getData(lang);
 const t = {
-  vi: { packages: 'Gói doanh nghiệp và cộng đồng', roadmap: '5 giai đoạn triển khai', services: 'Giải pháp', company: 'Công ty', contact: 'Liên hệ', top: 'Lên đầu trang', directions: 'Chỉ đường', directionsLabel: 'Chỉ đường trên Google Maps', tax: 'Mã số thuế', brandOf: 'Nam Kinh Digital là thương hiệu công nghệ của Nam Kinh Group.' },
-  en: { packages: 'Business and community packages', roadmap: 'Five deployment stages', services: 'Solutions', company: 'Company', contact: 'Contact', top: 'Back to top', directions: 'Get directions', directionsLabel: 'Get directions on Google Maps', tax: 'Tax code', brandOf: 'Nam Kinh Digital is the technology brand of Nam Kinh Group.' },
+  vi: { packages: 'Gói doanh nghiệp và cộng đồng', roadmap: '5 giai đoạn triển khai', services: 'Giải pháp', projects: 'Dự án', company: 'Công ty', contact: 'Liên hệ', top: 'Lên đầu trang', directions: 'Chỉ đường', directionsLabel: 'Chỉ đường trên Google Maps', tax: 'Mã số thuế', brandOf: 'Nam Kinh Digital là thương hiệu công nghệ của Nam Kinh Group.' },
+  en: { packages: 'Business and community packages', roadmap: 'Five deployment stages', services: 'Solutions', projects: 'Projects', company: 'Company', contact: 'Contact', top: 'Back to top', directions: 'Get directions', directionsLabel: 'Get directions on Google Maps', tax: 'Tax code', brandOf: 'Nam Kinh Digital is the technology brand of Nam Kinh Group.' },
 }[lang];
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 const year = new Date().getFullYear();
+// Cột Công ty: các mục menu (trừ Trang chủ), thêm Dự án ngay sau Dịch vụ vì Dự án không còn trên menu đầu trang (14/12/2026)
+const companyLinks = nav.slice(1).flatMap((n) => (n.href === '/dich-vu' ? [n, { label: t.projects, href: '/du-an' }] : [n]));
 ---
 <footer class="footer on-dark">
   <div class="container grid">
@@ -37,7 +39,7 @@ const year = new Date().getFullYear();
     <div>
       <h2 class="f-title">{t.company}</h2>
       <ul class="f-list">
-        {nav.slice(1).map((n) => <li><a href={L(n.href)}>{n.label}</a></li>)}
+        {companyLinks.map((n) => <li><a href={L(n.href)}>{n.label}</a></li>)}
       </ul>
     </div>
     <div>

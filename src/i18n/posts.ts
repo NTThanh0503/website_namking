@@ -2,6 +2,8 @@
 // Nguồn: file Markdown trong src/content (mặc định), hoặc database khi CONTENT_SOURCE=db.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from './index';
+import { serviceTopics as viTopics } from '../data/site';
+import { serviceTopics as enTopics } from '../data/site.en';
 
 /** Bài từ database có thêm html (nội dung đã dựng); bài Markdown thì dựng bằng render() của Astro */
 export type DbPost = import('../lib/server/content').DbPost;
@@ -10,7 +12,9 @@ export const isDbPost = (p: Post): p is DbPost => 'html' in p;
 
 /** Tên và đường dẫn của chuyên mục bài viết (nhóm giải pháp, hoặc kênh Kể Miền Di Sản) */
 export function postCategory(slug: string, lang: Lang, services: { slug: string; name: string }[]) {
-  if (slug === 'ke-mien-di-san') return { name: lang === 'en' ? 'Ke Mien Di San' : 'Kể Miền Di Sản', href: '/tin-tuc' };
+  // Mục con của menu Dịch vụ (kể cả Kể Miền Di Sản)
+  const topic = (lang === 'en' ? enTopics : viTopics).find((x) => x.slug === slug);
+  if (topic) return { name: topic.short, href: `/dich-vu/${slug}` };
   const s = services.find((x) => x.slug === slug);
   return { name: s?.name ?? '', href: `/giai-phap/${slug}` };
 }

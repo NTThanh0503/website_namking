@@ -60,10 +60,76 @@ export const nav = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Giới thiệu', href: '/gioi-thieu' },
   { label: 'Giải pháp', href: '/giai-phap' },
-  { label: 'Dự án', href: '/du-an' },
+  { label: 'Dịch vụ', href: '/dich-vu' }, // thay Dự án trên menu (14/12/2026); trang /du-an vẫn còn, dẫn từ trang chủ và chân trang
   { label: 'Tin tức', href: '/tin-tuc' },
   { label: 'Liên hệ', href: '/lien-he' },
 ];
+
+/** Menu Dịch vụ (14/12/2026). Năm sản phẩm theo "Chiến lược thương hiệu và hệ sinh thái sản phẩm" (2027–2029),
+ *  Sản phẩm Dữ liệu du lịch được gộp vào Quản trị, báo cáo & dữ liệu (không tách riêng kinh tế đêm: dữ liệu gồm cả ngày lẫn đêm),
+ *  thêm Đội ngũ & hợp tác. Mỗi mục là một trang /dich-vu/<slug>, và cũng là một chuyên mục bài viết (bài hiện ở Tin tức).
+ *  short/desc: chữ gọn cho menu thả xuống. Không đưa giá, mô hình doanh thu lên web (tài liệu nội bộ).
+ *  note: ghi rõ phần đang phát triển hoặc định hướng (Bộ nội dung chuẩn: không công bố như sản phẩm đã hoàn thiện). */
+export type TopicSlug = 'diem-den-so' | 'ket-noi-du-lich' | 'trai-nghiem-thong-minh' | 'quan-tri-bao-cao' | 'ke-mien-di-san' | 'doi-ngu-hop-tac';
+export type ServiceTopic = {
+  slug: TopicSlug; name: string; short: string; desc: string; lead: string;
+  itemsTitle?: string; items: string[]; fit: string[]; note?: string;
+  /** Nhãn nhỏ trên ô ở trang Dịch vụ (đang phát triển, định hướng) */
+  tag?: string;
+  /** Nhóm giải pháp mà dịch vụ thuộc về (phân cấp: 3 nhóm giải pháp → sản phẩm/dịch vụ) */
+  solutions: Service['slug'][];
+};
+export const serviceTopics: ServiceTopic[] = [
+  {
+    slug: 'diem-den-so', name: 'Nam Kinh Điểm Đến Số', short: 'Điểm Đến Số', desc: 'Số hóa điểm đến: 360°, tour ảo, bản đồ số',
+    lead: 'Điểm Đến Số tạo cho di tích, bảo tàng, làng nghề hay khu du lịch một “phiên bản số” trên mạng. Chúng tôi chụp ảnh 360°, dựng tour tham quan ảo, bản đồ số và trang giới thiệu, kèm thuyết minh nhiều thứ tiếng. Du khách có thể xem trước điểm đến trên điện thoại hoặc máy tính khi lên kế hoạch; đến nơi thì quét mã QR để nghe thuyết minh và tìm đường. Đơn vị quản lý có thêm một kênh giới thiệu điểm đến luôn mở, kể cả với du khách ở xa.',
+    items: ['Chụp ảnh 360°', 'Tour tham quan ảo', 'Website điểm đến', 'Bản đồ số', 'Số hóa thông tin, tư liệu', 'Thuyết minh đa ngôn ngữ', 'QR/NFC tại điểm', 'Tích hợp hình ảnh, video và âm thanh', 'Mô hình 3D theo nhu cầu'],
+    fit: ['Di tích', 'Bảo tàng', 'Làng nghề', 'Khu du lịch', 'Cơ quan quản lý địa phương'],
+    solutions: ['du-lieu-di-san', 'trai-nghiem-so'],
+  },
+  {
+    slug: 'ket-noi-du-lich', name: 'Nam Kinh Kết Nối Du Lịch', short: 'Kết Nối Du Lịch', desc: 'Giới thiệu, đặt dịch vụ và bán vé trực tuyến',
+    lead: 'Kết Nối Du Lịch giúp điểm đến giới thiệu và bán trải nghiệm của mình trực tuyến, như một quầy vé mở cả ngày. Du khách xem hình ảnh, video, giá và lịch, rồi gửi đặt chỗ và nhận xác nhận cùng hướng dẫn trải nghiệm. Chủ điểm đến quản lý dịch vụ, giá bán, lịch, sức chứa và đơn hàng trên một tài khoản, có thể nối với phần mềm đặt phòng hoặc máy bán hàng (POS) đang dùng.',
+    items: ['Trang điểm đến với hình ảnh, video, 360°', 'Danh mục trải nghiệm, giá và lịch', 'Đặt chỗ, nhận xác nhận và hướng dẫn trải nghiệm', 'Thanh toán qua đơn vị thanh toán phù hợp', 'Quản lý dịch vụ, giá bán, lịch và sức chứa', 'Tiếp nhận, xác nhận đơn và ghi nhận khách đến', 'Tích hợp phần mềm đặt phòng, POS sẵn có'],
+    fit: ['Xưởng trải nghiệm làng nghề', 'Khu du lịch sinh thái, trang trại giáo dục', 'Khu vui chơi, nhà cổ có dịch vụ tham quan', 'Homestay, khách sạn nhỏ, nhà hàng phục vụ du khách'],
+    note: 'Đang phát triển phiên bản đầu tiên.', tag: 'Đang phát triển',
+    solutions: ['kinh-te-di-san'],
+  },
+  {
+    slug: 'trai-nghiem-thong-minh', name: 'Trải nghiệm du lịch thông minh', short: 'Trải nghiệm thông minh', desc: 'Trợ lý AI, thuyết minh tương tác, AR/VR',
+    lead: 'Dành cho điểm đến đã có nền tảng số cơ bản và muốn chuyến tham quan sâu hơn, sinh động hơn. Du khách có thể hỏi trợ lý AI về lịch sử hay đường đi, nghe thuyết minh tương tác, trải nghiệm không gian bằng AR/VR, tour 360° nâng cao hoặc mô hình 3D, và chơi trò khám phá theo hành trình. Mỗi điểm đến chọn hạng mục phù hợp với lượng khách và mục tiêu của mình.',
+    items: ['Trợ lý AI du lịch', 'Thuyết minh tương tác', 'AR/VR', 'Tour 360° nâng cao', 'Trò chơi khám phá điểm đến', 'Tương tác qua QR/NFC', 'Bản đồ hành trình thông minh', 'Mô hình 3D', 'Bản sao số khi có dữ liệu vận hành phù hợp'],
+    fit: ['Khu du lịch lớn', 'Bảo tàng', 'Di tích có lượng khách lớn', 'Tổ hợp du lịch, văn hóa, thương mại'],
+    note: 'Các hạng mục 3D chuyên sâu có thể triển khai cùng đối tác công nghệ.',
+    solutions: ['trai-nghiem-so'],
+  },
+  {
+    slug: 'quan-tri-bao-cao', name: 'Quản trị, báo cáo & dữ liệu', short: 'Quản trị & dữ liệu', desc: 'Dashboard, báo cáo, dữ liệu du lịch',
+    lead: 'Thay vì theo dõi rời rạc qua nhiều sổ sách, tệp tính, mọi nội dung, dịch vụ, đơn hàng và lượt truy cập được gom về một hệ thống quản trị. Bảng điều khiển (dashboard) cho thấy tình hình hoạt động; báo cáo lượt truy cập, đơn hàng, doanh thu và số liệu phục vụ quản lý xem được khi cần, không phải tổng hợp tay. Đơn vị có nhiều điểm có thể phân quyền theo từng người, từng nơi. Về lâu dài, kho dữ liệu điểm đến và phân tích xu hướng giúp ra quyết định dựa trên số liệu.',
+    items: ['Quản trị nội dung và tài sản số', 'Bảng điều khiển (dashboard) theo dõi hoạt động', 'Báo cáo lượt truy cập, tương tác', 'Báo cáo đơn hàng, doanh thu, hiệu quả bán hàng', 'Thống kê, báo cáo phục vụ công tác quản lý', 'Phân quyền tài khoản, quản lý nhiều điểm', 'Kho dữ liệu điểm đến, bản đồ du lịch', 'Phân tích thị trường, phân bố dịch vụ, xu hướng đặt trải nghiệm', 'Kết nối, liên thông dữ liệu và API cho đối tác'],
+    fit: ['Ban quản lý di tích, khu, điểm tham quan', 'Cơ quan quản lý du lịch, chính quyền địa phương', 'Chủ điểm đến và doanh nghiệp du lịch', 'Doanh nghiệp lữ hành, nhà đầu tư du lịch'],
+    note: 'Sản phẩm dữ liệu và phân tích thị trường là hướng phát triển dài hạn. Chỉ khai thác dữ liệu có căn cứ pháp lý và quyền sử dụng.',
+    solutions: ['du-lieu-di-san', 'kinh-te-di-san'],
+  },
+  {
+    slug: 'ke-mien-di-san', name: 'Kể Miền Di Sản', short: 'Kể Miền Di Sản', desc: 'Nền tảng cộng đồng khám phá di sản',
+    lead: 'Kể Miền Di Sản là thương hiệu cộng đồng do Nam Kinh Digital phát triển, nơi mọi người cùng khám phá và kể lại di sản quê mình. Người dùng tìm địa điểm trên bản đồ, xem ảnh 360°, đọc câu chuyện văn hóa; ai có ảnh, tư liệu hay thông tin mới đều có thể gửi đóng góp. Điểm đến được giới thiệu tới nhiều người hơn, tư liệu quý được lưu giữ có nguồn gốc. Đánh thức di sản bằng công nghệ.',
+    itemsTitle: 'Chức năng',
+    items: ['Khám phá địa điểm', 'Xem ảnh 360° và bản đồ', 'Đọc câu chuyện văn hóa', 'Đóng góp hình ảnh, tư liệu', 'Bổ sung, sửa thông tin địa điểm', 'Bình chọn nội dung, ghi nhận người đóng góp'],
+    fit: ['Người dân và du khách', 'Cộng đồng yêu văn hóa, di sản', 'Điểm đến muốn được giới thiệu rộng hơn'],
+    note: 'Tư liệu cộng đồng được Nam Kinh Digital kiểm duyệt và quản lý quyền sử dụng trước khi đăng.',
+    solutions: [],
+  },
+  {
+    slug: 'doi-ngu-hop-tac', name: 'Đội ngũ & mô hình hợp tác', short: 'Đội ngũ & hợp tác', desc: 'Cách chúng tôi phối hợp cùng khách hàng',
+    lead: 'Mỗi dự án bắt đầu bằng việc lắng nghe: đội ngũ Nam Kinh Digital khảo sát hiện trạng, tìm hiểu bài toán và nguồn lực của khách hàng rồi mới đề xuất phạm vi. Công việc chia theo 5 giai đoạn, khách hàng có thể bắt đầu từ phần cần nhất. Khi cần chuyên môn sâu, chúng tôi phối hợp chuyên gia và đối tác công nghệ, nói rõ vai trò từng bên. Sau triển khai là đào tạo, bàn giao tài liệu và hỗ trợ vận hành.',
+    itemsTitle: 'Cách hợp tác',
+    items: ['Khảo sát, tư vấn theo bài toán và nguồn lực của khách hàng', 'Triển khai theo 5 giai đoạn, chọn phạm vi phù hợp', 'Phối hợp chuyên gia và đối tác công nghệ, nêu rõ vai trò từng bên', 'Đào tạo, bàn giao tài liệu và hỗ trợ vận hành'],
+    fit: [],
+    solutions: [],
+  },
+];
+export const topicSlugs = serviceTopics.map((x) => x.slug);
 
 // Tình trạng triển khai (chỉ dùng nội bộ, không hiện thành nhãn): live, custom = đã làm được
 // (đang chạy hoặc làm theo từng dự án); pilot, dev = chưa có, chỉ ghi ở dòng "Định hướng phát triển".

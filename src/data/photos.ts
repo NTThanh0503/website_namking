@@ -58,6 +58,15 @@ export const photos = {
   audHeritage: { src: '/images/du-an/binh-minh-le-hoi.webp', vi: 'Lễ hội làng Bình Đà, xã Bình Minh', en: 'The Binh Da village festival, Binh Minh commune' },
   audCraft: { src: '/images/du-an/dai-xuyen-cham-khac.webp', vi: 'Cốn gỗ chạm rồng và hoành phi sơn son thếp vàng trong Đình Cổ Chế', en: 'Carved dragon beams and a gilded lacquer panel inside Co Che communal house' },
   audAuthority: { src: '/images/san-pham/dai-xuyen-danh-muc.webp', vi: 'Màn hình danh mục 74 di tích trên cổng di sản số Đại Xuyên', en: 'The 74-site register screen on the Dai Xuyen heritage portal', pos: '0% 0%' },
+  // Ảnh đại diện các mục ở trang Dịch vụ (14/12/2026, theo yêu cầu: ảnh mới, chưa dùng ở đâu trên web).
+  // Nguồn: Unsplash (giấy phép Unsplash: dùng miễn phí cả thương mại, không bắt buộc ghi nguồn), mã ảnh ghi ở cuối dòng.
+  // Mục Đội ngũ & hợp tác giữ ảnh của công ty (aboutTalk).
+  svcHero: { src: '/images/dich-vu/dich-vu-tong-quan.webp', vi: 'Hình 3D quả địa cầu bạc với các vòng quỹ đạo kết nối', en: 'A 3D silver globe circled by connecting orbit rings' }, // photo-1675015989084-f26c082c3bd3
+  svcDestination: { src: '/images/dich-vu/diem-den-so.webp', vi: 'Du khách dùng điện thoại chụp những chiếc đèn lồng', en: 'A visitor photographing lanterns with a phone', pos: '50% 45%' }, // photo-1761150283855-9375ab7306b7
+  svcConnect: { src: '/images/dich-vu/ket-noi-du-lich.webp', vi: 'Bàn tay cầm điện thoại đang mở một ứng dụng', en: 'A hand holding a phone with an app open' }, // photo-1770368787756-c02439ce475f
+  svcSmart: { src: '/images/dich-vu/trai-nghiem-thong-minh.webp', vi: 'Bốn người đeo kính thực tế ảo trong phòng trưng bày', en: 'Four people wearing VR headsets in an exhibition room', pos: '50% 60%' }, // photo-1538388149542-5e24932d11a8
+  svcManage: { src: '/images/dich-vu/quan-tri-bao-cao.webp', vi: 'Máy tính xách tay hiển thị bảng điều khiển với biểu đồ số liệu', en: 'A laptop showing a dashboard with data charts' }, // photo-1460925895917-afdab827c52f
+  svcCommunity: { src: '/images/dich-vu/ke-mien-di-san.webp', vi: 'Cổng một công trình cổ giữa hàng cây', en: 'The gate of an old building among trees' }, // photo-1785144519481-bcfd37a710d8
   travellers: { src: '/images/du-an/dai-xuyen-dinh-kim-quy.webp', vi: 'Mặt chính Đình Kim Quy lúc hoàng hôn', en: 'The front of Kim Quy communal house at sunset' },
 
   // Trang Giới thiệu: khung hình từ video giới thiệu công ty (giây 7.8, 21.6, 7, 6), đã cắt bỏ logo đóng trong video

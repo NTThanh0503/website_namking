@@ -6,7 +6,13 @@ export const CATEGORIES = [
   { value: 'du-lieu-di-san', label: 'Hạ tầng dữ liệu và quản trị số' },
   { value: 'trai-nghiem-so', label: 'Công nghệ không gian và trải nghiệm thông minh' },
   { value: 'kinh-te-di-san', label: 'Công nghệ công nghiệp văn hóa và kinh tế di sản' },
-  { value: 'ke-mien-di-san', label: 'Kể Miền Di Sản' },
+  // Mục con của menu Dịch vụ (/dich-vu/<value>); Kể Miền Di Sản cũng là một mục Dịch vụ
+  { value: 'diem-den-so', label: 'Dịch vụ – Điểm Đến Số' },
+  { value: 'ket-noi-du-lich', label: 'Dịch vụ – Kết Nối Du Lịch' },
+  { value: 'trai-nghiem-thong-minh', label: 'Dịch vụ – Trải nghiệm thông minh' },
+  { value: 'quan-tri-bao-cao', label: 'Dịch vụ – Quản trị & dữ liệu' },
+  { value: 'ke-mien-di-san', label: 'Dịch vụ – Kể Miền Di Sản' },
+  { value: 'doi-ngu-hop-tac', label: 'Dịch vụ – Đội ngũ & hợp tác' },
 ] as const;
 
 export const LANGS = [

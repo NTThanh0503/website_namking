@@ -2,14 +2,13 @@
 // Trang Giới thiệu (thiết kế lại 12/2026 theo ngôn ngữ trang chủ): đầu phần "■ Nhãn" + tiêu đề hai tông (SectionHead),
 // ảnh thật lớn lấy từ video giới thiệu công ty, đường ray đánh số thay cho lưới ô kẻ. Không dùng dải sọc.
 //   1. Đầu trang (PageHero) · 2. Chúng tôi là ai: chữ + con số | ảnh phòng họp; đường ray "Chúng tôi giúp"
-//   3. Tầm nhìn – sứ mệnh: khối đen, nền đồ họa công nghệ · 4. Khác biệt: chuỗi năm bước + ba ý so sánh
+//   3. Tầm nhìn – sứ mệnh: khối đen, nền đồ họa công nghệ (bảng 5 nhóm đối tượng đã bỏ 14/12/2026: trùng trang Giải pháp #khach-hang) · 4. Khác biệt: chuỗi năm bước + ba ý so sánh
 //   5. Hai thương hiệu · 6. Giá trị cốt lõi · 7. Lộ trình: đường ray bốn mốc · 8. Đội ngũ: ảnh ghép + bốn mảng phụ trách
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
 import SectionHead from '../components/SectionHead.astro';
-import AudienceTable from '../components/AudienceTable.astro';
 import { pic } from '../data/photos';
 import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
@@ -164,9 +163,6 @@ const t = {
       </div>
     </div>
   </section>
-
-  <!-- 3a. KHÁCH HÀNG: 05 nhóm đối tượng, nỗi đau → giải pháp (Bộ nội dung chuẩn 12/2026) – components/AudienceTable.astro -->
-  <AudienceTable />
 
   <!-- 4. KHÁC BIỆT: tiêu đề + hình năm tầng | chuỗi năm bước và ba ý so sánh -->
   <section class="diff-sec" id="khac-biet" aria-labelledby="h-diff">

@@ -9,8 +9,9 @@ const schema = z.object({
   title: z.string(),
   description: z.string(),
   date: z.coerce.date(),
-  // Chuyên mục: một nhóm giải pháp, hoặc 'ke-mien-di-san' (kênh nội dung cộng đồng, dẫn về trang Tin tức)
-  category: z.enum(['du-lieu-di-san', 'trai-nghiem-so', 'kinh-te-di-san', 'ke-mien-di-san']),
+  // Chuyên mục: một nhóm giải pháp, 'ke-mien-di-san' (kênh nội dung cộng đồng, dẫn về trang Tin tức),
+  // hoặc một mục con của menu Dịch vụ (serviceTopics trong data/site.ts)
+  category: z.enum(['du-lieu-di-san', 'trai-nghiem-so', 'kinh-te-di-san', 'ke-mien-di-san', 'diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-thong-minh', 'quan-tri-bao-cao', 'doi-ngu-hop-tac']),
   author: z.string().default('Ban biên tập Nam Kinh Digital'),
   image: z.string().optional(),
 });

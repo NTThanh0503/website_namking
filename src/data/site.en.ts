@@ -23,11 +23,63 @@ export const company: typeof vi.company = {
   mapEmbed: vi.company.mapEmbed.replaceAll('!1svi!2s', '!1sen!2s'), // bản đồ hiển thị tiếng Anh
 };
 
+export const serviceTopics: typeof vi.serviceTopics = [
+  {
+    slug: 'diem-den-so', name: 'Nam Kinh Digital Destination', short: 'Digital Destination', desc: 'Destination digitization: 360°, virtual tours, maps',
+    lead: 'Digital Destination gives a heritage site, museum, craft village or tourist area its own “digital version” online. We shoot 360° imagery and build virtual tours, digital maps and an introduction site, with audio guides in several languages. Visitors can preview the place on a phone or computer while planning; on site, they scan a QR code to hear the guide and find their way. The site’s managers gain an always-open channel to present the destination, even to visitors far away.',
+    items: ['360° photography', 'Virtual tours', 'Destination website', 'Digital map', 'Digitized information and records', 'Multilingual audio guides', 'On-site QR/NFC', 'Images, video and audio integration', '3D models on request'],
+    fit: ['Heritage sites', 'Museums', 'Craft villages', 'Tourist areas', 'Local authorities'],
+    solutions: ['du-lieu-di-san', 'trai-nghiem-so'],
+  },
+  {
+    slug: 'ket-noi-du-lich', name: 'Nam Kinh Travel Connect', short: 'Travel Connect', desc: 'Online showcase, bookings and ticketing',
+    lead: 'Travel Connect lets a destination present and sell its experiences online, like a ticket counter that never closes. Visitors browse photos, videos, prices and schedules, send a booking and receive a confirmation with experience instructions. Owners manage services, prices, schedules, capacity and orders from one account, and can connect the booking software or POS they already use.',
+    items: ['Destination page with images, video and 360°', 'Experience catalogue, prices and schedules', 'Bookings, confirmations and visit instructions', 'Payment through a suitable payment provider', 'Manage services, prices, schedules and capacity', 'Receive, confirm orders and check visitors in', 'Integration with existing booking and POS software'],
+    fit: ['Craft village workshops', 'Eco-tourism areas, educational farms', 'Leisure parks, old houses open to visitors', 'Homestays, small hotels, restaurants serving visitors'],
+    note: 'First version in development.', tag: 'In development',
+    solutions: ['kinh-te-di-san'],
+  },
+  {
+    slug: 'trai-nghiem-thong-minh', name: 'Smart travel experiences', short: 'Smart experiences', desc: 'AI assistant, interactive guides, AR/VR',
+    lead: 'For destinations that already have basic digital tools and want visits to be richer and more engaging. Visitors can ask an AI assistant about history or directions, follow interactive audio guides, explore spaces in AR/VR, advanced 360° tours or 3D models, and play discovery games along the route. Each destination picks the items that suit its visitor numbers and goals.',
+    items: ['AI travel assistant', 'Interactive audio guides', 'AR/VR', 'Advanced 360° tours', 'Destination discovery games', 'QR/NFC interactions', 'Smart itinerary maps', '3D models', 'Digital twins where suitable operating data exists'],
+    fit: ['Large tourist areas', 'Museums', 'High-traffic heritage sites', 'Tourism, culture and retail complexes'],
+    note: 'In-depth 3D work may be delivered with technology partners.',
+    solutions: ['trai-nghiem-so'],
+  },
+  {
+    slug: 'quan-tri-bao-cao', name: 'Management, reporting & data', short: 'Management & data', desc: 'Dashboards, reports, tourism data',
+    lead: 'Instead of tracking things across scattered notebooks and spreadsheets, all content, services, orders and visits come together in one management system. Dashboards show how operations are going; reports on traffic, orders, revenue and management statistics are available when needed, without manual compiling. Organizations with several sites can set access by person and by location. In the long run, a destination data warehouse and trend analysis support data-driven decisions.',
+    items: ['Content and digital asset management', 'Activity dashboards', 'Traffic and engagement reports', 'Orders, revenue and sales performance reports', 'Statistics and reports for management bodies', 'User roles, multi-site management', 'Destination data warehouse, tourism maps', 'Market, service distribution and booking trend analysis', 'Data exchange and APIs for partners'],
+    fit: ['Heritage site and visitor area management boards', 'Tourism authorities, local governments', 'Destination owners and tourism businesses', 'Tour operators, tourism investors'],
+    note: 'Data products and market analysis are a long-term direction. Only data with a legal basis and usage rights is used.',
+    solutions: ['du-lieu-di-san', 'kinh-te-di-san'],
+  },
+  {
+    slug: 'ke-mien-di-san', name: 'Ke Mien Di San', short: 'Ke Mien Di San', desc: 'Community platform for heritage discovery',
+    lead: 'Ke Mien Di San is a community brand developed by Nam Kinh Digital, where people explore and retell the heritage of their home regions together. Users find places on the map, view 360° imagery and read cultural stories; anyone with photos, records or new information can contribute. Destinations reach more people, and valuable records are kept with a clear source. Awakening heritage through technology.',
+    itemsTitle: 'Features',
+    items: ['Discover places', '360° photos and maps', 'Cultural stories', 'Contribute photos and records', 'Add or correct place information', 'Vote on content, credit contributors'],
+    fit: ['Residents and visitors', 'People who love culture and heritage', 'Destinations that want wider reach'],
+    note: 'Community material is reviewed by Nam Kinh Digital, with usage rights managed before publication.',
+    solutions: [],
+  },
+  {
+    slug: 'doi-ngu-hop-tac', name: 'Team & partnership models', short: 'Team & partnership', desc: 'How we work with clients',
+    lead: 'Every project starts with listening: the Nam Kinh Digital team surveys the current situation and the client’s needs and resources before proposing a scope. Work follows 5 stages, and clients can start with the part they need most. Where deep expertise is needed, we work with specialists and technology partners, with each party’s role made clear. After deployment come training, documentation handover and operational support.',
+    itemsTitle: 'How we work together',
+    items: ['Surveys and advice based on each client’s problem and resources', 'Delivery in five stages, with the scope that fits', 'Specialists and technology partners, with each party’s role made clear', 'Training, documentation handover and operating support'],
+    fit: [],
+    solutions: [],
+  },
+];
+export const topicSlugs = vi.topicSlugs;
+
 export const nav: typeof vi.nav = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/gioi-thieu' },
   { label: 'Solutions', href: '/giai-phap' },
-  { label: 'Projects', href: '/du-an' },
+  { label: 'Services', href: '/dich-vu' },
   { label: 'News', href: '/tin-tuc' },
   { label: 'Contact', href: '/lien-he' },
 ];

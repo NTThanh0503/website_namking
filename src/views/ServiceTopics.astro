@@ -1,0 +1,218 @@
+---
+// Trang Dịch vụ (menu "Dịch vụ", thay mục Dự án trên menu, 14/12/2026).
+// Sáu mục theo chiến lược sản phẩm 2027–2029 (Dữ liệu gộp vào Quản trị, báo cáo & dữ liệu), thêm Đội ngũ & hợp tác
+// (dữ liệu: serviceTopics trong data/site.ts, site.en.ts).
+//   phần đầu (đường dẫn, tiêu đề, đoạn dẫn | ảnh)
+//   → /dich-vu: "Khám phá các dịch vụ", lưới sáu ô có ảnh đại diện (3 trên, 3 dưới), nút Nhận tư vấn nhỏ cạnh tiêu đề (menu Dịch vụ không có menu thả xuống)
+//   → /dich-vu/<slug>: hàng nút chuyển mục · gồm những gì | phù hợp với ai, nhóm giải pháp, nhận tư vấn
+// Trang Dịch vụ không hiện bài viết (bỏ theo yêu cầu 14/12/2026); bài thuộc chuyên mục Dịch vụ vẫn hiện ở Tin tức.
+// Không đưa giá, mô hình doanh thu lên trang (tài liệu nội bộ).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import SplitButton from '../components/SplitButton.astro';
+import { getLang, localizePath } from '../i18n';
+import { getData } from '../data';
+import type { TopicSlug } from '../data/site';
+import { pic, type PhotoKey } from '../data/photos';
+interface Props { topic?: TopicSlug }
+const lang = getLang(Astro.url);
+const L = (href: string) => localizePath(href, lang);
+const { serviceTopics, services } = getData(lang);
+const current = serviceTopics.find((x) => x.slug === Astro.props.topic);
+const solutionOf = (slug: string) => services.find((s) => s.slug === slug);
+// Ảnh đại diện từng mục (ô ở trang Dịch vụ và phần đầu trang mục)
+const photos: Record<TopicSlug | 'all', PhotoKey> = {
+  all: 'svcHero', 'diem-den-so': 'svcDestination', 'ket-noi-du-lich': 'svcConnect', 'trai-nghiem-thong-minh': 'svcSmart',
+  'quan-tri-bao-cao': 'svcManage', 'ke-mien-di-san': 'svcCommunity', 'doi-ngu-hop-tac': 'aboutTalk',
+};
+const t = {
+  vi: {
+    title: 'Dịch vụ',
+    desc: 'Dịch vụ của Nam Kinh Digital: Điểm Đến Số, Kết Nối Du Lịch, trải nghiệm thông minh, quản trị, báo cáo và dữ liệu, Kể Miền Di Sản.',
+    lead: 'Đưa điểm đến lên môi trường số, kết nối du khách với dịch vụ và quản lý hoạt động bằng dữ liệu, chọn theo nhu cầu và nguồn lực của từng khách hàng.',
+    tabs: 'Các mục dịch vụ', allTab: 'Tất cả',
+    overview: 'Khám phá các dịch vụ', open: 'Xem dịch vụ',
+    helpTitle: 'Chưa rõ nên chọn dịch vụ nào?',
+    items: 'Gồm những gì', fit: 'Phù hợp với', group: 'Thuộc nhóm giải pháp', consult: 'Nhận tư vấn', about: 'Về đội ngũ Nam Kinh',
+  },
+  en: {
+    title: 'Services',
+    desc: 'Nam Kinh Digital services: Digital Destination, Travel Connect, smart experiences, management, reporting and data, and Ke Mien Di San.',
+    lead: 'We bring destinations online, connect visitors with services and help manage operations with data, scoped to each client’s needs and resources.',
+    tabs: 'Service sections', allTab: 'All',
+    overview: 'Explore our services', open: 'View service',
+    helpTitle: 'Not sure which service fits?',
+    items: 'What’s included', fit: 'Suited to', group: 'Solution group', consult: 'Get advice', about: 'About the Nam Kinh team',
+  },
+}[lang];
+const crumbs = current ? [{ label: t.title, href: L('/dich-vu') }, { label: current.short }] : [{ label: t.title }];
+---
+<BaseLayout title={current ? `${current.name} | ${t.title}` : t.title} description={current ? current.lead.split(/(?<=\.)\s/)[0] : t.desc}>
+  <PageHero title={current ? current.name : t.title} lead={current ? current.lead : t.lead} crumbs={crumbs} photo={photos[current?.slug ?? 'all']} />
+
+  <section class="section tp-sec" aria-labelledby="h-tp-main">
+    <div class="container">
+      <!-- Trang một mục: hàng nút chuyển sang mục khác (mỗi nút là một trang dựng sẵn) -->
+      {current && (
+        <nav class="tabs" aria-label={t.tabs}>
+          <ul>
+            <li><a href={L('/dich-vu')}>{t.allTab}</a></li>
+            {serviceTopics.map((x) => <li><a href={L(`/dich-vu/${x.slug}`)} aria-current={current.slug === x.slug ? 'page' : undefined}>{x.short}</a></li>)}
+          </ul>
+        </nav>
+      )}
+
+      {current ? (
+        <div class="detail">
+          <div class="d-items">
+            <h2 id="h-tp-main" class="eyebrow">{current.itemsTitle ?? t.items}</h2>
+            <ul class:list={['check-list', { 'two-col': current.items.length > 5 }]}>
+              {current.items.map((it) => <li><Icon name="check" size={18} /><span>{it}</span></li>)}
+            </ul>
+          </div>
+          <aside class="d-side">
+            {current.fit.length > 0 && (
+              <div class="d-block">
+                <h3 class="d-label">{t.fit}</h3>
+                <ul class="fit-list">{current.fit.map((f) => <li>{f}</li>)}</ul>
+              </div>
+            )}
+            {current.solutions.length > 0 && (
+              <div class="d-block">
+                <h3 class="d-label">{t.group}</h3>
+                <ul class="sol-list">
+                  {current.solutions.map((s) => {
+                    const sol = solutionOf(s);
+                    return sol && <li><a href={L(`/giai-phap/${s}`)}>{sol.name} <Icon name="arrow" size={15} /></a></li>;
+                  })}
+                </ul>
+              </div>
+            )}
+            {current.note && <p class="d-note">{current.note}</p>}
+            <div class="d-cta">
+              <SplitButton href={L('/lien-he')} label={t.consult} tone="maroon" />
+              {current.slug === 'doi-ngu-hop-tac' && <a class="d-link" href={L('/gioi-thieu')}>{t.about} <Icon name="arrow" size={15} /></a>}
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <div class="overview" data-inview>
+          <!-- Tiêu đề | dòng nhỏ "Chưa rõ nên chọn dịch vụ nào?" + nút Nhận tư vấn (cùng hàng, để lưới vừa một màn hình) -->
+          <div class="tp-head">
+            <h2 id="h-tp-main" class="eyebrow">{t.overview}</h2>
+            <p class="tp-help">
+              <span>{t.helpTitle}</span>
+              <a class="tp-help-btn" href={L('/lien-he')}>{t.consult} <Icon name="arrow" size={16} /></a>
+            </p>
+          </div>
+          <ol class="tp-topics tp-framed">
+            {serviceTopics.map((x, i) => (
+              <li style={`--i:${i}`}>
+                <a href={L(`/dich-vu/${x.slug}`)}>
+                  <span class="tp-img">
+                    <Photo {...pic(photos[x.slug], lang)} alt="" sizes="(min-width: 1080px) 25vw, (min-width: 700px) 50vw, 100vw" />
+                    {x.tag && <em class="tp-tag">{x.tag}</em>}
+                  </span>
+                  <span class="tp-body">
+                    <strong>{x.short}</strong>
+                    <span class="tp-desc">{x.desc}</span>
+                    <span class="tp-go">{t.open} <Icon name="arrow" size={16} /></span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .tp-sec { padding-block: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 3.5vw, 3rem); }
+  .eyebrow { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
+
+  /* Hàng nút lọc: màn rộng xuống dòng, màn hẹp kéo ngang */
+  .tabs { margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); overflow-x: auto; }
+  .tabs ul { display: flex; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .tabs ul { flex-wrap: wrap; } }
+  .tabs a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .45rem 1rem; border: 1px solid var(--hair); background: var(--white); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; transition: background-color .25s, color .25s, border-color .25s; }
+  .tabs a:hover { border-color: var(--maroon); color: var(--maroon); }
+  .tabs a[aria-current='page'] { border-color: var(--maroon); background: var(--maroon); color: #fff; }
+
+  /* Trang Tất cả: lưới sáu ô có ảnh đại diện, 3 trên 3 dưới (bấm cả ô để vào dịch vụ) */
+  .tp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+  .tp-head .eyebrow { margin-bottom: 0; }
+  .tp-topics { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 700px) { .tp-topics { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) {
+    /* Ô hình vuông, ảnh lấp phần ô còn lại trên chữ (yêu cầu 14/12/2026; không cần vừa một khung hình).
+       Lề hai bên rộng thêm ~28px so với lề trang (cả tiêu đề, nút tư vấn và lưới). */
+    .overview { margin-inline: 1.75rem; }
+    .tp-topics { grid-template-columns: repeat(3, 1fr); }
+    .tp-topics a { aspect-ratio: 1; }
+    .tp-img { flex: 1; aspect-ratio: auto; min-height: 0; }
+    .tp-topics .tp-body { flex: none; }
+  }
+  .tp-topics a { display: flex; flex-direction: column; height: 100%; background: var(--white); border: 1px solid var(--hair); color: inherit; text-decoration: none; transition: border-color .3s, box-shadow .3s; }
+  .tp-img { position: relative; display: block; aspect-ratio: 4 / 3; /* ảnh không dẹt (yêu cầu 14/12/2026); máy tính: xem .tp-img trong @media 1080px */ overflow: hidden; background: var(--stone); }
+  .tp-img :global(.photo) { position: absolute; inset: 0; transition: transform .8s var(--ease-out); }
+  .tp-tag { position: absolute; right: .75rem; top: .75rem; padding: .2rem .5rem; background: var(--maroon); font-size: var(--fs-xs); font-style: normal; font-weight: 600; color: #fff; }
+  .tp-body { display: flex; flex: 1; flex-direction: column; gap: .35rem; padding: .8rem clamp(1rem, 1.6vw, 1.25rem) .9rem; }
+  .tp-topics strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 300; line-height: 1.25; }
+  .tp-desc { font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-soft); }
+  .tp-go { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .3rem; font-size: var(--fs-sm); font-weight: 500; color: var(--maroon); }
+  .tp-go :global(svg) { transition: transform .3s var(--ease-out); }
+  .tp-topics a:hover { border-color: var(--maroon); box-shadow: 0 18px 40px -28px rgba(11, 12, 16, .5); }
+  .tp-topics a:hover .tp-img :global(.photo) { transform: scale(1.04); }
+  .tp-topics a:hover strong { color: var(--maroon); }
+  .tp-topics a:hover .tp-go :global(svg) { transform: translateX(3px); }
+  .tp-help { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+  .tp-help-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border: 1px solid var(--maroon); font-weight: 500; color: var(--maroon); text-decoration: none; transition: background-color .25s, color .25s; }
+  .tp-help-btn:hover { background: var(--maroon); color: #fff; }
+
+  /* Khung viền màu (theo mẫu người dùng gửi, 14/12/2026): ô nền đỏ đô, ảnh lùi vào trong, chữ trắng.
+     Góc vuông như các phần khác của web (không bo góc). Bỏ kiểu này: xóa lớp tp-framed trên <ol> và khối CSS này. */
+  .tp-framed a { padding: .7rem; background: var(--maroon); border: 0; color: #fff; transition: background-color .3s, box-shadow .3s, transform .3s var(--ease-out); }
+  .tp-framed .tp-body { padding: .85rem .45rem .3rem; }
+  .tp-framed .tp-desc { color: rgba(255, 255, 255, .78); }
+  .tp-framed .tp-go { color: #fff; }
+  .tp-framed .tp-tag { background: var(--white); color: var(--maroon); }
+  .tp-topics.tp-framed a:hover { background: color-mix(in srgb, var(--maroon) 86%, #000); transform: translateY(-4px); box-shadow: 0 22px 44px -26px rgba(11, 12, 16, .6); }
+  .tp-topics.tp-framed a:hover strong { color: #fff; }
+  @media (min-width: 1080px) { .overview:has(.tp-framed) { margin-inline: 2.75rem; } } /* ô nhỏ lại chút cho có chỗ khung */
+
+  /* Hiệu ứng khi cuộn tới (data-inview, main.ts gắn is-pending → is-in): tiêu đề hiện trước,
+     sáu ô lần lượt trượt lên và hé lộ từ dưới, ảnh trong ô thu nhẹ về khung. Người dùng tắt chuyển động thì không chạy. */
+  @media (prefers-reduced-motion: no-preference) {
+    .overview:global(.is-pending) .tp-head, .overview:global(.is-pending) .tp-topics > li { opacity: 0; }
+    .overview:global(.is-in) .tp-head { animation: tp-head var(--rv-dur) var(--ease-out) backwards; }
+    .overview:global(.is-in) .tp-topics > li { animation: tp-card var(--rv-dur) var(--ease-out) calc(var(--rv-step) * (1 + var(--i))) backwards; }
+    .overview:global(.is-in) .tp-img :global(.photo) { animation: tp-zoom calc(var(--rv-dur) * 1.3) var(--ease-out) calc(var(--rv-step) * (1 + var(--i))) backwards; }
+  }
+  @keyframes tp-head { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes tp-card { from { opacity: 0; transform: translateY(48px); clip-path: inset(14% 0 0 0); } }
+  @keyframes tp-zoom { from { transform: scale(1.12); } }
+
+  /* Trang một mục: gồm những gì | phù hợp với ai */
+  .detail { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 1080px) { .detail { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; } }
+  .check-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  @media (min-width: 700px) { .check-list.two-col { grid-template-columns: repeat(2, 1fr); column-gap: 2rem; } }
+  .check-list li { display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-base); line-height: 1.45; }
+  .check-list :global(svg) { flex: none; margin-top: .15rem; color: var(--maroon); }
+  .d-side { display: grid; gap: 1.5rem; padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--stone); }
+  .d-label { margin-bottom: .6rem; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--maroon); }
+  .fit-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  .fit-list li { padding: .3rem .7rem; background: var(--white); font-size: var(--fs-sm); line-height: 1.4; }
+  .sol-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+  .sol-list a, .d-link { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; }
+  .sol-list a:hover, .d-link:hover { color: var(--maroon); }
+  .d-note { padding-left: .9rem; border-left: 2px solid var(--maroon); font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-soft); }
+  .d-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+</style>

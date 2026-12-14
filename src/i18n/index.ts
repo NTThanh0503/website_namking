@@ -16,6 +16,7 @@ export const enSegments: Record<string, string> = {
   'gioi-thieu': 'about',
   'giai-phap': 'solutions',
   'du-an': 'projects',
+  'dich-vu': 'services',
   'tin-tuc': 'news',
   'lien-he': 'contact',
 };

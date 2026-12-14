@@ -1,0 +1,9 @@
+---
+import Page from '../../../views/ServiceTopics.astro';
+import { topicSlugs, type TopicSlug } from '../../../data/site';
+
+export function getStaticPaths() {
+  return topicSlugs.map((slug) => ({ params: { slug } }));
+}
+---
+<Page topic={Astro.params.slug as TopicSlug} />
