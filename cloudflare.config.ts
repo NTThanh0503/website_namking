@@ -25,10 +25,11 @@ export default defineConfig(() => ({
       notFoundHandling: '404-page',
     },
     env: {
-      // Kết nối PostgreSQL. Khi triển khai thật: thay id bằng mã Hyperdrive tạo trên Cloudflare.
+      // Kết nối PostgreSQL. Trên Cloudflare: Hyperdrive "namkinh-db" (15/12/2026) đi qua Workers VPC và tunnel "namkinh-db"
+      // tới database webnamkinh trên máy chủ công ty; tài khoản, mật khẩu nằm trong Hyperdrive, không nằm trong code.
       // Trên máy: dùng chuỗi kết nối DATABASE_URL trong .dev.vars.
       HYPERDRIVE: bindings.hyperdrive({
-        id: '00000000000000000000000000000000',
+        id: 'c6947acee5ce40ccb4f366895e7143c9',
         dev: { connectionString: DATABASE_URL ?? 'postgres://namkinh:namkinh@localhost:5432/namkinh' },
       }),
       // Kho ảnh tải lên từ admin
