@@ -2,6 +2,33 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+
+// Nguồn nội dung trang công khai (giống cloudflare.config.ts): biến môi trường, hoặc dòng CONTENT_SOURCE trong .dev.vars.
+// - files: mọi trang công khai dựng sẵn thành file tĩnh lúc build (nội dung lấy từ code).
+// - db: trang công khai dựng trên máy chủ Worker mỗi lần tải, đọc database qua Hyperdrive, nên nội dung sửa trong admin
+//   hiện ngay, không cần build lại. Trên Cloudflare: đặt CONTENT_SOURCE=db ở biến build (Build variables) của Worker.
+const local = existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {};
+const CONTENT_SOURCE = process.env.CONTENT_SOURCE ?? local.CONTENT_SOURCE ?? 'files';
+
+/** Khi CONTENT_SOURCE=db: mọi trang công khai (kể cả 404) không dựng sẵn mà chạy trên máy chủ */
+const renderFromDb = {
+  name: 'nam-kinh-render-from-db',
+  hooks: {
+    'astro:route:setup': ({ route }) => {
+      if (CONTENT_SOURCE === 'db') route.prerender = false;
+    },
+  },
+};
+
+// Sitemap khi CONTENT_SOURCE=db: trang có đường dẫn động không còn dựng sẵn nên liệt kê tay (bài viết Tin tức nằm ở
+// /sitemap-tin-tuc.xml, đọc database mỗi lần tải)
+const { services, topicSlugs } = await import('./src/data/site.ts');
+const DYNAMIC_PAGES = CONTENT_SOURCE !== 'db' ? [] : [
+  ...services.flatMap((s) => [`/giai-phap/${s.slug}`, `/en/solutions/${s.slug}`]),
+  ...topicSlugs.flatMap((t) => [`/dich-vu/${t}`, `/en/services/${t}`]),
+].map((p) => `https://namkinh.vn${p}`);
 
 // Đường dẫn cũ → mới (đổi tên giải pháp; gộp bảy nhóm giải pháp thành ba, 12/2026; đường dẫn tiếng Anh /en/solutions...; đổi tên bài viết)
 const REDIRECTS = [
@@ -64,22 +91,25 @@ const REDIRECTS = [
 // Địa chỉ website (dùng cho sitemap & SEO). Đổi tên miền: sửa ở đây và trong public/robots.txt
 export default defineConfig({
   site: 'https://namkinh.vn',
-  // Chạy trên Cloudflare Workers: trang công khai dựng sẵn (tĩnh), riêng /admin và /media chạy trên máy chủ.
-  // Trang tĩnh nằm ở .cloudflare/output/v1/workers/default/assets (không phải dist): Vercel đọc thư mục này
-  // nhờ "outputDirectory" trong vercel.json, chỉ phục vụ trang công khai (/admin trên Vercel báo 404).
+  // Chạy trên Cloudflare Workers (cấu hình trong cloudflare.config.ts). /admin, /media, /api luôn chạy trên máy chủ;
+  // trang công khai dựng sẵn (CONTENT_SOURCE=files) hoặc chạy trên máy chủ đọc database (CONTENT_SOURCE=db).
   adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [
+    renderFromDb,
     sitemap({
+      // Không đưa trang quản trị, cổng AI, ảnh tải lên vào sitemap
+      filter: (page) => !/^https:\/\/namkinh\.vn\/(admin|api|media)(\/|$)/.test(page),
+      customPages: DYNAMIC_PAGES,
       // Sinh thẻ hreflang cho bản tiếng Việt (/) và tiếng Anh (/en)
       i18n: { defaultLocale: 'vi', locales: { vi: 'vi-VN', en: 'en-US' } },
     }),
   ],
   // Đường dẫn thống nhất một dạng, không có "/" ở cuối: /gioi-thieu (A.18). Mỗi trang build thành một file .html;
-  // máy chủ phục vụ /gioi-thieu và chuyển /gioi-thieu/ về /gioi-thieu (vercel.json: cleanUrls, trailingSlash).
+  // Cloudflare phục vụ /gioi-thieu và chuyển /gioi-thieu/ về /gioi-thieu (htmlHandling trong cloudflare.config.ts).
   trailingSlash: 'never',
   build: { format: 'file' },
   prefetch: { prefetchAll: true },
-  // Chuyển hướng 301 thật nằm ở vercel.json (và public/_redirects cho Cloudflare, cùng danh sách). Ở đây sinh thêm trang chuyển hướng
-  // dự phòng cho máy chủ không đọc hai file đó.
+  // Chuyển hướng 301 thật nằm ở public/_redirects (Cloudflare đọc trước khi tới trang). Ở đây sinh thêm trang chuyển hướng
+  // dự phòng, cùng danh sách.
   redirects: Object.fromEntries(REDIRECTS.map(([from, to]) => [from.replace(':slug', '[slug]'), to.replace(':slug', '[slug]')])),
 });

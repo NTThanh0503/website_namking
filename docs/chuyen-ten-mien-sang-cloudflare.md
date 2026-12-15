@@ -58,6 +58,7 @@ Nhanh hơn, không phải đổi máy chủ tên miền, nhưng website, admin v
 - Cách A, sau bước A5: xóa Custom Domain trên Workers, thêm lại 3 bản ghi Vercel (2 bản ghi A, 1 CNAME `www`) trong tài khoản công ty. Website về Vercel trong vài phút.
 - Tên miền vẫn còn trong tài khoản người quản lý cho tới bước A7, nên luôn quay lại được cấu hình cũ.
 - Không xóa project trên Vercel cho tới khi Cloudflare chạy ổn ít nhất vài ngày.
+- Từ 15/12/2026 code đã bỏ `vercel.json`: quay về Vercel nghĩa là dùng bản deploy cũ còn trên Vercel (Deployments → Promote/Instant Rollback), không build lại từ code mới.
 
 ## 4. Đưa website lên Cloudflare: lệnh và tự cập nhật từ GitHub
 
@@ -72,11 +73,11 @@ Website dùng bộ chuyển đổi `@astrojs/cloudflare` bản 15: cấu hình n
 **Tự cập nhật khi push lên GitHub** (máy chủ công ty không cần code): Workers & Pages → Create → Import a repository → chọn kho `website_namking`, nhánh `main`.
 - Build command: để trống (lệnh deploy tự build).
 - Deploy command: `npx cf deploy` (thay cho mặc định `npx wrangler deploy`).
-- Biến build: không cần. `CONTENT_SOURCE` mặc định `files`; chỉ đặt `db` khi trang công khai đã được sửa để đọc database lúc tải trang.
+- Biến build: `CONTENT_SOURCE` = `db` (trang công khai đọc database mỗi lần tải, nội dung sửa trong admin hiện ngay). Chi tiết: [trien-khai-cloudflare-postgresql.md](trien-khai-cloudflare-postgresql.md).
 
 Từ đó mỗi lần push lên `main`, Cloudflare tự build và cập nhật website.
 
 **Trước lần deploy thật đầu tiên:**
-- Thay mã Hyperdrive giả (`00000000…`) trong `cloudflare.config.ts` bằng mã thật (Hyperdrive nối PostgreSQL trên máy chủ công ty qua Cloudflare Tunnel; tài khoản và mật khẩu database nằm trong Hyperdrive, không nằm trong code).
+- Thay mã Hyperdrive giả (`00000000…`) trong `cloudflare.config.ts` bằng mã thật (Hyperdrive nối PostgreSQL trên máy chủ công ty qua Cloudflare Tunnel; tài khoản và mật khẩu database nằm trong Hyperdrive, không nằm trong code). Các bước: [trien-khai-cloudflare-postgresql.md](trien-khai-cloudflare-postgresql.md) mục 2–3.
 - Kho ảnh R2 `namkinh-media` phải có trong tài khoản. Bộ chuyển đổi còn tự thêm kho KV `SESSION` (code không dùng); lần deploy đầu sẽ biết `cf` tự tạo hay phải tạo tay.
 - Cấu trúc database **không** tự cập nhật khi push: có file mới trong `db/migrations` thì chạy `node scripts/db-migrate.mjs` (từ máy có quyền vào database).

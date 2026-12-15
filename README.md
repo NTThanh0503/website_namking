@@ -1,6 +1,6 @@
 # Website giới thiệu công ty – NAM KINH GROUP
 
-Website tĩnh xây bằng **Astro 7**, không cần backend hay database.
+Website xây bằng **Astro 7**, chạy trên **Cloudflare Workers**; trang quản trị `/admin` lưu nội dung trong **PostgreSQL** (qua Cloudflare Hyperdrive).
 Thương hiệu công nghệ: Nam Kinh Digital – Nền tảng công nghệ phát triển giá trị di sản (kèm thương hiệu cộng đồng Kể Miền Di Sản). Hướng nội dung: xem docs/huong-noi-dung.md.
 
 ## Chạy thử trên máy
@@ -67,9 +67,12 @@ src/
 - FAQ đóng/mở có hiệu ứng, menu di động toàn màn hình
 - Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành
 
-## Đưa lên mạng (miễn phí)
+## Đưa lên mạng (Cloudflare)
 
-1. Đẩy code lên GitHub.
-2. Vào **Vercel** (Add New → Project), chọn repo. Vercel tự nhận Astro.
-3. Build command: `npm run build`, thư mục xuất: `dist`.
-4. Gắn tên miền của công ty trong phần cài đặt Domain.
+Không dùng Vercel nữa. Toàn bộ các bước (máy chủ PostgreSQL, Tunnel, Hyperdrive, kho ảnh R2, deploy, tài khoản admin, sao lưu):
+xem [docs/trien-khai-cloudflare-postgresql.md](docs/trien-khai-cloudflare-postgresql.md). Chuyển tên miền: [docs/chuyen-ten-mien-sang-cloudflare.md](docs/chuyen-ten-mien-sang-cloudflare.md).
+
+```bash
+npm run deploy:check   # build và kiểm tra, không tải lên
+npm run deploy         # build rồi tải lên Cloudflare Workers
+```

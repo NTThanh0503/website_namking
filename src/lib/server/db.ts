@@ -20,7 +20,8 @@ pg.types.setTypeParser(1082, (v: string) => v);
 
 /** Mở một kết nối, chạy fn, rồi đóng. Hyperdrive giữ sẵn kết nối thật nên mở/đóng mỗi lần rất nhẹ. */
 export async function withDb<T>(fn: (db: pg.Client) => Promise<T>): Promise<T> {
-  const db = new pg.Client({ connectionString: cfEnv.HYPERDRIVE.connectionString });
+  // Chờ kết nối tối đa 5 giây: database lỗi thì báo lỗi sớm thay vì để trang treo
+  const db = new pg.Client({ connectionString: cfEnv.HYPERDRIVE.connectionString, connectionTimeoutMillis: 5000 });
   await db.connect();
   try {
     return await fn(db);

@@ -12,7 +12,13 @@ export async function getStaticPaths() {
     ...(await getPosts('vi')).filter((p) => !have.has(p.id)).map((p) => ({ params: { slug: p.id }, props: { post: null } })),
   ];
 }
-const { post } = Astro.props;
+let { post } = Astro.props;
+// CONTENT_SOURCE=db: trang chạy trên máy chủ, không có getStaticPaths nên tự tìm bài theo đường dẫn
+if (post === undefined) {
+  const slug = Astro.params.slug;
+  post = (await getPosts('en')).find((p) => p.id === slug) ?? null;
+  if (!post && !(await getPosts('vi')).some((p) => p.id === slug)) return Astro.rewrite('/404');
+}
 if (!post) return Astro.redirect('/en/news');
 ---
 <Page post={post} />

@@ -24,7 +24,7 @@ Yêu cầu 12/2026 (mục B.4) gộp bảy nhóm cũ thành ba. Mỗi nhóm chia
 | 2 | Công nghệ không gian và trải nghiệm thông minh | `/giai-phap/trai-nghiem-so` | Cổng di sản số, bản đồ, mã QR · Tham quan ảo 360° và 3D (`trai-nghiem-360-3d`) · Bản sao số (`ban-sao-so`) · Trợ lý thuyết minh, định hướng (`tri-tue-nhan-tao`) |
 | 3 | Công nghệ công nghiệp văn hóa và kinh tế di sản | `/giai-phap/kinh-te-di-san` | Nội dung và sản phẩm văn hóa (`noi-dung-van-hoa`) · Tuyến tham quan và trải nghiệm (`du-lich-di-san`) · Kinh tế đêm, định hướng |
 
-Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 sang nhóm mới: danh sách giống nhau ở `astro.config.mjs`, `vercel.json`, `public/_redirects`.
+Bảy đường dẫn cũ (và bản `/en/solutions/...`) chuyển hướng 301 sang nhóm mới: danh sách giống nhau ở `astro.config.mjs`, `public/_redirects`.
 
 **Tình trạng** (`status` của từng chức năng, chỉ dùng nội bộ, không hiện nhãn): `live`, `custom` = đã làm được, liệt kê trong ô mục con; `pilot`, `dev` = định hướng, gom vào dòng "Định hướng phát triển". Mục con chưa có chức năng nào làm được thì tên ghi "(định hướng)".
 

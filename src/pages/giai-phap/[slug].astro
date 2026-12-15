@@ -5,5 +5,7 @@ import { services } from '../../data/site';
 export function getStaticPaths() {
   return services.map((s) => ({ params: { slug: s.slug } }));
 }
+// CONTENT_SOURCE=db: trang chạy trên máy chủ, đường dẫn không có trong danh sách thì báo 404
+if (!services.some((s) => s.slug === Astro.params.slug)) return Astro.rewrite('/404');
 ---
 <Page slug={Astro.params.slug as (typeof services)[number]['slug']} />

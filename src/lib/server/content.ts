@@ -4,7 +4,13 @@ import { cfEnv, withDb } from './db';
 import { markdownToHtml } from '../markdown';
 import type { DbOverrides } from '../../data';
 
-export const contentFromDb = () => cfEnv.CONTENT_SOURCE === 'db';
+// Database vừa lỗi: trong 30 giây sau đó trang công khai dùng luôn nội dung trong code, không thử lại từng lượt xem
+let dbDownUntil = 0;
+export const contentFromDb = () => cfEnv.CONTENT_SOURCE === 'db' && Date.now() >= dbDownUntil;
+export function markDbDown(e: unknown) {
+  console.error('Không đọc được database, tạm dùng nội dung trong code:', e);
+  dbDownUntil = Date.now() + 30_000;
+}
 const FALLBACK_IMAGE = '/images/trang-chu/ngo-mon-hue.webp';
 
 /** Thông tin công ty (key 'company') và nội dung trang Giới thiệu, Dự án, Giải pháp, Thư viện video (key 'about', 'projects', 'solutions', 'videos') đã sửa trong admin */

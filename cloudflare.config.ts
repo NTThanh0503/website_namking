@@ -1,4 +1,4 @@
-// Cấu hình Cloudflare Workers cho website Nam Kinh Digital (thay vercel.json, 12/2026).
+// Cấu hình Cloudflare Workers cho website Nam Kinh Digital (12/2026; không còn dùng Vercel).
 // - Trang công khai: dựng sẵn thành file tĩnh (dist/client), Cloudflare phục vụ thẳng.
 // - Trang /admin và /media: chạy trên máy chủ Worker, đọc/ghi PostgreSQL qua Hyperdrive, ảnh trên R2.
 //

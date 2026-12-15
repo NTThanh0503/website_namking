@@ -25,8 +25,15 @@ export function readingMinutes(body = '') {
 }
 
 export async function getPosts(lang: Lang): Promise<Post[]> {
-  const { contentFromDb, loadPosts } = await import('../lib/server/content');
-  if (contentFromDb()) return loadPosts(lang);
+  const { contentFromDb, loadPosts, markDbDown } = await import('../lib/server/content');
+  if (contentFromDb()) {
+    try {
+      return await loadPosts(lang);
+    } catch (e) {
+      // Database tạm không vào được: dùng bài Markdown trong code để website không báo lỗi
+      markDbDown(e);
+    }
+  }
   const posts: Post[] = lang === 'en' ? await getCollection('tin-tuc-en') : await getCollection('tin-tuc');
   return posts.sort((a, b) => +b.data.date - +a.data.date);
 }

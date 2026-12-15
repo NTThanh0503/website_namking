@@ -5,5 +5,7 @@ import { topicSlugs, type TopicSlug } from '../../data/site';
 export function getStaticPaths() {
   return topicSlugs.map((slug) => ({ params: { slug } }));
 }
+// CONTENT_SOURCE=db: trang chạy trên máy chủ, đường dẫn không có trong danh sách thì báo 404
+if (!(topicSlugs as readonly string[]).includes(Astro.params.slug ?? '')) return Astro.rewrite('/404');
 ---
 <Page topic={Astro.params.slug as TopicSlug} />

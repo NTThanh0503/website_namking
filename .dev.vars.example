@@ -2,5 +2,6 @@
 # Chuỗi kết nối PostgreSQL trên máy: postgres://<tài khoản>:<mật khẩu>@localhost:5432/<tên database>
 DATABASE_URL=postgres://namkinh:doi-mat-khau-nay@localhost:5432/namkinh
 
-# Nguồn nội dung website: files (như hiện tại) hoặc db (đọc từ database)
+# Nguồn nội dung website: files (trang công khai dựng sẵn từ code) hoặc db (trang công khai đọc database mỗi lần tải,
+# giống bản chạy thật trên Cloudflare). Đổi giá trị thì khởi động lại npm run dev.
 CONTENT_SOURCE=files
