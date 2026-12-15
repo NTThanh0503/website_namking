@@ -81,7 +81,7 @@ const fromDb = Object.keys(saved.vi).length > 0;
     ))}
     <div class="row savebar"><button class="btn" type="submit">Lưu {page.title.toLowerCase()}</button>
       {linked.length > 0 && <label class="confirm"><input type="checkbox" name="_confirm" value="1" required /> Tôi hiểu, vẫn lưu</label>}
-      <span class="muted">Website cập nhật sau khi dựng lại trang. Bản trước khi lưu được giữ trong lịch sử.</span></div>
+      <span class="muted">Website cập nhật sau khoảng 1 phút. Bản trước khi lưu được giữ trong lịch sử.</span></div>
     <datalist id="media-list">{media.rows.map((m) => <option value={m.path}>{m.filename}</option>)}</datalist>
   </form>
 

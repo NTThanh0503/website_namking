@@ -33,7 +33,7 @@ Quy tắc:
 - Bài mới luôn tạo ở dạng nháp. Chỉ đăng (dang_bai) khi người dùng nói rõ muốn đăng bài đó; nếu không có công cụ dang_bai
   (khóa không được cấp quyền đăng) thì báo người dùng mở bài trong admin và bấm "Lưu và đăng".
 - Đăng bài cần đủ tiêu đề, mô tả, chuyên mục và ảnh đại diện; bản tiếng Việt và tiếng Anh là hai bài riêng, đăng từng bài.
-- Văn phong: rõ ràng, ngắn gọn, đúng sự thật; không bịa số liệu hay dự án. Website cập nhật sau khi dựng lại trang.`;
+- Văn phong: rõ ràng, ngắn gọn, đúng sự thật; không bịa số liệu hay dự án. Website cập nhật sau khoảng 1 phút.`;
 
 // ───────────── Mô tả các ô cho AI ─────────────
 const describeField = (fd: Field): Item => ({
@@ -270,8 +270,8 @@ const tools: Tool[] = [
       const r = await savePost(before, next, actor);
       if ('error' in r) refuse(r.error);
       return status === 'published'
-        ? `Đã đăng bài ${before.id} "${before.title}". Bài hiện ở ${url} sau khi dựng lại trang. Gỡ xuống: dang_bai với trang_thai=draft.`
-        : `Đã chuyển bài ${before.id} "${before.title}" về nháp; bài không còn hiện trên website sau khi dựng lại trang.`;
+        ? `Đã đăng bài ${before.id} "${before.title}". Bài hiện ở ${url} sau khoảng 1 phút. Gỡ xuống: dang_bai với trang_thai=draft.`
+        : `Đã chuyển bài ${before.id} "${before.title}" về nháp; bài không còn hiện trên website sau khoảng 1 phút.`;
     },
   },
   {

@@ -4,7 +4,7 @@
 Các ảnh đã dùng trước đó: Ảnh 1 Ngọ Môn; Tràng An, Rowan Heuvel (PgSxHidgJHQ).
 Tất cả đều miễn phí theo Unsplash License (không phải Unsplash+).
 
-## Đợt 1 – xem trước: `de-xuat-anh-hero.jpg`
+## Đợt 1
 
 | Số | Địa danh | Tác giả | Trang ảnh | Mã ảnh gốc |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Tất cả đều miễn phí theo Unsplash License (không phải Unsplash+).
 | 4 | Chùa Trấn Quốc, Hà Nội | BehindTheTmuna | unsplash.com/photos/yLaHki5JhUw | photo-1712432144397-aa3da9dede31 |
 | 5 | Thung lũng Ninh Bình trong sương | Minh Nhat Doan | unsplash.com/photos/rShcaifkXFA | photo-1689669565085-74dd62e93690 |
 
-## Đợt 2 – xem trước: `de-xuat-anh-hero-2.jpg`
+## Đợt 2
 
 | Số | Địa danh | Tác giả | Trang ảnh | Mã ảnh gốc |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Tất cả đều miễn phí theo Unsplash License (không phải Unsplash+).
 | 9 | Thung lũng ruộng bậc thang Sa Pa | Denis Sobnakov | unsplash.com/photos/Z2AJJGfkg_Y | photo-1694152490937-96340b5cd798 |
 | 10 | Một cổng của Đại Nội Huế (trang ảnh không ghi địa danh, nhận theo kiến trúc) | vyyy dg | unsplash.com/photos/5AN4iAlePvE | photo-1751526593405-e8b2062974c7 |
 
-## Đợt 3 – phong cảnh du lịch rực rỡ (theo ảnh mẫu tàu Sa Pa, cầu Rồng) – xem trước: `de-xuat-anh-hero-3.jpg`
+## Đợt 3 – phong cảnh du lịch rực rỡ (theo ảnh mẫu tàu Sa Pa, cầu Rồng)
 
 | Số | Địa danh | Tác giả | Trang ảnh | Mã ảnh gốc |
 |---|---|---|---|---|

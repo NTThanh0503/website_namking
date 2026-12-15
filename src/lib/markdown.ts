@@ -57,8 +57,3 @@ export function markdownToHtml(md: string): string {
   flush();
   return html.join('\n');
 }
-
-/** Lấy các tiêu đề ## để làm mục lục (giống headings của bài Markdown) */
-export function markdownHeadings(md: string) {
-  return [...md.matchAll(/^(#{2,3})\s+(.*)$/gm)].map((m) => ({ depth: m[1].length, text: m[2].replace(/\*\*/g, ''), slug: slugify(m[2]) }));
-}

@@ -69,10 +69,11 @@ src/
 
 ## Đưa lên mạng (Cloudflare)
 
-Không dùng Vercel nữa. Toàn bộ các bước (máy chủ PostgreSQL, Tunnel, Hyperdrive, deploy, tài khoản admin, sao lưu):
-xem [docs/trien-khai-cloudflare-postgresql.md](docs/trien-khai-cloudflare-postgresql.md). Chuyển tên miền: [docs/chuyen-ten-mien-sang-cloudflare.md](docs/chuyen-ten-mien-sang-cloudflare.md).
+Website chạy trên Cloudflare Workers và tự cập nhật mỗi lần push lên nhánh `main`. Cấu hình đang chạy (Hyperdrive, Tunnel,
+tài khoản admin, sao lưu): [docs/trien-khai-cloudflare-postgresql.md](docs/trien-khai-cloudflare-postgresql.md).
+Hướng dẫn dùng trang quản trị: [docs/huong-dan-trang-quan-tri.docx](docs/huong-dan-trang-quan-tri.docx).
 
 ```bash
 npm run deploy:check   # build và kiểm tra, không tải lên
-npm run deploy         # build rồi tải lên Cloudflare Workers
+npm run deploy         # tải lên thủ công (bình thường không cần)
 ```

@@ -19,11 +19,6 @@ export function postCategory(slug: string, lang: Lang, services: { slug: string;
   return { name: s?.name ?? '', href: `/giai-phap/${slug}` };
 }
 
-/** Thời gian đọc ước tính theo độ dài thật của bài: khoảng 200 chữ mỗi phút, làm tròn lên */
-export function readingMinutes(body = '') {
-  return Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / 200));
-}
-
 export async function getPosts(lang: Lang): Promise<Post[]> {
   const { contentFromDb, loadPosts, markDbDown } = await import('../lib/server/content');
   if (contentFromDb()) {

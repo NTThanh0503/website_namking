@@ -127,7 +127,7 @@ export const PAGES: PageDef[] = [
     lists: [
       {
         key: 'caseStudies', label: 'Dự án', title: 'name', min: 1,
-        hint: 'Dự án cũng hiện ở Trang chủ, menu Dự án và trang Giải pháp. Video sản phẩm sửa ở mục Thư viện video.',
+        hint: 'Dự án cũng hiện ở Trang chủ và trang Giải pháp. Video sản phẩm sửa ở mục Thư viện video.',
         fields: [
           { key: 'name', label: 'Tên dự án', required: true },
           { key: 'slug', label: 'Mã dự án', kind: 'slug', shared: true, hint: 'Dùng trong đường dẫn /du-an#ma-du-an. Đặt một lần khi tạo (để trống thì tự tạo từ tên); sau khi lưu, mã bị khóa.' },
@@ -257,7 +257,7 @@ export const PAGES: PageDef[] = [
     lists: [
       {
         key: 'videos', label: 'Video sản phẩm', title: 'title', min: 1,
-        hint: 'Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Trang Giải pháp cần ít nhất 1 video (khung video đầu trang).',
+        hint: 'Video đang tạm ẩn trên toàn website (Bộ nội dung chuẩn 12/2026) cho tới khi clip tổng quan được duyệt; nhờ kỹ thuật bật lại. Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Trang Giải pháp cần ít nhất 1 video (khung video đầu trang).',
         fields: [
           { key: 'title', label: 'Tên video', required: true },
           { key: 'yt', label: 'Link hoặc mã video YouTube', kind: 'youtube', shared: true, required: true },

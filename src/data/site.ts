@@ -439,8 +439,6 @@ export const capabilities: Capability[] = [
   { group: 'Sản phẩm, nền tảng công nghệ', icon: 'cube', label: 'Sản phẩm, nền tảng có demo' },
   { group: 'Nghiên cứu và chuyển giao', icon: 'chart', label: 'Nghiên cứu và chuyển giao' },
 ];
-/** Ô chỉ số đã xác nhận (có số hoặc chữ) */
-export const confirmedCapabilities = (list: Capability[]) => list.filter((c) => c.value != null || (c.text ?? '').trim() !== '');
 
 // Chữ trên nút của dự án chưa có địa chỉ chính thức (url để trống)
 export const comingSoon = 'Sắp ra mắt';
