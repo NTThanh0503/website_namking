@@ -32,6 +32,8 @@ export default defineConfig(() => ({
         id: 'c6947acee5ce40ccb4f366895e7143c9',
         dev: { connectionString: DATABASE_URL ?? 'postgres://namkinh:namkinh@localhost:5432/namkinh' },
       }),
+      // Kho KV cho session của Astro (bộ chuyển đổi tự đòi; code không dùng). Gắn kho đã tạo để lần deploy sau không tạo trùng.
+      SESSION: bindings.kv({ id: '7f72ca32dc6049d8b82ca90ba1e6ebf7' }),
       // Nguồn nội dung trang công khai: 'files' (code, như hiện tại) hoặc 'db' (database)
       CONTENT_SOURCE: bindings.text(CONTENT_SOURCE),
     },
