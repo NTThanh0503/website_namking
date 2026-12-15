@@ -109,7 +109,7 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   prefetch: { prefetchAll: true },
-  // Chuyển hướng 301 thật nằm ở public/_redirects (Cloudflare đọc trước khi tới trang). Ở đây sinh thêm trang chuyển hướng
-  // dự phòng, cùng danh sách.
+  // Chuyển hướng 301: bộ chuyển đổi Cloudflare tự ghi danh sách này vào file _redirects lúc build (Cloudflare đọc trước
+  // khi tới trang). Không viết thêm public/_redirects: trùng quy tắc thì Cloudflare từ chối deploy.
   redirects: Object.fromEntries(REDIRECTS.map(([from, to]) => [from.replace(':slug', '[slug]'), to.replace(':slug', '[slug]')])),
 });

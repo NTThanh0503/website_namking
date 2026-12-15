@@ -139,7 +139,7 @@ export type Status = 'live' | 'pilot' | 'dev' | 'custom' | 'partner';
 
 // Ba nhóm giải pháp (yêu cầu 12/2026, mục B.4: gộp bảy trang giải pháp cũ thành ba). Tên nhóm theo Bộ nội dung chuẩn
 // 12/2026 (mục 03); đường dẫn (slug) giữ như cũ. Đường dẫn cũ
-// chuyển hướng 301 sang nhóm mới trong astro.config.mjs và public/_redirects.
+// chuyển hướng 301 sang nhóm mới trong astro.config.mjs (REDIRECTS).
 export type ServiceSlug = 'du-lieu-di-san' | 'trai-nghiem-so' | 'kinh-te-di-san';
 
 export type Feature = { title: string; text: string; status: Status };
