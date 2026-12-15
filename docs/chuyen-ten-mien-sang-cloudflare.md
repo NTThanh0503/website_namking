@@ -79,5 +79,5 @@ Từ đó mỗi lần push lên `main`, Cloudflare tự build và cập nhật w
 
 **Trước lần deploy thật đầu tiên:**
 - Thay mã Hyperdrive giả (`00000000…`) trong `cloudflare.config.ts` bằng mã thật (Hyperdrive nối PostgreSQL trên máy chủ công ty qua Cloudflare Tunnel; tài khoản và mật khẩu database nằm trong Hyperdrive, không nằm trong code). Các bước: [trien-khai-cloudflare-postgresql.md](trien-khai-cloudflare-postgresql.md) mục 2–3.
-- Kho ảnh R2 `namkinh-media` phải có trong tài khoản. Bộ chuyển đổi còn tự thêm kho KV `SESSION` (code không dùng); lần deploy đầu sẽ biết `cf` tự tạo hay phải tạo tay.
+- Không dùng R2: ảnh tải lên từ admin nằm trong PostgreSQL. Bộ chuyển đổi tự thêm kho KV `SESSION` (code không dùng); lần deploy đầu sẽ biết `cf` tự tạo hay phải tạo tay.
 - Cấu trúc database **không** tự cập nhật khi push: có file mới trong `db/migrations` thì chạy `node scripts/db-migrate.mjs` (từ máy có quyền vào database).

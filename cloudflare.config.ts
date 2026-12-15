@@ -1,6 +1,6 @@
 // Cấu hình Cloudflare Workers cho website Nam Kinh Digital (12/2026; không còn dùng Vercel).
 // - Trang công khai: dựng sẵn thành file tĩnh (dist/client), Cloudflare phục vụ thẳng.
-// - Trang /admin và /media: chạy trên máy chủ Worker, đọc/ghi PostgreSQL qua Hyperdrive, ảnh trên R2.
+// - Trang /admin và /media: chạy trên máy chủ Worker, đọc/ghi PostgreSQL qua Hyperdrive (ảnh tải lên cũng nằm trong PostgreSQL).
 //
 // Chạy thử trên máy:  npm run dev  (cần PostgreSQL và file .dev.vars, xem .dev.vars.example)
 import { existsSync, readFileSync } from 'node:fs';
@@ -32,8 +32,6 @@ export default defineConfig(() => ({
         id: 'c6947acee5ce40ccb4f366895e7143c9',
         dev: { connectionString: DATABASE_URL ?? 'postgres://namkinh:namkinh@localhost:5432/namkinh' },
       }),
-      // Kho ảnh tải lên từ admin
-      MEDIA: bindings.r2({ name: 'namkinh-media' }),
       // Nguồn nội dung trang công khai: 'files' (code, như hiện tại) hoặc 'db' (database)
       CONTENT_SOURCE: bindings.text(CONTENT_SOURCE),
     },

@@ -69,7 +69,7 @@ src/
 
 ## Đưa lên mạng (Cloudflare)
 
-Không dùng Vercel nữa. Toàn bộ các bước (máy chủ PostgreSQL, Tunnel, Hyperdrive, kho ảnh R2, deploy, tài khoản admin, sao lưu):
+Không dùng Vercel nữa. Toàn bộ các bước (máy chủ PostgreSQL, Tunnel, Hyperdrive, deploy, tài khoản admin, sao lưu):
 xem [docs/trien-khai-cloudflare-postgresql.md](docs/trien-khai-cloudflare-postgresql.md). Chuyển tên miền: [docs/chuyen-ten-mien-sang-cloudflare.md](docs/chuyen-ten-mien-sang-cloudflare.md).
 
 ```bash

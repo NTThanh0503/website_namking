@@ -1,17 +1,12 @@
 // Kết nối PostgreSQL (chỉ dùng trên máy chủ: trang /admin, /media, và khi dựng trang từ database).
+// Ảnh tải lên từ admin cũng nằm trong PostgreSQL (cột media.data), không dùng R2.
 // Trên Cloudflare: đi qua Hyperdrive (binding HYPERDRIVE). Trên máy: Hyperdrive giả lập bằng DATABASE_URL.
 import { env } from 'cloudflare:workers';
 import pg from 'pg';
 
 type Env = {
   HYPERDRIVE: { connectionString: string };
-  MEDIA: R2BucketLike;
   CONTENT_SOURCE?: string;
-};
-export type R2BucketLike = {
-  put(key: string, value: ArrayBuffer | ReadableStream, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
-  get(key: string): Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string }; httpEtag: string; size: number } | null>;
-  delete(key: string): Promise<void>;
 };
 export const cfEnv = env as unknown as Env;
 

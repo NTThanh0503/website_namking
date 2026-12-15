@@ -116,9 +116,14 @@ ALTER TABLE posts ADD CONSTRAINT posts_category_check CHECK (category IN (
   'diem-den-so', 'ket-noi-du-lich', 'trai-nghiem-thong-minh', 'quan-tri-bao-cao', 'doi-ngu-hop-tac'
 ));
 
--- Ghi lại các bước đã chạy, để sau này node scripts/db-migrate.mjs chỉ chạy file mới (0005 trở đi)
+-- ===== 0005_anh_trong_database.sql
+-- Ảnh tải lên từ admin lưu ngay trong database (15/12/2026), không dùng Cloudflare R2.
+ALTER TABLE media ADD COLUMN IF NOT EXISTS data bytea;
+
+-- Ghi lại các bước đã chạy, để sau này node scripts/db-migrate.mjs chỉ chạy file mới (0006 trở đi)
 CREATE TABLE schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 INSERT INTO schema_migrations (name) VALUES
-  ('0001_khoi_tao.sql'), ('0002_ket_noi_ai.sql'), ('0003_quyen_dang_bai.sql'), ('0004_chuyen_muc_dich_vu.sql');
+  ('0001_khoi_tao.sql'), ('0002_ket_noi_ai.sql'), ('0003_quyen_dang_bai.sql'), ('0004_chuyen_muc_dich_vu.sql'),
+  ('0005_anh_trong_database.sql');
 
 COMMIT;

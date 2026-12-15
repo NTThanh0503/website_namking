@@ -1,9 +1,10 @@
 ---
-// Thư viện ảnh: tải ảnh lên (lưu trên Cloudflare R2), sửa mô tả ảnh, xóa ảnh.
+// Thư viện ảnh: tải ảnh lên (lưu ngay trong PostgreSQL, cột media.data), sửa mô tả ảnh, xóa ảnh.
 // Trình duyệt tự thu nhỏ ảnh (cạnh dài tối đa 2000px) và nén sang WebP trước khi gửi.
 export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { withDb, tx, cfEnv } from '../../lib/server/db';
+import { Buffer } from 'node:buffer';
+import { withDb } from '../../lib/server/db';
 import { isAdmin, slugify, str } from '../../lib/server/admin';
 
 const user = Astro.locals.user!;
@@ -25,10 +26,9 @@ if (Astro.request.method === 'POST') {
       const now = new Date();
       const base = slugify(file.name.replace(/\.[^.]+$/, '')).slice(0, 60) || 'anh';
       const key = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${base}-${crypto.randomUUID().slice(0, 6)}.${ext}`;
-      await cfEnv.MEDIA.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
-      await withDb((db) => db.query(
-        'INSERT INTO media (path, filename, mime, size, alt_vi, created_by) VALUES ($1, $2, $3, $4, $5, $6)',
-        [`/media/${key}`, file.name, file.type, file.size, str(f, 'alt_vi'), user.id],
+      await withDb(async (db) => db.query(
+        'INSERT INTO media (path, filename, mime, size, alt_vi, created_by, data) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [`/media/${key}`, file.name, file.type, file.size, str(f, 'alt_vi'), user.id, Buffer.from(await file.arrayBuffer())],
       ));
       done++;
     }
@@ -44,11 +44,7 @@ if (Astro.request.method === 'POST') {
         `SELECT count(*)::int AS n FROM posts p, media m WHERE m.id = $1 AND (p.image = m.path OR p.body LIKE '%' || m.path || '%')`, [id]));
       if (used.rows[0].n > 0) errors.push(`Ảnh đang được dùng trong ${used.rows[0].n} bài viết. Bỏ ảnh khỏi bài trước khi xóa.`);
       else {
-        const path = await tx(async (db) => {
-          const r = await db.query('DELETE FROM media WHERE id = $1 RETURNING path', [id]);
-          return r.rows[0]?.path as string | undefined;
-        });
-        if (path) await cfEnv.MEDIA.delete(path.replace(/^\/media\//, ''));
+        await withDb((db) => db.query('DELETE FROM media WHERE id = $1', [id]));
         return Astro.redirect('/admin/anh?ok=' + encodeURIComponent('Đã xóa ảnh.'));
       }
     }

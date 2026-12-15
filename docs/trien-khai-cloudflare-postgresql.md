@@ -11,15 +11,15 @@ Chuyển tên miền `namkinh.vn`: xem [chuyen-ten-mien-sang-cloudflare.md](chuy
 
 ```
 Người xem ──► Cloudflare Worker "website-namkinh" ──► Hyperdrive ──► (Cloudflare Tunnel) ──► PostgreSQL trên máy chủ công ty
-                 │  trang công khai, /admin, /media, /api/mcp
-                 └► R2 "namkinh-media" (ảnh tải lên từ admin)
+                    trang công khai, /admin, /media, /api/mcp
 ```
 
 | Phần | Chạy ở đâu |
 |---|---|
 | Trang công khai (/, /gioi-thieu, /tin-tuc…) | `CONTENT_SOURCE=db`: Worker dựng mỗi lần tải, đọc database, nên **sửa trong admin là hiện ngay**, không cần build lại. `CONTENT_SOURCE=files`: dựng sẵn lúc build từ nội dung trong code (như cũ). |
 | Trang quản trị `/admin` | Worker, đọc/ghi PostgreSQL qua Hyperdrive. Đăng nhập bằng tài khoản trong bảng `users`. |
-| Ảnh tải lên (`/media/...`) | Kho R2 `namkinh-media` |
+| Ảnh tải lên (`/media/...`) | Trong PostgreSQL (bảng `media`, cột `data`). Không dùng R2. Ảnh được lưu đệm ở Cloudflare và trình duyệt, chỉ lần xem đầu mới lấy từ máy chủ công ty |
+| Ảnh có sẵn của website (`/images/...`) | Trong code (`public/images/`), lên GitHub cùng code |
 | Mật khẩu database | Chỉ nằm trong cấu hình Hyperdrive trên Cloudflare, **không** nằm trong code |
 
 Hyperdrive giữ sẵn kết nối tới PostgreSQL và lưu đệm câu đọc khoảng 60 giây, nên trang vẫn nhanh dù máy chủ database ở Việt Nam.
@@ -65,13 +65,10 @@ Làm trong tài khoản Cloudflare **của công ty** (cùng tài khoản chạy
 > Nếu sau này dùng PostgreSQL thuê ngoài có địa chỉ công khai và bật SSL (Neon, Supabase, máy chủ thuê…), bỏ qua bước 1–2:
 > tạo Hyperdrive thẳng bằng chuỗi kết nối của nhà cung cấp.
 
-## 4. Tạo kho ảnh và đưa website lên
+## 4. Đưa website lên
 
 ```powershell
 npx cf auth login
-```
-```powershell
-npx wrangler r2 bucket create namkinh-media
 ```
 
 Lần đầu (từ máy này): đặt chế độ đọc database rồi deploy.
@@ -119,4 +116,4 @@ Database là nơi duy nhất giữ nội dung sửa trong admin. Đặt lịch s
 ```powershell
 pg_dump -U namkinh -h localhost -Fc -f "D:\backup\namkinh-$(Get-Date -Format yyyyMMdd).dump" namkinh
 ```
-Ảnh trong R2 nằm trên Cloudflare, không cần sao lưu riêng.
+Ảnh tải lên từ admin nằm trong database nên bản sao lưu này có luôn ảnh.
