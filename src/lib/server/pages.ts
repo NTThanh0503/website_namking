@@ -257,7 +257,7 @@ export const PAGES: PageDef[] = [
     lists: [
       {
         key: 'videos', label: 'Video sản phẩm', title: 'title', min: 1,
-        hint: 'Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Không chọn video nào cho Trang Giải pháp thì đầu trang hiện hình ảnh thay cho khung video.',
+        hint: 'Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Không chọn video nào cho Trang Giải pháp thì đầu trang hiện hình ảnh thay cho khung video. Video không tick nơi nào thì không hiện trên website.',
         fields: [
           { key: 'title', label: 'Tên video', required: true },
           { key: 'yt', label: 'Link hoặc mã video YouTube', kind: 'youtube', shared: true, required: true },
@@ -357,7 +357,6 @@ export function parseList(f: FormData, list: ListDef, errors: string[], prefix =
       if (fd.kind === 'list' && (v as Item[]).length < fd.list!.min) errors.push(`${where()}: cần ít nhất ${fd.list!.min} ${fd.list!.label.toLowerCase()}.`);
     }
     if (list.key === 'stats' && vi.value === undefined && !vi.text) errors.push(`${where()}: cần nhập Số hoặc Chữ thay cho số.`);
-    if (list.key === 'videos' && !(vi.show as string[]).length) errors.push(`${where()}: chưa chọn nơi hiện (video sẽ không hiện ở đâu).`);
     out.vi.push(vi);
     out.en.push(en);
     n++;
