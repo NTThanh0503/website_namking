@@ -257,7 +257,7 @@ export const PAGES: PageDef[] = [
     lists: [
       {
         key: 'videos', label: 'Video sản phẩm', title: 'title', min: 1,
-        hint: 'Video đang tạm ẩn trên toàn website (Bộ nội dung chuẩn 12/2026) cho tới khi clip tổng quan được duyệt; nhờ kỹ thuật bật lại. Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Trang Giải pháp cần ít nhất 1 video (khung video đầu trang).',
+        hint: 'Mỗi video nhập một lần, tick chọn nơi hiện. Thứ tự ở đây là thứ tự trên mọi trang. Không chọn video nào cho Trang Giải pháp thì đầu trang hiện hình ảnh thay cho khung video.',
         fields: [
           { key: 'title', label: 'Tên video', required: true },
           { key: 'yt', label: 'Link hoặc mã video YouTube', kind: 'youtube', shared: true, required: true },
@@ -363,8 +363,6 @@ export function parseList(f: FormData, list: ListDef, errors: string[], prefix =
     n++;
   }
   if (n < list.min && !at) errors.push(`${label}: cần ít nhất ${list.min} mục.`);
-  if (list.key === 'videos' && n && !out.vi.some((x) => (x.show as string[]).includes('giai-phap')))
-    errors.push('Cần ít nhất 1 video được chọn hiện ở Trang Giải pháp (khung video đầu trang).');
   if (list.fixed) {
     // Danh sách cố định: đúng các mục trong code, ô ẩn (đường dẫn, biểu tượng…) luôn lấy lại từ code
     for (const lang of ['vi', 'en'] as const) {

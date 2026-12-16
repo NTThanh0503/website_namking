@@ -3,9 +3,8 @@
 // Dùng ở phần đầu trang Giải pháp và mục "Hình ảnh và demo" của trang chi tiết nhóm giải pháp tương ứng.
 import type { ServiceSlug } from './site';
 
-/** Tạm gỡ toàn bộ video khỏi website (Bộ nội dung chuẩn 12/2026, mục 08) cho đến khi clip tổng quan khoảng 2 phút
- *  được duyệt. Dữ liệu video vẫn giữ (ở đây và Thư viện video trong admin); đổi thành true để hiện lại. */
-export const SHOW_VIDEOS = false;
+/** Bật/tắt toàn bộ video trên website. Dữ liệu video ở đây và Thư viện video trong admin. */
+export const SHOW_VIDEOS = true;
 
 /** Nơi video hiện: trang Dự án, trang Giải pháp (tổng), trang chi tiết nhóm giải pháp của video */
 export const VIDEO_PLACES = [
