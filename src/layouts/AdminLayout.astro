@@ -12,28 +12,31 @@ const user = Astro.locals.user;
 const path = Astro.url.pathname;
 // Thông báo "Đã lưu…" chỉ hiện khi mở trang, không hiện khi vừa gửi form (lúc đó có thể đang báo lỗi)
 const notice = Astro.request.method === 'GET' ? Astro.url.searchParams.get('ok') : null;
+const admin = user?.role === 'admin';
 const menu = [
-  { href: '/admin', label: 'Tổng quan', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
-  { href: '/admin/tin-tuc', label: 'Tin tức', icon: 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5' },
-        { href: '/admin/ket-noi-ai', label: 'Kết nối AI', icon: 'M12 3v3M12 18v3M3 12h3M18 12h3M7 7h10v10H7zM10 11h.01M14 11h.01M10 14h4' },
-  ...(user?.role === 'admin'
-    ? [
-        { href: '/admin/trang/trang-chu', label: 'Trang chủ', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/dich-vu', label: 'Trang Dịch vụ', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/tin-tuc', label: 'Trang Tin tức', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/lien-he', label: 'Trang Liên hệ', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/404', label: 'Trang 404', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/dung-chung', label: 'Nội dung dùng chung', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/cong-ty', label: 'Thông tin công ty', icon: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5' },
-        { href: '/admin/trang/gioi-thieu', label: 'Trang Giới thiệu', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5v.5' },
-        { href: '/admin/trang/giai-phap', label: 'Trang Giải pháp', icon: 'M4 6h16M4 12h16M4 18h10' },
-        { href: '/admin/trang/du-an', label: 'Trang Dự án', icon: 'M4 7h16v12H4zM9 7V4h6v3' },
-        { href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' },
-        { href: '/admin/trang/video', label: 'Thư viện video', icon: 'M4 6h12v12H4zM16 10l4-2v8l-4-2' },
-        { href: '/admin/tai-khoan', label: 'Tài khoản', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6' },
-      ]
-    : [{ href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' }]),
-];
+  { label: '', items: [
+    { href: '/admin', label: 'Tổng quan', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
+  ] },
+  { label: 'Bài viết và thư viện', items: [
+    { href: '/admin/tin-tuc', label: 'Bài viết', icon: 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5' },
+    { href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' },
+    ...(admin ? [{ href: '/admin/trang/video', label: 'Thư viện video', icon: 'M4 6h12v12H4zM16 10l4-2v8l-4-2' }] : []),
+  ] },
+  { label: 'Trang website', items: [
+    ...(admin ? [{ href: '/admin/trang/trang-chu', label: 'Trang chủ', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+    ...(admin ? [{ href: '/admin/trang/gioi-thieu', label: 'Giới thiệu', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5v.5' }] : []),
+    ...(admin ? [{ href: '/admin/trang/giai-phap', label: 'Giải pháp', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+    ...(admin ? [{ href: '/admin/trang/dich-vu', label: 'Dịch vụ', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+    ...(admin ? [{ href: '/admin/trang/du-an', label: 'Dự án', icon: 'M4 7h16v12H4zM9 7V4h6v3' }] : []),
+    ...(admin ? [{ href: '/admin/trang/tin-tuc', label: 'Trang tin tức', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+    ...(admin ? [{ href: '/admin/trang/lien-he', label: 'Liên hệ', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+  ] },
+  { label: 'Quản trị', items: [
+    ...(admin ? [{ href: '/admin/trang/dung-chung', label: 'Nội dung dùng chung', icon: 'M4 6h16M4 12h16M4 18h10' }] : []),
+    ...(admin ? [{ href: '/admin/cong-ty', label: 'Thông tin công ty', icon: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5' }] : []),
+    ...(admin ? [{ href: '/admin/tai-khoan', label: 'Tài khoản', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6' }] : []),
+  ] },
+].filter(group => group.items.length);
 const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
 ---
 <!doctype html>
@@ -53,12 +56,17 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
             <svg viewBox={NK_VIEWBOX} width="34" height="27" aria-hidden="true"><path d={NK_PATH} fill="currentColor" fill-rule="evenodd" /></svg>
             <span><b>NAM KINH</b><small>Quản trị website</small></span>
           </a>
-          <nav>
-            {menu.map((m) => (
-              <a href={m.href} class:list={[{ on: active(m.href) }]}>
+          <nav aria-label="Quản trị website">
+            {menu.map(group => (
+              <div class="nav-group">
+                {group.label && <div class="nav-label">{group.label}</div>}
+                {group.items.map(m => (
+              <a aria-current={active(m.href) ? "page" : undefined} href={m.href} class:list={[{ on: active(m.href) }]}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={m.icon} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 {m.label}
               </a>
+                ))}
+              </div>
             ))}
           </nav>
           <div class="me">
@@ -87,8 +95,10 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
   .brand { display: flex; align-items: center; gap: .6rem; color: var(--maroon); text-decoration: none; padding: 0 .4rem; }
   .brand b { display: block; font: 800 1rem/1 Montserrat, sans-serif; }
   .brand small { display: block; margin-top: .2rem; font-size: .75rem; color: var(--soft); }
-  .side nav { display: grid; gap: .2rem; }
-  .side nav a { display: flex; align-items: center; gap: .65rem; padding: .55rem .7rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .side nav { display: grid; gap: .85rem; }
+  .nav-group { display: grid; gap: .12rem; }
+  .nav-label { padding: 0 .7rem .25rem; color: #706765; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+  .side nav a { display: flex; align-items: center; gap: .65rem; padding: .43rem .7rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 500; }
   .side nav a:hover { background: var(--cream); }
   .side nav a.on { background: var(--maroon); color: #fff; }
   .me { margin-top: auto; display: grid; gap: .5rem; padding: .9rem .7rem 0; border-top: 1px solid var(--line); font-size: .875rem; }
@@ -112,7 +122,7 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
   label { display: grid; gap: .35rem; font-weight: 500; font-size: .9rem; }
   label small, .hint { font-weight: 400; color: var(--soft); font-size: .8rem; }
   input[type=text], input[type=email], input[type=password], input[type=date], input[type=search], select, textarea {
-    width: 100%; padding: .55rem .7rem; border: 1px solid #d9cfc2; border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
+    width: 100%; padding: .43rem .7rem; border: 1px solid #d9cfc2; border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
   input:focus, select:focus, textarea:focus { outline: 2px solid rgba(102, 8, 16, .25); border-color: var(--maroon); }
   textarea { min-height: 5rem; resize: vertical; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
@@ -125,7 +135,11 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
   .tag.pub { background: #e6f3ea; color: var(--ok); }
   .tag.draft { background: #fdf3dc; color: #8a5a00; }
   .muted { color: var(--soft); }
-  @media (max-width: 860px) { .shell { grid-template-columns: 1fr; } .side { position: static; height: auto; } .grid2 { grid-template-columns: 1fr; } .main { padding: 1.25rem; } }
+  @media (max-width: 860px) {
+    .nav-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-label, .nav-group:first-child a { grid-column: 1 / -1; }
+    .side nav svg { flex-shrink: 0; }
+    .shell { grid-template-columns: 1fr; } .side { position: static; height: auto; } .grid2 { grid-template-columns: 1fr; } .main { padding: 1.25rem; } }
 
   /* Trang đăng nhập */
   body.bare { display: grid; place-items: center; min-height: 100vh; background: var(--cream); }
