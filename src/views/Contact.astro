@@ -16,44 +16,8 @@ import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company } = getData(lang);
-const t = {
-  vi: {
-    title: 'Liên hệ', home: 'Trang chủ', crumbs: 'Đường dẫn',
-    desc: `Liên hệ ${company.brand} (${company.name}) để trao đổi về số hóa, dữ liệu và phát huy giá trị di sản, văn hóa và du lịch.`,
-    hero: 'Cùng bàn về dự án của bạn',
-    lead: 'Dù bạn là cơ quan quản lý, ban quản lý di tích hay doanh nghiệp du lịch, làng nghề, hãy cho chúng tôi biết điều bạn cần.',
-    talk: 'Gọi trực tiếp', office: 'Văn phòng', hours: 'Giờ làm việc', legal: 'Pháp nhân', tax: 'Mã số thuế',
-    formLabel: 'Gửi yêu cầu', formA: 'Điền vài dòng,', formB: 'chúng tôi sẽ gọi lại.',
-    next: 'Sau khi bạn gửi',
-    steps: [
-      ['Gọi lại', 'Chúng tôi gọi lại trong giờ làm việc để hiểu rõ nhu cầu.'],
-      ['Hẹn trao đổi', 'Hẹn một buổi trao đổi trực tiếp hoặc trực tuyến.'],
-      ['Đề xuất', 'Gửi phương án và phạm vi phù hợp với đơn vị của bạn.'],
-    ],
-    mapLabel: 'Văn phòng', mapA: 'Ghé thăm', mapB: 'Nam Kinh.',
-    map: `Bản đồ đường đến văn phòng ${company.name}`,
-    directions: 'Chỉ đường', openMaps: 'Mở Google Maps để chỉ đường đến văn phòng',
-    faqLabel: 'Hỏi đáp', faqA: 'Câu hỏi thường gặp.', faqB: 'Trước buổi trao đổi đầu tiên.',
-  },
-  en: {
-    title: 'Contact', home: 'Home', crumbs: 'Breadcrumb',
-    desc: `Contact ${company.brand} (${company.name}) about digitizing, managing and promoting heritage, culture and tourism.`,
-    hero: 'Let’s talk about your project',
-    lead: 'Whether you are a public authority, a heritage site board or a tourism or craft-village business, tell us what you need.',
-    talk: 'Call us', office: 'Office', hours: 'Working hours', legal: 'Legal entity', tax: 'Tax code',
-    formLabel: 'Send a request', formA: 'Leave a few lines,', formB: 'we will call you back.',
-    next: 'After you send it',
-    steps: [
-      ['Call back', 'We call you back during working hours to understand your needs.'],
-      ['Meet', 'We set up a conversation, in person or online.'],
-      ['Proposal', 'We send an approach and scope that fit your organization.'],
-    ],
-    mapLabel: 'Office', mapA: 'Visit', mapB: 'Nam Kinh.',
-    map: `Map to the ${company.name} office`,
-    directions: 'Get directions', openMaps: 'Open Google Maps for directions to our office',
-    faqLabel: 'Questions', faqA: 'Frequently asked questions.', faqB: 'Before our first conversation.',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Contact', lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <BaseLayout title={t.title} description={t.desc}>

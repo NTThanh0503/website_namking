@@ -26,7 +26,7 @@ export type Field = {
 };
 /** fixed: số mục và mã mục cố định (không thêm, xóa, đổi chỗ); ô 'hidden' luôn lấy lại từ code */
 export type ListDef = { key: string; label: string; hint?: string; title: string; min: number; fields: Field[]; fixed?: boolean };
-export type PageDef = { slug: string; key: 'about' | 'projects' | 'solutions' | 'videos'; title: string; href: string; lists: ListDef[] };
+export type PageDef = { slug: string; key: 'about' | 'projects' | 'solutions' | 'videos' | 'home' | 'topics' | 'news' | 'contact' | 'missing' | 'shared'; title: string; href: string; lists: ListDef[] };
 
 const services = viFile.services.map((s) => ({ value: s.slug, label: s.name }));
 const TECHS = viFile.technologies.map((x) => ({ value: x.name, label: x.label ? `${x.name} (${x.label})` : x.name }));
@@ -59,10 +59,49 @@ const PARTS: ListDef = {
   ],
 };
 
+import { defaults, textFields, type View } from '../../data/pageText';
+const sample = defaults({
+  company: new Proxy(viFile.company,{get:()=> '@@'}),
+  services: viFile.services.map(s=>({...s,chip:'@@'})),
+});
+function copyRows(view: View, lang: Lang) {
+  const vi = textFields(sample[view].vi);
+  const en = textFields(sample[view].en);
+  return Object.keys(vi).filter(path=>en[path]).map(path=>({path,text:lang==='vi'?vi[path]:en[path]}));
+}
+function copy(view: View, label='Nội dung và nhãn trên trang'): ListDef {
+  return {key:'copy'+view,label,title:'text',min:1,fixed:true,fields:[
+    {key:'path',label:'Vị trí',kind:'hidden',shared:true},
+    {key:'text',label:'Nội dung',kind:'long',required:true},
+  ]};
+}
+const topics: ListDef = {
+  key:'serviceTopics',label:'Chi tiết từng dịch vụ',title:'name',min:1,fixed:true,
+  fields:[
+    {key:'slug',label:'Đường dẫn',kind:'hidden',shared:true},
+    {key:'solutions',label:'Nhóm',kind:'hidden',shared:true},
+    {key:'name',label:'Tên',required:true},{key:'short',label:'Tên ngắn',required:true},
+    {key:'desc',label:'Mô tả',kind:'long',required:true},{key:'lead',label:'Giới thiệu',kind:'long',required:true},
+    {key:'itemsTitle',label:'Tiêu đề danh sách',optional:true},
+    {key:'items',label:'Nội dung (mỗi dòng một mục)',kind:'lines',required:true},
+    {key:'fit',label:'Đối tượng (mỗi dòng một mục)',kind:'lines',required:true},
+    {key:'note',label:'Ghi chú',optional:true},{key:'tag',label:'Nhãn',optional:true},
+  ]
+};
 export const PAGES: PageDef[] = [
+  {slug:'dung-chung',key:'shared',title:'Nội dung dùng chung',href:'/',lists:[
+    copy('Header','Đầu trang'),copy('Footer','Chân trang'),copy('CtaBand','Dải liên hệ'),
+    copy('SearchDialog','Tìm kiếm'),copy('PageHero','Đường dẫn'),
+  ]},
+  {slug:'trang-chu',key:'home',title:'Trang chủ',href:'/',lists:[copy('Hero','Đầu trang chủ'),copy('Home')]},
+  {slug:'dich-vu',key:'topics',title:'Trang Dịch vụ',href:'/dich-vu',lists:[copy('ServiceTopics'),topics]},
+  {slug:'tin-tuc',key:'news',title:'Trang Tin tức',href:'/tin-tuc',lists:[copy('News'),copy('NewsPost','Nhãn trang bài viết')]},
+  {slug:'lien-he',key:'contact',title:'Trang Liên hệ',href:'/lien-he',lists:[copy('Contact'),copy('ContactForm','Biểu mẫu liên hệ')]},
+  {slug:'404',key:'missing',title:'Trang 404',href:'/404',lists:[copy('Missing','Trang song ngữ · sửa câu tiếng Anh ở cột EN, các ô còn lại ở cột VI')]},
   {
     slug: 'gioi-thieu', key: 'about', title: 'Trang Giới thiệu', href: '/gioi-thieu',
     lists: [
+      copy('About'),
       {
         key: 'stats', label: 'Các con số nổi bật', title: 'label', min: 3,
         hint: 'Dùng chung ở Trang chủ, Giới thiệu và Dự án. Cần ít nhất 3 ô. Ô dạng chữ (vd. "Toàn quốc") thì để trống ô Số.',
@@ -125,6 +164,7 @@ export const PAGES: PageDef[] = [
   {
     slug: 'du-an', key: 'projects', title: 'Trang Dự án', href: '/du-an',
     lists: [
+      copy('Projects'),
       {
         key: 'caseStudies', label: 'Dự án', title: 'name', min: 1,
         hint: 'Dự án cũng hiện ở Trang chủ và trang Giải pháp. Video sản phẩm sửa ở mục Thư viện video.',
@@ -175,6 +215,7 @@ export const PAGES: PageDef[] = [
   {
     slug: 'giai-phap', key: 'solutions', title: 'Trang Giải pháp', href: '/giai-phap',
     lists: [
+      copy('Services'),copy('PackageCards','Gói dịch vụ'),copy('AiDemo','Minh họa AI'),copy('DataStandards','Nhãn tiêu chí dữ liệu'), copy('ServiceDetail','Nhãn trang chi tiết giải pháp'),
       {
         key: 'services', label: 'Ba nhóm giải pháp', title: 'name', min: 3, fixed: true,
         hint: 'Mỗi nhóm có trang chi tiết riêng. Tên và câu giải thích ngắn cũng hiện ở Trang chủ, menu, chân trang, bộ lọc tin tức và biểu mẫu liên hệ. Đường dẫn, biểu tượng, màu và hình minh họa giữ cố định.',
@@ -276,6 +317,7 @@ export const PAGES: PageDef[] = [
 /** Nội dung đang có trong code (dùng khi database chưa có) */
 export function fileItems(list: string, lang: Lang): Item[] {
   const f = lang === 'en' ? enFile : viFile;
+  if (list.startsWith('copy')) return copyRows(list.slice(4) as View,lang);
   if (list === 'differences') return f.differences.items;
   if (list === 'dataStandards') return f.dataStandards.items;
   if (list === 'dataPromise') return f.dataStandards.promise.map((text) => ({ text }));
@@ -368,6 +410,11 @@ export function parseList(f: FormData, list: ListDef, errors: string[], prefix =
       const base = fileItems(list.key, lang);
       if (out[lang].length !== base.length) { errors.push(`${label}: số mục phải giữ nguyên là ${base.length}.`); break; }
       out[lang] = out[lang].map((it, i) => {
+        if (list.key.startsWith('copy')) {
+          const limit = Math.max(32, Math.ceil(String(base[i].text).length * 1.4));
+          if (String(it.text ?? '').length > limit)
+            errors.push(`${label} · ${base[i].path} (${lang}): tối đa ${limit} ký tự để giữ bố cục.`);
+        }
         const fixed = Object.fromEntries(list.fields.filter((fd) => fd.kind === 'hidden').map((fd) => [fd.key, base[i][fd.key]]));
         return { ...it, ...fixed };
       });

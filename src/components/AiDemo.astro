@@ -7,54 +7,8 @@ import Icon from './Icon.astro';
 import { getLang } from '../i18n';
 import { pic } from '../data/photos';
 const lang = getLang(Astro.url);
-const t = {
-  vi: {
-    title: 'Trợ lý thuyết minh (định hướng)', badge: 'Bản minh họa giao diện', list: 'Câu hỏi mẫu',
-    note: 'Câu trả lời trong bản minh họa được soạn sẵn từ hồ sơ Đình Nội trên cổng di sản Bình Minh. Trợ lý thật đang được phát triển và kiểm thử trên dữ liệu đã duyệt.',
-    caption: 'Bức giá tượng Lạc Long Quân trong Hậu cung Đình Nội, Bảo vật quốc gia theo Quyết định 2382/QĐ-TTg',
-    src: 'Nguồn', none: 'Không có trong hồ sơ đã duyệt',
-    qa: [
-      {
-        q: 'Đình Nội Bình Đà thờ ai?',
-        a: 'Đình Nội, còn gọi là Đền Nội, là nơi người làng Bình Đà thờ Quốc Tổ Lạc Long Quân. Đình Ngoại cùng làng thờ Linh Lang Đại vương; cả hai nơi đều có vai trò trong lễ hội Bình Đà.',
-        sources: ['Hồ sơ Đình Nội · Cổng di sản Bình Minh'],
-      },
-      {
-        q: 'Bức giá tượng trong Hậu cung có gì đặc biệt?',
-        a: 'Đó là bức giá tượng gỗ sơn son thếp vàng khắc hình Lạc Long Quân ngự trên ngai, bên dưới là các lớp nhân vật, voi, ngựa và thuyền rồng. Bức giá tượng mang niên đại 1919 và được công nhận là Bảo vật quốc gia theo Quyết định 2382/QĐ-TTg ngày 25/12/2015.',
-        sources: ['Hồ sơ Đình Nội · Cổng di sản Bình Minh', 'Sách “Di tích và lễ hội”'],
-      },
-      {
-        q: 'Đình Nội được dựng vào năm nào?',
-        a: 'Hồ sơ đã duyệt chưa ghi năm khởi dựng đình, nên trợ lý không đưa ra con số để tránh sai lệch. Tư liệu hiện có ghi nhận hai dấu tích cùng niên đại 1919: tấm bia ở nhà bia và bức giá tượng trong Hậu cung.',
-        sources: [],
-      },
-    ],
-  },
-  en: {
-    title: 'Guide assistant (in development)', badge: 'Interface preview', list: 'Sample questions',
-    note: 'The answers in this preview are written in advance from the Dinh Noi record on the Binh Minh heritage portal. The real assistant is being developed and tested on approved data.',
-    caption: 'The Lac Long Quan relief in Dinh Noi’s inner sanctum, a National Treasure under Decision 2382/QD-TTg',
-    src: 'Sources', none: 'Not in the approved records',
-    qa: [
-      {
-        q: 'Who is worshipped at Dinh Noi?',
-        a: 'Dinh Noi, also called Den Noi, is where Binh Da villagers worship the national ancestor Lac Long Quan. Dinh Ngoai in the same village honours Linh Lang Dai Vuong; both play a part in the Binh Da festival.',
-        sources: ['Dinh Noi record · Binh Minh heritage portal'],
-      },
-      {
-        q: 'What is special about the relief?',
-        a: 'It is a gilded red-lacquered wooden relief of Lac Long Quan on his throne, above rows of figures, elephants, horses and dragon boats. It dates from 1919 and was recognised as a National Treasure by Decision 2382/QD-TTg of 25 December 2015.',
-        sources: ['Dinh Noi record · Binh Minh heritage portal', 'The book “Di tich va le hoi”'],
-      },
-      {
-        q: 'When was Dinh Noi built?',
-        a: 'The approved records do not state when the communal house was first built, so the assistant gives no date rather than risk an error. The records do note two items both dated 1919: the stele in the stele house and the relief in the inner sanctum.',
-        sources: [],
-      },
-    ],
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('AiDemo', lang);
 const photo = pic('aiDemo', lang);
 ---
 <div class="ai">

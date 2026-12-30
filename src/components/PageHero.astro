@@ -9,7 +9,8 @@ import { pic, type PhotoKey } from '../data/photos';
 interface Props { title: string; lead?: string; crumbs?: { label: string; href?: string }[]; seed?: number; photo?: PhotoKey; tone?: 'light' | 'dark' | 'maroon' }
 const { title, lead, crumbs = [], photo, tone = 'light' } = Astro.props;
 const lang = getLang(Astro.url);
-const t = { vi: { crumbs: 'Đường dẫn', home: 'Trang chủ' }, en: { crumbs: 'Breadcrumb', home: 'Home' } }[lang];
+import { pageText } from '../data';
+const t = pageText('PageHero', lang);
 const hasSlot = Astro.slots.has('default');
 ---
 <section class:list={['page-hero', `ph--${tone}`, { 'on-dark': tone !== 'light', 'has-photo': photo, 'is-long': title.length > 70 }]} data-hero>

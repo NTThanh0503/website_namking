@@ -28,26 +28,8 @@ const photos: Record<TopicSlug | 'all', PhotoKey> = {
   all: 'svcHero', 'diem-den-so': 'svcDestination', 'ket-noi-du-lich': 'svcConnect', 'trai-nghiem-thong-minh': 'svcSmart',
   'quan-tri-bao-cao': 'svcManage', 'ke-mien-di-san': 'svcCommunity', 'doi-ngu-hop-tac': 'aboutTalk',
 };
-const t = {
-  vi: {
-    title: 'Dịch vụ',
-    desc: 'Dịch vụ của Nam Kinh Digital: Điểm Đến Số, Kết Nối Du Lịch, trải nghiệm thông minh, quản trị, báo cáo và dữ liệu, Kể Miền Di Sản.',
-    lead: 'Đưa điểm đến lên môi trường số, kết nối du khách với dịch vụ và quản lý hoạt động bằng dữ liệu, chọn theo nhu cầu và nguồn lực của từng khách hàng.',
-    tabs: 'Các mục dịch vụ', allTab: 'Tất cả',
-    overview: 'Khám phá các dịch vụ', open: 'Xem dịch vụ',
-    helpTitle: 'Chưa rõ nên chọn dịch vụ nào?',
-    items: 'Gồm những gì', fit: 'Phù hợp với', group: 'Thuộc nhóm giải pháp', consult: 'Nhận tư vấn', about: 'Về đội ngũ Nam Kinh',
-  },
-  en: {
-    title: 'Services',
-    desc: 'Nam Kinh Digital services: Digital Destination, Travel Connect, smart experiences, management, reporting and data, and Ke Mien Di San.',
-    lead: 'We bring destinations online, connect visitors with services and help manage operations with data, scoped to each client’s needs and resources.',
-    tabs: 'Service sections', allTab: 'All',
-    overview: 'Explore our services', open: 'View service',
-    helpTitle: 'Not sure which service fits?',
-    items: 'What’s included', fit: 'Suited to', group: 'Solution group', consult: 'Get advice', about: 'About the Nam Kinh team',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('ServiceTopics', lang);
 const crumbs = current ? [{ label: t.title, href: L('/dich-vu') }, { label: current.short }] : [{ label: t.title }];
 ---
 <BaseLayout title={current ? `${current.name} | ${t.title}` : t.title} description={current ? current.lead.split(/(?<=\.)\s/)[0] : t.desc}>

@@ -14,30 +14,8 @@ const { nav, company } = getData(lang);
 const L = (href: string) => localizePath(href, lang);
 const path = cleanPath(Astro.url.pathname);
 const isActive = (href: string) => (href === '/' || href === '/en' ? path === href : path.startsWith(href));
-const t = {
-  vi: {
-    main: 'Điều hướng chính', mobile: 'Điều hướng di động', cta: 'Liên hệ', ctaMobile: 'Liên hệ trao đổi', menu: 'Mở menu',
-    search: 'Tìm kiếm', sub: (l: string) => `Mở mục ${l}`,
-    about: [
-      { label: 'Chúng tôi là ai', desc: `${company.brand} làm gì`, hash: 'cau-chuyen' },
-      { label: 'Tầm nhìn và sứ mệnh', desc: 'Điều chúng tôi hướng tới', hash: 'tam-nhin' },
-      { label: 'Hai thương hiệu', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
-      { label: 'Lộ trình phát triển', desc: 'Giai đoạn 2026–2029', hash: 'chang-duong' },
-    ],
-    allNews: 'Xem tất cả bài viết',
-  },
-  en: {
-    main: 'Main navigation', mobile: 'Mobile navigation', cta: 'Contact', ctaMobile: 'Talk to us', menu: 'Open menu',
-    search: 'Search', sub: (l: string) => `Open ${l} submenu`,
-    about: [
-      { label: 'Who we are', desc: `What ${company.brand} does`, hash: 'cau-chuyen' },
-      { label: 'Vision and mission', desc: 'What we are working towards', hash: 'tam-nhin' },
-      { label: 'Two brands', desc: `${company.brand} & ${company.community}`, hash: 'hai-thuong-hieu' },
-      { label: 'Roadmap', desc: '2026–2029 phases', hash: 'chang-duong' },
-    ],
-    allNews: 'Read all articles',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Header', lang);
 
 // Menu con (dropdown) cho Giới thiệu, Tin tức. Dịch vụ không có menu con: vào trang /dich-vu chọn dịch vụ theo ô ảnh (14/12/2026)
 type SubItem = { label: string; desc?: string; href: string; all?: boolean };

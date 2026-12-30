@@ -1,12 +1,20 @@
+import { cmsRoute } from './lib/server/cms-host';
 // Bảo vệ trang /admin: phải đăng nhập (trừ trang đăng nhập), chặn gửi form từ trang web khác.
 // Các trang công khai đi thẳng qua, không đụng tới database.
 import { defineMiddleware } from 'astro:middleware';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
-  // Cổng MCP cho AI (/api/mcp) tự kiểm tra khóa truy cập, không dùng cookie đăng nhập
-  if (path.startsWith('/api/')) return next();
-  if (path !== '/admin' && !path.startsWith('/admin/')) {
+  const route = cmsRoute(ctx.url, ctx.routePattern, import.meta.env.DEV);
+  const headers = { 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow', 'X-Frame-Options':'DENY' };
+  if (route === 'deny') return new Response('Not Found', {status:404, headers});
+  if (route === 'dashboard') return new Response(null,{status:302,headers:{...headers,Location:'/admin'}});
+  if (route === 'website') {
+    if (!['GET','HEAD'].includes(ctx.request.method)) return new Response(null,{status:404,headers});
+    return ctx.redirect('https://namkinh.vn' + ctx.url.pathname + ctx.url.search, 302);
+  }
+  if (route === 'api') return next();
+  if (route === 'public') {
     // Trang công khai: khi CONTENT_SOURCE=db, nạp phần nội dung đã sửa trong admin từ database trước khi dựng trang
     // (trang chạy trên máy chủ mỗi lần tải nên thấy ngay nội dung vừa sửa). Trang dựng sẵn lúc build (trang chuyển hướng dự phòng)
     // không đọc database: máy build của Cloudflare không vào được database.
@@ -40,13 +48,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   const user = await currentUser(ctx.cookies);
   ctx.locals.user = user;
 
-  if (path === '/admin/dang-nhap') return user ? ctx.redirect('/admin') : next();
-  if (!user) return ctx.redirect(`/admin/dang-nhap?tiep=${encodeURIComponent(path)}`);
-
-  const res = await next();
-  // Trang admin: không cho Google lập chỉ mục, không lưu bộ nhớ đệm, không nhúng vào trang khác
-  res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  res.headers.set('Cache-Control', 'no-store');
-  res.headers.set('X-Frame-Options', 'DENY');
+  const res = path === '/admin/dang-nhap'
+    ? (user ? ctx.redirect('/admin') : await next())
+    : user ? await next() : ctx.redirect('/admin/dang-nhap?tiep=' + encodeURIComponent(path + ctx.url.search));
+  for (const [key,value] of Object.entries(headers)) res.headers.set(key,value);
+  res.headers.set('Referrer-Policy','no-referrer');
   return res;
 });

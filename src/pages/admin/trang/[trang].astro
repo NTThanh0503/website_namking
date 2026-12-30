@@ -56,7 +56,7 @@ const media = await withDb((db) => db.query(`SELECT path, filename FROM media OR
 const fromDb = Object.keys(saved.vi).length > 0;
 ---
 <AdminLayout title={page.title}>
-  <a slot="actions" class="btn ghost" href={page.href} target="_blank" rel="noopener">Xem trang ↗</a>
+  <a slot="actions" class="btn ghost" href={(import.meta.env.DEV ? '' : 'https://namkinh.vn') + page.href} target="_blank" rel="noopener">Xem trang ↗</a>
   {errors.length > 0 && <div class="error" role="alert"><b>Chưa lưu được:</b><ul>{errors.map((e) => <li>{e}</li>)}</ul></div>}
   {linked.length > 0 && (
     <div class="error warn" role="alert">

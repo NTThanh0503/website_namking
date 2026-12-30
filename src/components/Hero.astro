@@ -13,18 +13,8 @@ const L = (href: string) => localizePath(href, lang);
 const { company } = getData(lang);
 const photo = pic('homeHero', lang);
 
-const t = {
-  vi: {
-    title: ['Công nghệ cho di sản', 'và công nghiệp văn hóa.'],
-    lead: 'Ứng dụng công nghệ và dữ liệu để bảo tồn, phát huy giá trị văn hóa, phát triển du lịch kinh tế địa phương.',
-    cta: 'Liên hệ trao đổi', more: 'Xem các giải pháp', label: 'Giới thiệu Nam Kinh Digital',
-  },
-  en: {
-    title: ['Technology for heritage', 'and cultural industries.'],
-    lead: 'Applying technology and data to preserve and promote cultural values and grow local tourism and economies.',
-    cta: 'Talk to us', more: 'See our solutions', label: 'About Nam Kinh Digital',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Hero', lang);
 ---
 
 <section class="hs" aria-label={t.label}>

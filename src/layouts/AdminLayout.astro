@@ -15,8 +15,15 @@ const notice = Astro.request.method === 'GET' ? Astro.url.searchParams.get('ok')
 const menu = [
   { href: '/admin', label: 'Tổng quan', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
   { href: '/admin/tin-tuc', label: 'Tin tức', icon: 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5' },
+        { href: '/admin/ket-noi-ai', label: 'Kết nối AI', icon: 'M12 3v3M12 18v3M3 12h3M18 12h3M7 7h10v10H7zM10 11h.01M14 11h.01M10 14h4' },
   ...(user?.role === 'admin'
     ? [
+        { href: '/admin/trang/trang-chu', label: 'Trang chủ', icon: 'M4 6h16M4 12h16M4 18h10' },
+        { href: '/admin/trang/dich-vu', label: 'Trang Dịch vụ', icon: 'M4 6h16M4 12h16M4 18h10' },
+        { href: '/admin/trang/tin-tuc', label: 'Trang Tin tức', icon: 'M4 6h16M4 12h16M4 18h10' },
+        { href: '/admin/trang/lien-he', label: 'Trang Liên hệ', icon: 'M4 6h16M4 12h16M4 18h10' },
+        { href: '/admin/trang/404', label: 'Trang 404', icon: 'M4 6h16M4 12h16M4 18h10' },
+        { href: '/admin/trang/dung-chung', label: 'Nội dung dùng chung', icon: 'M4 6h16M4 12h16M4 18h10' },
         { href: '/admin/cong-ty', label: 'Thông tin công ty', icon: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5' },
         { href: '/admin/trang/gioi-thieu', label: 'Trang Giới thiệu', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5v.5' },
         { href: '/admin/trang/giai-phap', label: 'Trang Giải pháp', icon: 'M4 6h16M4 12h16M4 18h10' },
@@ -24,7 +31,6 @@ const menu = [
         { href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' },
         { href: '/admin/trang/video', label: 'Thư viện video', icon: 'M4 6h12v12H4zM16 10l4-2v8l-4-2' },
         { href: '/admin/tai-khoan', label: 'Tài khoản', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6' },
-        { href: '/admin/ket-noi-ai', label: 'Kết nối AI', icon: 'M12 3v3M12 18v3M3 12h3M18 12h3M7 7h10v10H7zM10 11h.01M14 11h.01M10 14h4' },
       ]
     : [{ href: '/admin/anh', label: 'Thư viện ảnh', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' }]),
 ];
@@ -57,7 +63,7 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
           </nav>
           <div class="me">
             <span>{user?.display_name}<small>{user?.role === 'admin' ? 'Quản trị' : 'Biên tập viên'}</small></span>
-            <a href="/" target="_blank" rel="noopener">Xem website ↗</a>
+            <a href={import.meta.env.DEV ? "/" : "https://namkinh.vn/"} target="_blank" rel="noopener">Xem website ↗</a>
             <form method="post" action="/admin/dang-xuat"><button type="submit">Đăng xuất</button></form>
           </div>
         </aside>
@@ -77,7 +83,7 @@ const active = (href: string) => (href === '/admin' ? path === '/admin' : path.s
   body { margin: 0; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
   a { color: var(--maroon); }
   .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1rem; background: #fff; border-right: 1px solid var(--line); }
+  .side { overflow-y: auto; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1rem; background: #fff; border-right: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: .6rem; color: var(--maroon); text-decoration: none; padding: 0 .4rem; }
   .brand b { display: block; font: 800 1rem/1 Montserrat, sans-serif; }
   .brand small { display: block; margin-top: .2rem; font-size: .75rem; color: var(--soft); }

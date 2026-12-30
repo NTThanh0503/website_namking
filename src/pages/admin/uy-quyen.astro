@@ -1,0 +1,40 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { matches, nonce } from '../../lib/server/oauth';
+import { sha256 } from '../../lib/server/auth';
+import { withDb } from '../../lib/server/db';
+const q = Astro.url.searchParams;
+const client = q.get('client_id') || '';
+const uri = q.get('redirect_uri') || '';
+const challenge = q.get('code_challenge') || '';
+const resource = Astro.url.origin+'/api/mcp';
+if (!matches(client,uri) || q.get('response_type') !== 'code' || q.get('code_challenge_method') !== 'S256' ||
+    !/^[a-zA-Z0-9_-]{43}$/.test(challenge) || (q.has('resource') && q.get('resource') !== resource))
+  return new Response('Yêu cầu OAuth không hợp lệ',{status:400});
+const target = new URL(uri);
+const user = Astro.locals.user!;
+Astro.response.headers.set('Referrer-Policy','no-referrer');
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('allow') === 'yes') {
+    const code = nonce();
+    const args = [await sha256(Astro.cookies.get('nk_admin')!.value),client,uri,resource,challenge,await sha256(code)];
+    await withDb(db=>db.query(`INSERT INTO mcp_grants(session_hash,client_id,redirect_uri,resource,challenge,code_hash,expires_at)
+      VALUES ($1,$2,$3,$4,$5,$6,now()+interval '2 minutes')`,args));
+    target.searchParams.set('code',code);
+  } else target.searchParams.set('error','access_denied');
+  if (q.has('state')) target.searchParams.set('state',q.get('state')!);
+  return Astro.redirect(target.href,303);
+}
+---
+<AdminLayout title="Cho phép AI kết nối?">
+  <form method="post" class="card">
+    <p>Ứng dụng nhận quyền tại <strong>{target.origin}</strong></p>
+    <p>AI sẽ được tạo, sửa và đăng bài với tài khoản {user.username} ({user.role}).
+      {user.role === 'admin' && ' AI còn được sửa trang, thông tin công ty và xóa bài, ảnh.'}</p>
+    <p>Chỉ cho phép nếu bạn vừa yêu cầu kết nối và tin tưởng địa chỉ trên. Quyền hết hạn khi phiên đăng nhập kết thúc.</p>
+    <button class="btn" name="allow" value="yes">Cho phép</button>
+    <button class="btn ghost" name="allow" value="no">Từ chối</button>
+  </form>
+</AdminLayout>

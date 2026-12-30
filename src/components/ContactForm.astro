@@ -7,28 +7,8 @@ const lang = getLang(Astro.url);
 const { company, services, interestExtras } = getData(lang);
 // Lựa chọn "Bạn quan tâm đến": ba nhóm giải pháp + gói doanh nghiệp, dòng họ + tự đánh giá (yêu cầu 12/2026, mục D.12)
 const interests = [...services.map((s) => ({ name: s.name, tone: s.tone })), ...interestExtras.map((name) => ({ name, tone: 'lagoon' }))];
-const t = {
-  vi: {
-    subject: `Yêu cầu tư vấn mới từ website ${company.brand}`,
-    name: 'Họ và tên', namePh: 'Nguyễn Văn An', phone: 'Số điện thoại', optional: '(không bắt buộc)', emailPh: 'ban@congty.vn',
-    interest: 'Bạn quan tâm đến', message: 'Nội dung cần tư vấn',
-    messagePh: 'Ví dụ: Xã có 40 di tích, muốn số hóa hồ sơ và làm tour 360°. Hoặc: khu du lịch cần bản đồ hành trình và trang giới thiệu điểm đến.',
-    submit: 'Gửi yêu cầu tư vấn',
-    invalid: 'Vui lòng điền đủ họ tên, số điện thoại và nội dung cần tư vấn.', sending: 'Đang gửi…',
-    success: 'Đã gửi yêu cầu. Chúng tôi sẽ gọi lại cho bạn trong giờ làm việc.',
-    error: 'Chưa gửi được yêu cầu. Bạn kiểm tra kết nối mạng hoặc gọi hotline để được hỗ trợ ngay.',
-  },
-  en: {
-    subject: `New consultation request from the ${company.brand} website (English)`,
-    name: 'Full name', namePh: 'John Smith', phone: 'Phone number', optional: '(optional)', emailPh: 'you@company.com',
-    interest: 'You are interested in', message: 'How can we help?',
-    messagePh: 'E.g. a commune with 40 heritage sites wanting digital records and 360° tours. Or: a tourist area needing a journey map and a destination page.',
-    submit: 'Send request',
-    invalid: 'Please fill in your name, phone number and message.', sending: 'Sending…',
-    success: 'Request sent. We will call you back during working hours.',
-    error: 'Your request could not be sent. Please check your connection or call our hotline for immediate help.',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('ContactForm', lang);
 import Icon from './Icon.astro';
 ---
 <form class="form" data-contact novalidate data-msg-invalid={t.invalid} data-msg-sending={t.sending} data-msg-success={t.success} data-msg-error={t.error}>

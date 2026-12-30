@@ -25,7 +25,7 @@ Nếu database tạm mất kết nối, trang công khai tự dùng nội dung t
 
 | Thành phần | Giá trị |
 |---|---|
-| Worker | `website-namkinh`, tên miền `namkinh.vn` và `www.namkinh.vn` (Domains) |
+| Worker | `website-namkinh`, tên miền `namkinh.vn` , `www.namkinh.vn` và `superadmin.namkinh.vn` (Custom Domains) |
 | Tự cập nhật từ GitHub | Worker → Settings → Build: kho `NTThanh0503/website_namking`, nhánh `main`, build command để trống, deploy command `npx cf deploy`, biến build `CONTENT_SOURCE=db` |
 | Hyperdrive | `namkinh-db`, mã ghi trong `cloudflare.config.ts` |
 | Tunnel | `namkinh-db` (Zero Trust → Networks → Tunnels), dịch vụ `cloudflared-namkinh` trên máy chủ database. **Không gỡ** dịch vụ `Cloudflared` có sẵn trên máy chủ: nó phục vụ tên miền khác |
@@ -64,7 +64,7 @@ Chạy lại với tên đăng nhập đã có là đổi mật khẩu.
 ## 4. Kiểm tra sau mỗi thay đổi lớn
 
 - `/` , `/tin-tuc`, một bài viết, một đường dẫn cũ (vd. `/giai-phap/diem-den-so` phải chuyển 301), `https://www.namkinh.vn` chuyển về `namkinh.vn`.
-- Đăng nhập `/admin`, sửa một dòng thông tin công ty, mở lại trang Liên hệ sau khoảng 1 phút: thấy nội dung mới.
+- Đăng nhập `https://superadmin.namkinh.vn`, sửa một dòng thông tin công ty, mở lại trang Liên hệ sau khoảng 1 phút: thấy nội dung mới.
 - Tải một ảnh trong admin, mở ảnh qua `/media/...`.
 - `/sitemap-index.xml` và `/sitemap-tin-tuc.xml`.
 
@@ -79,3 +79,8 @@ pg_dump -U postgres -h localhost -Fc -f "D:\backup\webnamkinh-$(Get-Date -Format
 
 - Bản code mới bị lỗi: Worker → Deployments → chọn bản trước → Rollback (vài giây), rồi sửa code và push lại.
 - Database hỏng: khôi phục bản sao lưu bằng `pg_restore -U postgres -d webnamkinh --clean <file>.dump`.
+
+## CMS và MCP
+Dùng Custom Domain của Worker cho `superadmin.namkinh.vn`. Không thêm CNAME thủ công.
+URL MCP là `https://superadmin.namkinh.vn/api/mcp`. Đăng nhập lại trên tên miền mới.
+Sau triển khai, kiểm tra `/admin`, `/admin/dang-nhap` và `/api/mcp` trên tên miền công khai đều trả 404.

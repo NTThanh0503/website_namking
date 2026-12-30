@@ -28,28 +28,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const techPhoto = pic('homeTech', lang); // ảnh phần Năng lực triển khai (trước đây: Công nghệ và con người)
 // 05 nhóm đối tượng (audiences trong data, dùng chung với trang Giải pháp); mỗi nhóm dẫn tới phần nỗi đau → giải pháp ở trang Giải pháp
 const ecoItems = audiences.map((a) => ({ role: a.role }));
-const t = {
-  vi: {
-    eco: {
-      label: '5 nhóm đối tượng phục vụ', a: 'Một nền tảng dữ liệu,', b: 'giải bài toán của năm nhóm khách hàng.', art: 'Nền tảng dữ liệu nằm giữa năm nhóm đối tượng',
-      core: 'Nền tảng dữ liệu',
-    },
-    num: { label: 'Năng lực triển khai', a: 'Di sản và thương hiệu Việt', b: 'lên môi trường số.' },
-    svc: { label: 'Giải pháp', a: 'Ba nhóm giải pháp', b: 'và công nghệ đi kèm', more: 'Tất cả giải pháp', detail: 'Xem chi tiết', prev: 'Giải pháp trước', next: 'Giải pháp tiếp' },
-    model: { label: '5 giai đoạn triển khai', a: 'Số hóa một lần,', b: 'phát huy nhiều lần.', more: 'Cách chúng tôi làm', layers: 'Năm tầng xếp chồng, tầng sau dựa trên tầng trước', values: '3 giá trị mang lại' },
-    proj: { label: 'Dự án', a: 'Dự án tiêu biểu', b: 'đã triển khai.', more: 'Tất cả dự án', detail: 'Xem dự án', visit: 'Website dự án', prev: 'Dự án trước', next: 'Dự án sau' },
-  },
-  en: {
-    eco: {
-      label: 'Five client groups', a: 'One data platform', b: 'solving the problems of five client groups.', art: 'A data platform at the centre of five client groups',
-      core: 'Data platform',
-    },
-    num: { label: 'Deployment capability', a: 'Vietnam’s heritage and brands,', b: 'on digital platforms.' },
-    svc: { label: 'Solutions', a: 'Three solution groups', b: 'and the technology behind them', more: 'All solutions', detail: 'View details', prev: 'Previous solution', next: 'Next solution' },
-    model: { label: 'Five deployment stages', a: 'Digitize once,', b: 'create value many times.', more: 'How we work', layers: 'Five stacked layers, each built on the one before', values: 'Three values we deliver' },
-    proj: { label: 'Projects', a: 'Featured projects', b: 'already in use.', more: 'All projects', detail: 'View project', visit: 'Project website', prev: 'Previous project', next: 'Next project' },
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Home', lang);
 ---
 <BaseLayout>
   <Hero />

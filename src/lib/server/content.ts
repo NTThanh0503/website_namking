@@ -15,7 +15,7 @@ const FALLBACK_IMAGE = '/images/trang-chu/ngo-mon-hue.webp';
 
 /** Thông tin công ty (key 'company') và nội dung trang Giới thiệu, Dự án, Giải pháp, Thư viện video (key 'about', 'projects', 'solutions', 'videos') đã sửa trong admin */
 export async function loadOverrides(): Promise<DbOverrides> {
-  const { rows } = await withDb((db) => db.query(`SELECT key, lang, data FROM content WHERE key IN ('company', 'about', 'projects', 'solutions', 'videos')
+  const { rows } = await withDb((db) => db.query(`SELECT key, lang, data FROM content WHERE key IN ('company','shared','home','contact','news','missing','topics', 'about', 'projects', 'solutions', 'videos')
      ORDER BY key = 'videos'`)); // Thư viện video đọc sau cùng: thắng bản video cũ từng lưu trong trang Dự án
   const company = { all: {}, vi: {}, en: {} } as DbOverrides['company'];
   const pages = { vi: {}, en: {} } as DbOverrides['pages'];

@@ -7,10 +7,8 @@ import { getLang, localizePath } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const { packages } = getData(lang);
-const t = {
-  vi: { label: 'Gói dành cho doanh nghiệp và cộng đồng', a: 'Triển khai nhanh,', b: 'chi phí theo quy mô.', cta: 'Nhận tư vấn gói phù hợp' },
-  en: { label: 'Packages for businesses and communities', a: 'Quick to deploy,', b: 'priced to scale.', cta: 'Get advice on a package' },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('PackageCards', lang);
 ---
 <section class="pk-sec" id="goi-doanh-nghiep" aria-labelledby="h-pk">
   <div class="container">
