@@ -52,6 +52,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     ? (user ? ctx.redirect('/admin') : await next())
     : user ? await next() : ctx.redirect('/admin/dang-nhap?tiep=' + encodeURIComponent(path + ctx.url.search));
   for (const [key,value] of Object.entries(headers)) res.headers.set(key,value);
-  res.headers.set('Referrer-Policy','no-referrer');
+  // Giữ Origin cho POST nội bộ để kiểm tra CSRF, không gửi Referer ra ngoài CMS.
+  res.headers.set('Referrer-Policy', 'same-origin');
   return res;
 });
