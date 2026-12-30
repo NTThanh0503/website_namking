@@ -14,7 +14,7 @@ if (!matches(client,uri) || q.get('response_type') !== 'code' || q.get('code_cha
   return new Response('Yêu cầu OAuth không hợp lệ',{status:400});
 const target = new URL(uri);
 const user = Astro.locals.user!;
-Astro.response.headers.set('Referrer-Policy','no-referrer');
+Astro.response.headers.set('Referrer-Policy','same-origin');
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   if (form.get('allow') === 'yes') {
