@@ -4,10 +4,8 @@ import { getData } from '../data';
 const lang = getLang(Astro.url);
 const L = (href: string) => localizePath(href, lang);
 const { company, nav, services } = getData(lang);
-const t = {
-  vi: { packages: 'Gói doanh nghiệp và cộng đồng', roadmap: '5 giai đoạn triển khai', services: 'Giải pháp', projects: 'Dự án', company: 'Công ty', contact: 'Liên hệ', top: 'Lên đầu trang', directions: 'Chỉ đường', directionsLabel: 'Chỉ đường trên Google Maps', tax: 'Mã số thuế', brandOf: 'Nam Kinh Digital là thương hiệu công nghệ của Nam Kinh Group.' },
-  en: { packages: 'Business and community packages', roadmap: 'Five deployment stages', services: 'Solutions', projects: 'Projects', company: 'Company', contact: 'Contact', top: 'Back to top', directions: 'Get directions', directionsLabel: 'Get directions on Google Maps', tax: 'Tax code', brandOf: 'Nam Kinh Digital is the technology brand of Nam Kinh Group.' },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Footer', lang);
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 const year = new Date().getFullYear();

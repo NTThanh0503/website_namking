@@ -1,10 +1,6 @@
-// Cổng MCP (Model Context Protocol, chuẩn mở, kiểu Streamable HTTP, không giữ phiên): cho AI (Claude, ChatGPT, Gemini, Copilot, Cursor…)
-// kết nối vào để đọc và sửa nội dung. Đăng nhập bằng khóa truy cập tạo ở /admin/ket-noi-ai:
-//   - header "Authorization: Bearer nk_…" tại /api/mcp (cách nên dùng), hoặc
-//   - khóa nằm trong địa chỉ /api/mcp/nk_… cho AI không tự thêm header được (vd. ChatGPT).
-// Mọi thao tác ghi đi qua đúng các hàm mà form admin dùng (lib/server/edit.ts): cùng bước kiểm tra, cùng lịch sử, khôi phục được.
-import { withDb } from './db';
-import { CATEGORIES, COMPANY_FIELDS, fmtTime } from './admin';
+import { Buffer } from 'node:buffer';
+import { tx, withDb } from './db';
+import { saveRevision, CATEGORIES, COMPANY_FIELDS, fmtTime } from './admin';
 import { PAGES, type Field, type Item, type ListDef, type PageDef } from './pages';
 import {
   DEFAULT_AUTHOR, checkCompany, checkPost, companyCurrent, contentHistory, linkedPosts, loadCompany, loadPage, loadPost,
@@ -31,7 +27,7 @@ Quy tắc:
 - Thay đổi lớn: gọi trước với chi_kiem_tra=true, tóm tắt cho người dùng, được đồng ý mới lưu.
 - Bị chặn vì có bài tin tức liên kết tới mục bị xóa: hỏi người dùng, chỉ gửi lại với xac_nhan_xoa_lien_ket=true khi họ đồng ý.
 - Bài mới luôn tạo ở dạng nháp. Chỉ đăng (dang_bai) khi người dùng nói rõ muốn đăng bài đó; nếu không có công cụ dang_bai
-  (khóa không được cấp quyền đăng) thì báo người dùng mở bài trong admin và bấm "Lưu và đăng".
+  (tài khoản không có quyền đăng) thì báo người dùng mở bài trong admin và bấm "Lưu và đăng".
 - Đăng bài cần đủ tiêu đề, mô tả, chuyên mục và ảnh đại diện; bản tiếng Việt và tiếng Anh là hai bài riêng, đăng từng bài.
 - Văn phong: rõ ràng, ngắn gọn, đúng sự thật; không bịa số liệu hay dự án. Website cập nhật sau khoảng 1 phút.`;
 
@@ -77,11 +73,55 @@ function pageChanges(page: PageDef, a: Record<string, Item[]>, b: Record<string,
 }
 
 // ───────────── Các công cụ ─────────────
-type Tool = { name: string; title: string; description: string; inputSchema: Item; readOnly?: boolean; publish?: boolean; run: (a: Args, actor: Actor) => Promise<unknown> };
+type Tool = { name: string; title: string; description: string; inputSchema: Item; readOnly?: boolean; run: (a: Args, actor: Actor) => Promise<unknown> };
 const LANG = { type: 'string', enum: ['vi', 'en'] };
 const CHECK = { type: 'boolean', description: 'true: chỉ kiểm tra và báo trước sẽ đổi gì, không lưu.' };
 
+const editorTools = new Set(['danh_sach_bai','xem_bai','luu_bai','dang_bai','lich_su','khoi_phuc','danh_sach_anh','sua_anh','them_anh']);
+const allowed = (name:string, actor:Actor) => actor.role === 'admin' || editorTools.has(name);
 const tools: Tool[] = [
+  {
+    name:'them_anh',title:'Thêm ảnh',description:'Tải ảnh PNG, JPEG hoặc WebP dạng base64, tối đa 8 MB.',
+    inputSchema:{type:'object',properties:{filename:{type:'string'},base64:{type:'string'},alt_vi:{type:'string'}},required:['filename','base64']},
+    run:async(a,actor)=>{
+      if (typeof a.base64!=='string' || a.base64.length>11184812) refuse('Dữ liệu ảnh không hợp lệ.');
+      const bytes=Buffer.from(a.base64,'base64');
+      const ext=bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'png':
+        bytes.subarray(0,3).toString('hex')==='ffd8ff'?'jpeg':
+        bytes.toString('ascii',0,4)==='RIFF' && bytes.toString('ascii',8,12)==='WEBP'?'webp':'';
+      if (!ext || bytes.length>8388608) refuse('Ảnh không hợp lệ hoặc quá lớn.');
+      const path='/media/'+crypto.randomUUID()+'.'+ext;
+      await withDb(db=>db.query('INSERT INTO media(path,filename,mime,size,alt_vi,created_by,data) VALUES($1,$2,$3,$4,$5,$6,$7)',
+        [path,a.filename,'image/'+ext,bytes.length,a.alt_vi??'',actor.id,bytes]));
+      return path;
+    },
+  },
+  {
+    name:'xoa_bai',title:'Xóa bài',description:'Xóa theo ID và lưu lịch sử.',
+    inputSchema:{type:'object',properties:{id:{type:'integer'}},required:['id']},
+    run:async(a,actor)=>tx(async db=>{
+      const post=(await db.query('SELECT * FROM posts WHERE id=$1 FOR UPDATE',[a.id])).rows[0];
+      if (!post) refuse('Không tìm thấy bài.');
+      await saveRevision(db,`post:${post.slug}:${post.lang}`,'delete',post,actor);
+      await db.query('DELETE FROM posts WHERE id=$1',[a.id]);
+      return 'Đã xóa bài.';
+    }),
+  },
+  {
+    name:'xoa_anh',title:'Xóa ảnh',description:'Xóa ảnh chưa được sử dụng.',
+    inputSchema:{type:'object',properties:{id:{type:'integer'}},required:['id']},
+    run:async a=>{
+      const result=await withDb(db=>db.query(`DELETE FROM media m WHERE id=$1
+        AND NOT EXISTS (SELECT FROM posts WHERE image=m.path OR strpos(body,m.path)>0)
+        AND NOT EXISTS (SELECT FROM content WHERE strpos(data::text,m.path)>0)`,[a.id]));
+      return result.rowCount ? 'Đã xóa ảnh.' : refuse('Ảnh đang sử dụng hoặc không tồn tại.');
+    },
+  },
+  {
+    name:'sua_anh',title:'Sửa mô tả ảnh',description:'Cập nhật mô tả ảnh hai ngôn ngữ.',
+    inputSchema:{type:'object',properties:{id:{type:'integer'},alt_vi:{type:'string'},alt_en:{type:'string'}},required:['id','alt_vi','alt_en']},
+    run:async a=>(await withDb(db=>db.query('UPDATE media SET alt_vi=$2,alt_en=$3 WHERE id=$1',[a.id,a.alt_vi,a.alt_en]))).rowCount ? 'Đã lưu.' : refuse('Không tìm thấy ảnh.'),
+  },
   {
     name: 'danh_sach_trang', title: 'Các phần sửa được', readOnly: true,
     description: 'Liệt kê các trang/khối nội dung sửa được và các danh sách trong mỗi trang. Gọi đầu tiên nếu chưa rõ nội dung nằm ở đâu.',
@@ -254,11 +294,10 @@ const tools: Tool[] = [
     },
   },
   {
-    name: 'dang_bai', title: 'Đăng bài / chuyển về nháp', publish: true,
+    name: 'dang_bai', title: 'Đăng bài / chuyển về nháp',
     description: 'Đăng một bài lên website (trang_thai=published) hoặc gỡ xuống thành nháp (draft). Chỉ dùng khi người dùng nói rõ muốn đăng/gỡ bài đó. Bài phải đủ tiêu đề, mô tả, chuyên mục, ảnh đại diện. Trạng thái trước được giữ vào lịch sử.',
     inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'integer' }, trang_thai: { type: 'string', enum: ['published', 'draft'], description: 'Mặc định published.' } } },
     run: async (a, actor) => {
-      if (!actor.can_publish) refuse('Khóa này không được cấp quyền đăng bài. Người dùng mở bài trong admin và bấm "Lưu và đăng", hoặc người quản trị bật quyền ở trang Kết nối AI.');
       const before = (await loadPost(Number(a.id))) ?? refuse(`Không có bài ${a.id}.`);
       const status = a.trang_thai === 'draft' ? 'draft' : 'published';
       const url = `${before.lang === 'en' ? '/en/news/' : '/tin-tuc/'}${before.slug}`;
@@ -276,11 +315,11 @@ const tools: Tool[] = [
   },
   {
     name: 'danh_sach_anh', title: 'Ảnh trong thư viện', readOnly: true,
-    description: 'Ảnh đã tải lên Thư viện ảnh (đường dẫn /media/…). Ảnh có sẵn của website (/images/…) thấy trong nội dung các trang. AI không tải ảnh mới được: nhờ người dùng tải lên Thư viện ảnh trước.',
+    description: 'Ảnh đã tải lên Thư viện ảnh (đường dẫn /media/…). Ảnh có sẵn của website (/images/…) thấy trong nội dung các trang.',
     inputSchema: { type: 'object', properties: { tim: { type: 'string' } } },
     run: async (a) =>
       (await withDb((db) =>
-        db.query(`SELECT path, filename, alt_vi, alt_en, created_at FROM media WHERE $1 = '' OR filename ILIKE $2 OR alt_vi ILIKE $2 ORDER BY created_at DESC LIMIT 200`, [a.tim ?? '', `%${a.tim ?? ''}%`]),
+        db.query(`SELECT id, path, filename, alt_vi, alt_en, created_at FROM media WHERE $1 = '' OR filename ILIKE $2 OR alt_vi ILIKE $2 ORDER BY created_at DESC LIMIT 200`, [a.tim ?? '', `%${a.tim ?? ''}%`]),
       )).rows,
   },
   {
@@ -339,7 +378,7 @@ async function handle(m: Msg, actor: Actor): Promise<Item | null> {
       return ok({});
     case 'tools/list':
       return ok({
-        tools: tools.filter((t) => !t.publish || actor.can_publish).map((t) => ({
+        tools: tools.filter((t) => allowed(t.name, actor)).map((t) => ({
           name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
           annotations: { title: t.title, readOnlyHint: !!t.readOnly, destructiveHint: !t.readOnly && t.name !== 'luu_bai', idempotentHint: !!t.readOnly, openWorldHint: false },
         })),
@@ -347,6 +386,8 @@ async function handle(m: Msg, actor: Actor): Promise<Item | null> {
     case 'tools/call': {
       const tool = tools.find((t) => t.name === m.params?.name); // dang_bai không quyền: tự báo lý do rõ ràng
       if (!tool) return { jsonrpc: '2.0', id: m.id, error: { code: -32602, message: `Unknown tool: ${m.params?.name}` } };
+      if (!allowed(tool.name,actor) || (actor.role !== 'admin' && ['lich_su','khoi_phuc'].includes(tool.name) && m.params?.arguments?.loai !== 'bai'))
+        return ok({content:[{type:'text',text:'Tài khoản không có quyền này.'}],isError:true});
       try {
         const r = await tool.run((m.params?.arguments ?? {}) as Args, actor);
         return ok({ content: [{ type: 'text', text: typeof r === 'string' ? r : JSON.stringify(r) }] });
@@ -365,14 +406,13 @@ const HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store
 const reply = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { ...HEADERS, ...extra } });
 
-/** Xử lý một yêu cầu POST tới cổng. key: khóa lấy từ địa chỉ (nếu có), không thì đọc header Authorization */
-export async function mcpPost(request: Request, url: URL, key?: string): Promise<Response> {
+export async function mcpPost(request: Request, url: URL): Promise<Response> {
   // Chặn trang web lạ gọi vào từ trình duyệt (DNS rebinding); các ứng dụng AI không gửi Origin
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return reply({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Origin not allowed' } }, 403);
-  const actor = await tokenActor(key ? `Bearer ${key}` : request.headers.get('authorization'));
+  const actor = await tokenActor(request.headers.get('authorization'), url.origin+'/api/mcp');
   if (!actor)
-    return reply({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Thiếu hoặc sai khóa truy cập (tạo khóa ở /admin/ket-noi-ai).' } }, 401, { 'WWW-Authenticate': 'Bearer realm="namkinh"' });
+    return reply({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Vui lòng đăng nhập lại qua OAuth.' } }, 401, { 'WWW-Authenticate': 'Bearer resource_metadata="'+url.origin+'/.well-known/oauth-protected-resource/api/mcp"' });
   let body: unknown;
   try {
     body = await request.json();

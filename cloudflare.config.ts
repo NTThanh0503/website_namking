@@ -15,6 +15,7 @@ const CONTENT_SOURCE = process.env.CONTENT_SOURCE ?? local.CONTENT_SOURCE ?? 'fi
 export default defineConfig(() => ({
   worker: {
     name: 'website-namkinh',
+    domains: ['namkinh.vn', 'www.namkinh.vn', 'superadmin.namkinh.vn'],
     compatibilityDate: '2026-12-01',
     // pg (thư viện PostgreSQL) cần các module Node.js
     compatibilityFlags: ['nodejs_compat'],

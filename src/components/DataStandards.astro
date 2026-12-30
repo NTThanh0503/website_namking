@@ -7,10 +7,8 @@ import { getLang } from '../i18n';
 import { getData } from '../data';
 const lang = getLang(Astro.url);
 const { dataStandards } = getData(lang);
-const t = {
-  vi: { label: 'Cam kết về dữ liệu', a: 'Sáu tiêu chí', b: 'của dữ liệu đạt chuẩn.' },
-  en: { label: 'Our data commitment', a: 'Six criteria', b: 'for standard data.' },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('DataStandards', lang);
 ---
 <section class="ds-sec" id="cam-ket-du-lieu" aria-labelledby="h-ds">
   <div class="container">

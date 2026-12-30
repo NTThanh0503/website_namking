@@ -1,4 +1,4 @@
--- Tạo toàn bộ bảng cho database website (gộp db/migrations 0001–0004), chạy MỘT lần trên database trống.
+-- Tạo toàn bộ bảng cho database website (gộp db/migrations 0001–0006), chạy MỘT lần trên database trống.
 -- Chạy khi đang kết nối vào database webnamkinh bằng tài khoản của website (để tài khoản đó sở hữu các bảng).
 BEGIN;
 
@@ -120,10 +120,23 @@ ALTER TABLE posts ADD CONSTRAINT posts_category_check CHECK (category IN (
 -- Ảnh tải lên từ admin lưu ngay trong database (15/12/2026), không dùng Cloudflare R2.
 ALTER TABLE media ADD COLUMN IF NOT EXISTS data bytea;
 
--- Ghi lại các bước đã chạy, để sau này node scripts/db-migrate.mjs chỉ chạy file mới (0006 trở đi)
+CREATE TABLE mcp_grants (
+ id serial PRIMARY KEY,
+ session_hash text NOT NULL REFERENCES sessions(token_hash) ON DELETE CASCADE,
+ client_id text NOT NULL,
+ redirect_uri text NOT NULL,
+ resource text NOT NULL,
+ challenge text NOT NULL,
+ code_hash text UNIQUE,
+ access_hash text UNIQUE,
+ expires_at timestamptz NOT NULL
+);
+CREATE INDEX mcp_session ON mcp_grants(session_hash);
+
+-- Ghi lại các bước đã chạy, để sau này node scripts/db-migrate.mjs chỉ chạy file mới (0007 trở đi)
 CREATE TABLE schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 INSERT INTO schema_migrations (name) VALUES
   ('0001_khoi_tao.sql'), ('0002_ket_noi_ai.sql'), ('0003_quyen_dang_bai.sql'), ('0004_chuyen_muc_dich_vu.sql'),
-  ('0005_anh_trong_database.sql');
+  ('0005_anh_trong_database.sql'), ('0006_mcp_oauth.sql');
 
 COMMIT;

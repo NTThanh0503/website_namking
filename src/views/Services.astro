@@ -29,63 +29,8 @@ const anchor = (href: string) => {
   return id && !services.find((s) => s.slug === slug)?.parts.some((p) => p.id === id) ? path : href;
 };
 const reel = getVideos('giai-phap').map((v) => ({ ...v, text: v[lang] }));
-const t = {
-  vi: {
-    title: 'Giải pháp',
-    desc: 'Ba nhóm giải pháp của Nam Kinh Digital: hạ tầng dữ liệu và quản trị số; công nghệ không gian và trải nghiệm thông minh; công nghệ công nghiệp văn hóa và kinh tế di sản. Cùng 8 nhóm công nghệ nền tảng, 5 giai đoạn triển khai và 5 nhóm đối tượng phục vụ.',
-    hero: 'Giải pháp số cho di sản, văn hóa và du lịch',
-    // Thông điệp bán hàng (Bộ nội dung chuẩn 12/2026, mục 02)
-    lead: 'Không chỉ số hóa tài nguyên văn hóa, Nam Kinh Digital hướng tới giải quyết bài toán quản trị, phát huy trải nghiệm và phát triển kinh tế bằng công nghệ, phù hợp với nhu cầu và nguồn lực của từng khách hàng.',
-    list: 'Ba nhóm giải pháp và công nghệ đi kèm',
-    home: 'Trang chủ', crumbs: 'Đường dẫn',
-    reel: 'Video dự án', play: 'Phát video', playlist: 'Chọn video',
-    listA: 'Ba nhóm,', listB: 'một nền dữ liệu đã duyệt.',
-    more: 'Xem chi tiết',
-    cmpLabel: 'Phân biệt',
-    cmpA: '360°, 3D hay bản sao số?', cmpB: 'Ba thứ khác nhau, phục vụ ba mục đích.',
-    cmpRows: ['Dùng để', 'Đầu ra', 'Độ chính xác'],
-    cmpCols: [
-      { name: 'Tour 360°', art: 'trai-nghiem-360-3d', cells: ['Tham quan không gian từ xa', 'Ảnh 360° có chú thích', 'Hình ảnh, không đo đạc'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
-      { name: 'Mô hình 3D', art: 'so-hoa-di-san', cells: ['Xem hình khối công trình, hiện vật', 'Mô hình xoay được, có ghi chú', 'Đủ để trình diễn, giới thiệu'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
-      { name: 'Bản sao số', art: 'ban-sao-so', cells: ['Nghiên cứu, quản lý, tu bổ', 'Mô hình kèm lớp dữ liệu', 'Theo mục đích sử dụng, cùng đơn vị đo đạc chuyên môn'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
-    ],
-    chainLabel: '5 giai đoạn triển khai', chainA: 'Lộ trình rõ ràng,', chainB: 'làm đến đâu chắc đến đó.',
-    chainLead: 'Chuẩn hóa, bảo mật, phân quyền và quản trị dữ liệu xuyên suốt cả 5 giai đoạn. Mỗi dự án chọn giai đoạn và công nghệ theo bài toán, không bắt buộc đi đủ cả 5.', stage: 'Giai đoạn', output: 'Bàn giao:',
-    layers: 'Năm tầng xếp chồng, giai đoạn sau dựa trên giai đoạn trước',
-    hubArt: 'Ba nhóm giải pháp trên một nền tảng công nghệ và dữ liệu',
-    audLabel: '5 nhóm đối tượng phục vụ', audA: 'Bắt đầu từ bài toán của khách hàng.', audFit: 'Giải pháp phù hợp', audPain: 'Nỗi đau, nhu cầu',
-    audLead: 'Nỗi đau khách hàng → Giải pháp → Công nghệ ứng dụng → Quy trình triển khai → Giá trị mang lại → Minh chứng thực tế.',
-    techLabel: '8 nhóm công nghệ nền tảng', techA: 'Tám nhóm công nghệ,', techB: 'hỗ trợ chéo ba nhóm giải pháp.',
-    techLead: 'Không phải tám ngành kinh doanh riêng. Mỗi công nghệ được giới thiệu đúng mức độ: đã triển khai, hợp tác triển khai hoặc định hướng nghiên cứu, ghi rõ ở từng nhóm giải pháp.', techFor: 'Nhóm giải pháp',
-  },
-  en: {
-    title: 'Solutions',
-    desc: 'Nam Kinh Digital’s three solution groups: Digital Data Infrastructure & Management; Spatial Technology & Intelligent Experience; Cultural Technology & Heritage Economy. Plus five deployment stages and packages for businesses and communities.',
-    hero: 'Digital solutions for heritage, culture and tourism',
-    lead: 'Beyond digitizing cultural resources, Nam Kinh Digital uses technology to solve problems of management, engagement and economic development, matched to each client’s needs and resources.',
-    list: 'Three solution groups and their technology',
-    home: 'Home', crumbs: 'Breadcrumb',
-    reel: 'Project videos', play: 'Play video', playlist: 'Choose a video',
-    listA: 'Three groups,', listB: 'one base of approved data.',
-    more: 'Learn more',
-    cmpLabel: 'Know the difference',
-    cmpA: '360°, 3D or digital twin?', cmpB: 'Three things for three purposes.',
-    cmpRows: ['Used for', 'Output', 'Accuracy'],
-    cmpCols: [
-      { name: '360° tour', art: 'trai-nghiem-360-3d', cells: ['Visiting a space remotely', 'Annotated 360° imagery', 'Imagery, no measurement'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
-      { name: '3D model', art: 'so-hoa-di-san', cells: ['Seeing the form of a building or artefact', 'A rotatable model with notes', 'Enough for presentation'], href: '/giai-phap/trai-nghiem-so#tham-quan-360' },
-      { name: 'Digital twin', art: 'ban-sao-so', cells: ['Research, management, restoration', 'A model with data layers', 'Matched to purpose, with specialist surveyors'], href: '/giai-phap/trai-nghiem-so#ban-sao-so' },
-    ],
-    chainLabel: 'Five deployment stages', chainA: 'A clear roadmap,', chainB: 'each step on solid ground.',
-    chainLead: 'Standards, security, permissions and data governance run through all five stages. Each project picks the stages and technology its problem needs; none has to go through all five.', stage: 'Stage', output: 'Delivered:',
-    layers: 'Five stacked layers, each stage built on the one before',
-    hubArt: 'Three solution groups on one technology and data platform',
-    audLabel: 'Five client groups', audA: 'We start from the client’s problem.', audFit: 'Matching solutions', audPain: 'Pain points and needs',
-    audLead: 'Client pain point → Solution → Technology → Delivery process → Value → Real-world proof.',
-    techLabel: 'Eight core technology groups', techA: 'Eight technology groups', techB: 'supporting all three solution groups.',
-    techLead: 'Not eight separate businesses. Each technology is presented at its true level: delivered, delivered with partners, or in research and development, as stated in each solution group.', techFor: 'Solution groups',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('Services', lang);
 ---
 <BaseLayout title={t.title} description={t.desc}>
   <!-- Phần đầu: chữ bên trái, trình phát video sản phẩm bên phải -->

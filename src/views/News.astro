@@ -21,24 +21,8 @@ const [first, ...rest] = posts;
 const pad = (n: number) => String(n).padStart(2, '0');
 const cat = (slug: string) => postCategory(slug, lang, services);
 const fmt = (d: Date) => formatDate(d, lang);
-const t = {
-  vi: {
-    title: 'Tin tức',
-    desc: 'Góc nhìn về công nghệ di sản, dữ liệu và AI, công nghiệp văn hóa và cộng đồng Kể Miền Di Sản.',
-    hero: 'Tin tức và góc nhìn',
-    lead: 'Chia sẻ từ đội ngũ Nam Kinh Digital về công nghệ di sản, dữ liệu và cộng đồng Kể Miền Di Sản.',
-    read: 'Đọc bài',
-    latest: 'Bài mới nhất', more: 'Các bài khác',
-  },
-  en: {
-    title: 'News',
-    desc: 'Perspectives on heritage technology, data and AI, cultural industries and the Ke Mien Di San community.',
-    hero: 'News and perspectives',
-    lead: 'From the Nam Kinh Digital team: heritage technology, data and the Ke Mien Di San community.',
-    read: 'Read article',
-    latest: 'Latest article', more: 'More articles',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('News', lang);
 ---
 <BaseLayout title={t.title} description={t.desc}>
   <!-- Phần đầu: đường dẫn, tiêu đề, đoạn dẫn | ảnh công ty (đã bỏ ô số bài và ngày cập nhật, 14/12/2026) -->

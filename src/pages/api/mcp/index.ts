@@ -1,4 +1,4 @@
-// Cổng MCP, khóa gửi trong header Authorization (xem lib/server/mcp.ts)
+// MCP qua OAuth
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { mcpNotAllowed, mcpPost } from '../../../lib/server/mcp';

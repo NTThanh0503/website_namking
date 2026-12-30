@@ -19,10 +19,8 @@ const Content = isDbPost(post) ? null : (await render(post)).Content;
 const svc = postCategory(post.data.category, lang, services);
 const date = formatDate(post.data.date, lang, true);
 const more = (await getPosts(lang)).filter((p) => p.id !== post.id).slice(0, 2);
-const t = {
-  vi: { news: 'Tin tức', more: 'Bài viết khác', topic: 'Chủ đề', date: 'Ngày đăng', author: 'Người viết', back: 'Tất cả bài viết', related: 'Xem nhóm giải pháp' },
-  en: { news: 'News', more: 'More articles', topic: 'Topic', date: 'Published', author: 'Author', back: 'All articles', related: 'See the solution group' },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('NewsPost', lang);
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
   <PageHero title={post.data.title} lead={post.data.description} crumbs={[{ label: t.news, href: localizePath('/tin-tuc', lang) }, { label: svc.name }]} />

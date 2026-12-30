@@ -46,52 +46,8 @@ const hasDemo = videos.length + cases.length > 0;
 const forWho = audiences.filter((a) => a.solutions.includes(s.slug)).map((a) => a.title);
 const techs = technologies.filter((x) => x.solutions.includes(s.slug));
 const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
-const t = {
-  vi: {
-    services: 'Giải pháp',
-    contact: 'Liên hệ trao đổi',
-    group: 'Nhóm giải pháp',
-    problem: 'Vấn đề cần giải quyết',
-    how: 'Cách vận hành',
-    features: 'Hạng mục',
-    featuresLead: 'Phạm vi chọn theo bài toán, hiện trạng dữ liệu, ngân sách và mức sẵn sàng công nghệ; phần chưa hoàn thiện ghi là định hướng hoặc hợp tác triển khai.',
-    partner: 'hợp tác triển khai', tech: 'Công nghệ ứng dụng', techAll: 'Xem 8 nhóm công nghệ', value: 'Giá trị:',
-    planned: 'Định hướng phát triển',
-    outputs: 'Sản phẩm đầu ra',
-    forWho: 'Ai sử dụng',
-    demo: 'Hình ảnh và dự án',
-    visit: 'Xem website dự án',
-    newTab: '(mở tab mới)',
-    limits: 'Phạm vi và giới hạn',
-    home: 'Trang chủ', crumbs: 'Đường dẫn',
-    others: 'Các nhóm giải pháp khác',
-    play: 'Phát video',
-    all: 'Tất cả giải pháp',
-    packages: 'Gói doanh nghiệp và cộng đồng',
-  },
-  en: {
-    services: 'Solutions',
-    contact: 'Talk to us',
-    group: 'Solution group',
-    problem: 'The problem',
-    how: 'How it works',
-    features: 'What it covers',
-    featuresLead: 'Scope follows the problem, the data, the budget and technology readiness; anything not yet complete is marked as in development or with partners.',
-    partner: 'with partners', tech: 'Technologies applied', techAll: 'See all eight technology groups', value: 'Value:',
-    planned: 'In development',
-    outputs: 'Outputs',
-    forWho: 'Who uses it',
-    demo: 'Images and projects',
-    visit: 'Visit the project site',
-    newTab: '(opens in a new tab)',
-    limits: 'Scope and limits',
-    home: 'Home', crumbs: 'Breadcrumb',
-    others: 'Other solution groups',
-    play: 'Play video',
-    all: 'All solutions',
-    packages: 'Business and community packages',
-  },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('ServiceDetail', lang);
 ---
 <BaseLayout title={s.title} description={s.short}>
   <!-- Phần đầu: chữ (nền xám đá) | ảnh tràn mép phải; máy tính cao đúng một khung hình -->

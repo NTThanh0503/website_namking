@@ -7,10 +7,8 @@ import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 const lang = getLang(Astro.url);
 const { company } = getData(lang);
-const t = {
-  vi: { title: 'Cùng đánh thức giá trị di sản của địa phương', text: 'Gửi thông tin về đơn vị của bạn. Chúng tôi phản hồi trong 1 ngày làm việc.', send: 'Gửi thông tin', call: 'Gọi' },
-  en: { title: 'Let’s awaken the value of your local heritage', text: 'Send us details about your organization. We reply within one working day.', send: 'Send details', call: 'Call' },
-}[lang];
+import { pageText } from '../data';
+const t = pageText('CtaBand', lang);
 interface Props { title?: string; text?: string }
 const { title = t.title, text = t.text } = Astro.props;
 ---

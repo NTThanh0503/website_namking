@@ -58,3 +58,22 @@ export function getVideos(place?: VideoPlace): ProductVideo[] {
   return place ? all.filter((x) => !x.show || x.show.includes(place)) : all;
 }
 export type { Service, ServiceSlug, Status } from './site';
+
+import { defaults, type View } from './pageText';
+export function pageText<V extends View>(view: V, lang: Lang) {
+  const original = defaults(getData(lang))[view][lang];
+  const rows = db?.pages[lang]['copy'+view];
+  if (rows) {
+    const changes = new Map(rows.map(r=>[r.path,r.text]));
+    function apply(obj: Record<string,unknown>, prefix='') {
+      for (const [key,value] of Object.entries(obj)) {
+        const path = prefix ? prefix+'.'+key : key;
+        const text = changes.get(path);
+        if (typeof value === 'string' && typeof text === 'string' && text.trim()) obj[key]=text;
+        else if (value && typeof value === 'object') apply(value as Record<string,unknown>,path);
+      }
+    }
+    apply(original);
+  }
+  return original;
+}

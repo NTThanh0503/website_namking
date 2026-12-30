@@ -123,7 +123,7 @@ const history = { rows: isNew ? [] : await postHistory(id) };
         {post.status === 'published'
           ? <button class="btn ghost" type="submit" name="action" value="unpublish">Chuyển về nháp</button>
           : <button class="btn ghost" type="submit" name="action" value="save">Lưu nháp</button>}
-        {!isNew && post.status === 'published' && <a href={publicUrl} target="_blank" rel="noopener">Xem trên website ↗</a>}
+        {!isNew && post.status === 'published' && <a href={(import.meta.env.DEV ? '' : 'https://namkinh.vn') + publicUrl} target="_blank" rel="noopener">Xem trên website ↗</a>}
       </div>
 
       <div class="card stack">
