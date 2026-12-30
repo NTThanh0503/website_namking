@@ -26,7 +26,7 @@ export type Field = {
 };
 /** fixed: số mục và mã mục cố định (không thêm, xóa, đổi chỗ); ô 'hidden' luôn lấy lại từ code */
 export type ListDef = { key: string; label: string; hint?: string; title: string; min: number; fields: Field[]; fixed?: boolean };
-export type PageDef = { slug: string; key: 'about' | 'projects' | 'solutions' | 'videos' | 'home' | 'topics' | 'news' | 'contact' | 'missing' | 'shared'; title: string; href: string; lists: ListDef[] };
+export type PageDef = { slug: string; key: 'about' | 'projects' | 'solutions' | 'videos' | 'home' | 'topics' | 'news' | 'contact' | 'shared'; title: string; href: string; lists: ListDef[] };
 
 const services = viFile.services.map((s) => ({ value: s.slug, label: s.name }));
 const TECHS = viFile.technologies.map((x) => ({ value: x.name, label: x.label ? `${x.name} (${x.label})` : x.name }));
@@ -97,7 +97,6 @@ export const PAGES: PageDef[] = [
   {slug:'dich-vu',key:'topics',title:'Trang Dịch vụ',href:'/dich-vu',lists:[copy('ServiceTopics'),topics]},
   {slug:'tin-tuc',key:'news',title:'Trang Tin tức',href:'/tin-tuc',lists:[copy('News'),copy('NewsPost','Nhãn trang bài viết')]},
   {slug:'lien-he',key:'contact',title:'Trang Liên hệ',href:'/lien-he',lists:[copy('Contact'),copy('ContactForm','Biểu mẫu liên hệ')]},
-  {slug:'404',key:'missing',title:'Trang 404',href:'/404',lists:[copy('Missing','Trang song ngữ · sửa câu tiếng Anh ở cột EN, các ô còn lại ở cột VI')]},
   {
     slug: 'gioi-thieu', key: 'about', title: 'Trang Giới thiệu', href: '/gioi-thieu',
     lists: [
